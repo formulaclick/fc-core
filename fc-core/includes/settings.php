@@ -213,7 +213,10 @@ function fcc_settings_render() {
 				do_settings_sections( $page );
 
 				// Sin opciones registradas (una pestaña solo informativa) no hay nada que guardar.
-				if ( wp_list_filter( get_registered_settings(), array( 'group' => $page ) ) ) {
+				// Se mira la lista de opciones del grupo y no get_registered_settings(), que
+				// guarda un solo grupo por opción (fcc_modules se registra en varias pestañas).
+				global $new_allowed_options;
+				if ( ! empty( $new_allowed_options[ $page ] ) ) {
 					submit_button();
 				}
 				?>

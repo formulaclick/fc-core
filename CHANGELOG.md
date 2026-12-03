@@ -8,16 +8,17 @@ sección es el de su release en GitHub.
 Los snippets comunes de WPCode pasan a ser módulos de FC Core.
 
 - El menú «Ajustes de la web» pasa a llamarse «FC Core», con icono propio. Los módulos se encienden y apagan en una pestaña por categoría (Seguridad,
-  Escritorio, Contenido, Medios, Herramientas). Pueden venir apagados de serie.
+  Escritorio, Contenido, Medios, Herramientas). Pueden venir apagados de serie. El modo mantenimiento
+  deja de ser un módulo: siempre está cargado y se activa en su pestaña.
 - Un módulo que sustituye a un snippet de WPCode no se carga mientras el snippet siga activo, y avisa.
 - Módulos nuevos: Endurecimiento básico (con el bloqueo de enumeración de usuarios), URL de acceso propia,
   mensaje de mantenimiento Formula Click en el pie, quitar el logo y las noticias de WordPress, menú de WPCode
   corto, icono de la web y sin selector de idioma en el acceso, Actualizaciones solo para Formula Click,
   Duplicar contenido, sin barra de administración en la web, sin librería de fuentes, sin temas nuevos al
-  actualizar, Sin blog, Sin comentarios, Páginas con contraseña, Imágenes optimizadas al subir,
+  actualizar, Desactivar blog, Desactivar comentarios, Imágenes optimizadas al subir,
   Tamaños de imagen a la vista y Diagnóstico hosting.
-- Arreglos respecto a los snippets: el feed del blog y la «Página de entradas» de «Sin blog» no se
-  desactivaban; «Sin blog» registraba taxonomías falsas; «Duplicar» perdía barras invertidas en campos
+- Arreglos respecto a los snippets: el feed del blog y la «Página de entradas» de «Deshabilitar blog» no se
+  desactivaban; el mismo snippet registraba taxonomías falsas; «Duplicar» perdía barras invertidas en campos
   con JSON y dejaba duplicar contenido que el usuario no podía editar; «Tamaños de imagen» no escapaba
   los nombres; «Optimizaciones varias» escribía una opción en cada carga.
 - Las constantes del plugin empiezan por `FC_CORE_` (`FC_CORE_DISABLE_UPDATER`).

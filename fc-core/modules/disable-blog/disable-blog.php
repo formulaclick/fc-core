@@ -1,6 +1,6 @@
 <?php
 /**
- * Módulo «Sin blog»: para webs sin noticias.
+ * Módulo «Desactivar blog»: para webs sin noticias.
  *
  * - Quita Entradas (y sus categorías y etiquetas) del escritorio, de la barra
  *   de administración y del escritorio de inicio («Borrador rápido»).

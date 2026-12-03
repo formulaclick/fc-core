@@ -23,11 +23,10 @@ y el escritorio avisa para desactivarlo.
 | Escritorio | Quitar la barra de administración en la web | La barra solo sale en el escritorio. | Sí |
 | Escritorio | Quitar la librería de fuentes del editor | Las fuentes las pone el tema. | Sí |
 | Escritorio | No instalar los temas nuevos de WordPress al actualizar | Sin temas Twenty… nuevos tras cada actualización. | Sí |
-| Contenido | Modo mantenimiento | «Próximamente» (200) o «Mantenimiento» (503 + Retry-After), con noindex. No bloquea el escritorio, la API REST (MCP), AJAX ni cron. | Sí |
+| — | Modo mantenimiento | Siempre cargado; se activa en su pestaña. «Próximamente» (200) o «Mantenimiento» (503 + Retry-After), con noindex. No bloquea el escritorio, la API REST (MCP), AJAX ni cron. | Siempre |
 | Contenido | Páginas legales | Aviso legal, privacidad y cookies con los datos del titular y los textos de la casa. Etiquetas `{{titular}}`, `{{nif}}`… | Sí |
-| Contenido | Sin blog | Quita Entradas, lleva los archivos del blog a la portada y apaga su feed, sin tocar robots.txt, llms.txt, sitemaps ni REST. | No |
-| Contenido | Sin comentarios | Cierra y oculta comentarios y pingbacks y quita Comentarios del escritorio. | No |
-| Contenido | Páginas con contraseña | Formulario de contraseña centrado y con las variables de color de LWPR. | No |
+| Contenido | Desactivar blog | Quita Entradas, lleva los archivos del blog a la portada y apaga su feed, sin tocar robots.txt, llms.txt, sitemaps ni REST. | No |
+| Contenido | Desactivar comentarios | Cierra y oculta comentarios y pingbacks y quita Comentarios del escritorio. | No |
 | Medios | Imágenes optimizadas al subir | JPG y PNG a WebP, máximo 1920 px, calidad 82. | Sí |
 | Medios | Tamaños de imagen a la vista | Tamaños registrados en el escritorio y miniaturas generadas en la ficha de cada imagen. | Sí |
 | Herramientas | Diagnóstico hosting | Herramientas > Diagnóstico hosting: mide load, CPU, disco, MySQL, estático, REST y portada, y dice si la lentitud es del servidor o de WordPress. | No |

@@ -44,6 +44,8 @@ function fcc_module_categories() {
  * - default: si viene encendido en una instalación nueva (por defecto, sí).
  * - snippet: funciones, clases o constantes del snippet de WPCode al que sustituye.
  *   Si alguna existe, el módulo no se carga y se avisa para desactivar el snippet.
+ * - always: siempre cargado; no sale en las pestañas de módulos (se maneja desde
+ *   su propia pestaña, como el modo mantenimiento).
  * - status: función opcional que devuelve una línea de estado para su pestaña.
  * - settings: pestaña con sus opciones, si la tiene.
  *
@@ -144,7 +146,7 @@ function fcc_modules() {
 			'file'        => $dir . 'maintenance/maintenance.php',
 			'category'    => 'contenido',
 			'origin'      => true,
-			'settings'    => 'mantenimiento',
+			'always'      => true,
 		),
 		'legal'            => array(
 			'label'       => __( 'Páginas legales', 'fc-core' ),
@@ -155,7 +157,7 @@ function fcc_modules() {
 			'settings'    => 'legal',
 		),
 		'disable-blog'     => array(
-			'label'       => __( 'Sin blog', 'fc-core' ),
+			'label'       => __( 'Desactivar blog', 'fc-core' ),
 			'description' => __( 'Para webs sin noticias: quita Entradas del escritorio, lleva los archivos del blog a la portada y desactiva su feed. No toca robots.txt, llms.txt, sitemaps ni la API REST.', 'fc-core' ),
 			'file'        => $dir . 'disable-blog/disable-blog.php',
 			'category'    => 'contenido',
@@ -163,16 +165,9 @@ function fcc_modules() {
 			'snippet'     => array( 'fc_is_protected_system_request' ),
 		),
 		'disable-comments' => array(
-			'label'       => __( 'Sin comentarios', 'fc-core' ),
+			'label'       => __( 'Desactivar comentarios', 'fc-core' ),
 			'description' => __( 'Cierra y oculta los comentarios y pingbacks en toda la web y quita Comentarios del escritorio.', 'fc-core' ),
 			'file'        => $dir . 'disable-comments/disable-comments.php',
-			'category'    => 'contenido',
-			'default'     => false,
-		),
-		'password-form'    => array(
-			'label'       => __( 'Páginas con contraseña', 'fc-core' ),
-			'description' => __( 'Formulario de contraseña centrado y con los colores de la web en las páginas protegidas.', 'fc-core' ),
-			'file'        => $dir . 'password-form/password-form.php',
 			'category'    => 'contenido',
 			'default'     => false,
 		),
@@ -258,7 +253,11 @@ function fcc_default_modules() {
 function fcc_module_active( $key ) {
 	$modules = fcc_modules();
 
-	if ( ! isset( $modules[ $key ] ) || ! in_array( $key, fcc_enabled_modules(), true ) ) {
+	if ( ! isset( $modules[ $key ] ) ) {
+		return false;
+	}
+
+	if ( empty( $modules[ $key ]['always'] ) && ! in_array( $key, fcc_enabled_modules(), true ) ) {
 		return false;
 	}
 
@@ -460,7 +459,7 @@ function fcc_category_modules( $category ) {
 	$out = array();
 
 	foreach ( fcc_modules() as $key => $module ) {
-		if ( fcc_module_category( $key ) === $category ) {
+		if ( empty( $module['always'] ) && fcc_module_category( $key ) === $category ) {
 			$out[ $key ] = $module;
 		}
 	}

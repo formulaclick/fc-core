@@ -1,6 +1,6 @@
 <?php
 /**
- * Módulo «Sin comentarios»: cierra y oculta los comentarios y pingbacks en
+ * Módulo «Desactivar comentarios»: cierra y oculta los comentarios y pingbacks en
  * toda la web y quita Comentarios del escritorio y de la barra.
  *
  * Los comentarios que ya existan no se borran, solo dejan de verse.

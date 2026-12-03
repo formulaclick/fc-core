@@ -10,4 +10,4 @@
 - El estilo propio, mínimo y con variables de LWPR con valores de respaldo.
 - Nunca se modifica el repositorio formulaclick/fc-origin desde aquí.
 - Antes de cada push: `composer check` (sintaxis + PHPCS). Trabajo en `develop`; a `main` solo por PR,
-  con la versión subida en la cabecera de `fc-core/fc-core.php`, `FCC_VERSION` y `CHANGELOG.md`.
+  con la versión subida en la cabecera de `fc-core/fc-core.php`, `FC_CORE_VERSION` y `CHANGELOG.md`.

@@ -4,13 +4,30 @@ Plugin con la funcionalidad común de las webs WordPress de Formula Click (méto
 Lo que todas las webs llevan vive aquí y se actualiza en todas a la vez; lo propio de cada cliente
 va en su tema o en un snippet de WPCode.
 
-Cada función es un **módulo** que se enciende o apaga por web en «Ajustes de la web» > Módulos.
+Cada función es un **módulo** que se enciende o apaga por web en «Ajustes de la web», en las pestañas
+de su categoría. Los que sustituyen a un snippet de WPCode no se cargan mientras el snippet siga activo,
+y el escritorio avisa para desactivarlo.
 
-| Módulo | Qué hace |
-| --- | --- |
-| Modo mantenimiento | «Próximamente» (200) o «Mantenimiento» (503 + Retry-After), con noindex. Elige quién ve la web normal. No bloquea el escritorio, la API REST (MCP), AJAX ni cron. |
-| Páginas legales | Aviso legal, privacidad y cookies con los datos del titular y los textos de la casa. Etiquetas `{{titular}}`, `{{nif}}`… en el texto de cada página. |
-| Diagnóstico hosting | Herramientas > Diagnóstico hosting: mide load, CPU, disco, MySQL, estático, REST y portada, y dice si la lentitud es del servidor o de WordPress, con informe para el ticket del hosting. Apagado por defecto. |
+| Categoría | Módulo | Qué hace | De serie |
+| --- | --- | --- | --- |
+| Seguridad | Endurecimiento básico | Sin versión de WordPress, sin enlaces sobrantes en la cabecera, sin forma de sacar nombres de usuario (autor, REST, sitemap, oEmbed, Rank Math), mismo error de acceso y XML-RPC apagado. | Sí |
+| Seguridad | URL de acceso propia | El acceso pasa a `/{FC_LOGIN_SLUG}/` (constante en wp-config). wp-login.php y /wp-admin/ sin sesión dan 404. Respeta Installatron, REST, AJAX y cron. | Sí (sin la constante no hace nada) |
+| Escritorio | Escritorio Formula Click | Pie con el aviso de mantenimiento técnico, sin logo ni noticias de WordPress, menú de WPCode corto. | Sí |
+| Escritorio | Pantalla de acceso | Icono o logo de la web en wp-login, enlazado a la web, sin selector de idioma. | Sí |
+| Escritorio | Actualizaciones solo para Formula Click | Solo el usuario 1 (filtro `fcc_updates_owner_ids`) ve y hace actualizaciones e instalaciones en el escritorio. | Sí |
+| Escritorio | Duplicar contenido | Enlace «Duplicar» en las listas: borrador con contenido, campos y taxonomías. | Sí |
+| Escritorio | Ajustes de WordPress | Sin barra de administración en la web, sin librería de fuentes del editor, sin temas nuevos al actualizar WordPress. | Sí |
+| Contenido | Modo mantenimiento | «Próximamente» (200) o «Mantenimiento» (503 + Retry-After), con noindex. No bloquea el escritorio, la API REST (MCP), AJAX ni cron. | Sí |
+| Contenido | Páginas legales | Aviso legal, privacidad y cookies con los datos del titular y los textos de la casa. Etiquetas `{{titular}}`, `{{nif}}`… | Sí |
+| Contenido | Sin blog | Quita Entradas, lleva los archivos del blog a la portada y apaga su feed, sin tocar robots.txt, llms.txt, sitemaps ni REST. | No |
+| Contenido | Sin comentarios | Cierra y oculta comentarios y pingbacks y quita Comentarios del escritorio. | No |
+| Contenido | Páginas con contraseña | Formulario de contraseña centrado y con las variables de color de LWPR. | No |
+| Medios | Imágenes optimizadas al subir | JPG y PNG a WebP, máximo 1920 px, calidad 82. | Sí |
+| Medios | Tamaños de imagen a la vista | Tamaños registrados en el escritorio y miniaturas generadas en la ficha de cada imagen. | Sí |
+| Herramientas | Diagnóstico hosting | Herramientas > Diagnóstico hosting: mide load, CPU, disco, MySQL, estático, REST y portada, y dice si la lentitud es del servidor o de WordPress. | No |
+
+«De serie» es solo para instalaciones nuevas: en una web que ya ha guardado sus módulos, los nuevos llegan
+apagados.
 
 Además, se actualiza desde las releases de este repositorio como cualquier plugin.
 
@@ -24,7 +41,7 @@ fc-core/                    El plugin (lo que se instala en las webs)
   includes/                 Ajustes de la web, registro de módulos y actualizaciones
   modules/maintenance/      Modo mantenimiento (lógica, plantilla y CSS)
   modules/legal/            Páginas legales (lógica y textos de la casa)
-  modules/host-probe/       Diagnóstico hosting (página de Herramientas, CSS y JS)
+  modules/<clave>/          Un módulo por carpeta (seguridad, escritorio, medios, herramientas…)
   vendor/plugin-update-checker/
 .github/workflows/          Revisión, despliegue en la web de ensayo y publicación de versiones
 AGENTS.md                   Reglas para Claude Code, Cursor y cualquier agente que toque el código
@@ -42,7 +59,7 @@ develop ─▶ fc-core.fcdev.es (ensayo) ─▶ main ─▶ release vX.Y.Z ─�
    `STAGING_SSH_KEY`, `STAGING_HOST`, `STAGING_PORT`, `STAGING_USER` y `STAGING_PLUGINS_PATH`, que acaba
    en `/wp-content/plugins`). Sin secretos, el paso se salta con un aviso.
 4. **PR de `develop` a `main`** con la versión subida en la cabecera de `fc-core/fc-core.php`, en
-   `FCC_VERSION` y en `CHANGELOG.md`. La revisión comprueba que la versión sube.
+   `FC_CORE_VERSION` y en `CHANGELOG.md`. La revisión comprueba que la versión sube.
 5. **Igor fusiona la PR**: la Action crea sola la release `vX.Y.Z` con `fc-core.zip` y las webs lo ven
    como «Actualización disponible». Si la versión no cambió, no publica nada.
 
@@ -75,7 +92,7 @@ algo en las webs (quitar o renombrar funciones, filtros u opciones). Estos últi
    ```
 
    Si la web ya tiene `FC_ORIGIN_GITHUB_TOKEN`, se usa ese. En la web de ensayo, que se actualiza
-   desde `develop`, se apaga con `define( 'FCC_DISABLE_UPDATER', true );`.
+   desde `develop`, se apaga con `define( 'FC_CORE_DISABLE_UPDATER', true );`.
 3. Rellenar «Ajustes de la web» > Textos legales y pulsar «Crear las páginas que faltan».
 
 ## Convivencia con FC Origin

@@ -323,7 +323,7 @@ function fcc_legal_updated( $doc ) {
 		return get_the_modified_date( '', $id );
 	}
 
-	$dates = array_filter( array( FCC_LEGAL_REVISION, (string) get_option( 'fc_legal_saved', '' ) ) );
+	$dates = array_filter( array( FC_CORE_LEGAL_REVISION, (string) get_option( 'fc_legal_saved', '' ) ) );
 
 	return date_i18n( get_option( 'date_format' ), strtotime( max( $dates ) . ' 12:00:00' ) );
 }
@@ -842,7 +842,7 @@ function fcc_legal_copy_button( $doc ) {
  * Muestra u oculta los datos registrales según el tipo.
  */
 function fcc_legal_settings_script() {
-	if ( ! isset( $_GET['page'] ) || FCC_SETTINGS_SLUG !== $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- solo lectura.
+	if ( ! isset( $_GET['page'] ) || FC_CORE_SETTINGS_SLUG !== $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- solo lectura.
 		return;
 	}
 	?>

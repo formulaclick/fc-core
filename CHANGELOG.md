@@ -5,12 +5,20 @@ sección es el de su release en GitHub.
 
 ## [1.1.0] - 2026-12-03
 
-- Módulo nuevo **Diagnóstico hosting** (apagado por defecto): Herramientas > Diagnóstico hosting y enlace
-  en la barra de administración. Mide load y CPUs, CPU de PHP, disco, MySQL (SELECT 1 y autoload),
-  un estático, la API REST y la portada, da un veredicto (servidor, WordPress, red o mixto) y prepara
-  un informe para el ticket del hosting. Sustituye al snippet de WPCode «FC Diagnóstico hosting»: si el
-  snippet sigue activo, el módulo no se carga y avisa.
-- Los módulos pueden venir apagados en una instalación nueva (`'default' => false` en `fcc_modules()`).
+Los snippets comunes de WPCode pasan a ser módulos de FC Core.
+
+- «Ajustes de la web»: los módulos se encienden y apagan en una pestaña por categoría (Seguridad,
+  Escritorio, Contenido, Medios, Herramientas). Pueden venir apagados de serie.
+- Un módulo que sustituye a un snippet de WPCode no se carga mientras el snippet siga activo, y avisa.
+- Módulos nuevos: Endurecimiento básico (con el bloqueo de enumeración de usuarios), URL de acceso propia,
+  Escritorio Formula Click, Pantalla de acceso, Actualizaciones solo para Formula Click, Duplicar contenido,
+  Ajustes de WordPress, Sin blog, Sin comentarios, Páginas con contraseña, Imágenes optimizadas al subir,
+  Tamaños de imagen a la vista y Diagnóstico hosting.
+- Arreglos respecto a los snippets: el feed del blog y la «Página de entradas» de «Sin blog» no se
+  desactivaban; «Sin blog» registraba taxonomías falsas; «Duplicar» perdía barras invertidas en campos
+  con JSON y dejaba duplicar contenido que el usuario no podía editar; «Tamaños de imagen» no escapaba
+  los nombres; «Optimizaciones varias» escribía una opción en cada carga.
+- Las constantes del plugin empiezan por `FC_CORE_` (`FC_CORE_DISABLE_UPDATER`).
 
 ## [1.0.0] - 2026-12-03
 

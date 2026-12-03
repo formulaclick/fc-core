@@ -18,7 +18,7 @@
  * también a fc-core). Sin token no se busca nada. En la web de ensayo, que se
  * actualiza desde la rama develop, se puede apagar con:
  *
- *     define( 'FCC_DISABLE_UPDATER', true );
+ *     define( 'FC_CORE_DISABLE_UPDATER', true );
  *
  * @package FC_Core
  */
@@ -44,7 +44,7 @@ function fcc_github_token() {
  * Arranca la comprobación de actualizaciones.
  */
 function fcc_updater() {
-	if ( defined( 'FCC_DISABLE_UPDATER' ) && FCC_DISABLE_UPDATER ) {
+	if ( defined( 'FC_CORE_DISABLE_UPDATER' ) && FC_CORE_DISABLE_UPDATER ) {
 		return;
 	}
 
@@ -54,11 +54,11 @@ function fcc_updater() {
 		return;
 	}
 
-	require_once FCC_DIR . 'vendor/plugin-update-checker/load-v5p7.php';
+	require_once FC_CORE_DIR . 'vendor/plugin-update-checker/load-v5p7.php';
 
 	$checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
 		'https://github.com/formulaclick/fc-core/',
-		FCC_FILE,
+		FC_CORE_FILE,
 		'fc-core'
 	);
 

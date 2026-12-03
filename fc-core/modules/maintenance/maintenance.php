@@ -235,7 +235,7 @@ function fcc_maintenance_gate() {
 
 	do_action( 'fcc_maintenance_page' );
 
-	wp_enqueue_style( 'fcc-maintenance', FCC_URL . 'modules/maintenance/maintenance.css', array(), FCC_VERSION );
+	wp_enqueue_style( 'fcc-maintenance', FC_CORE_URL . 'modules/maintenance/maintenance.css', array(), FC_CORE_VERSION );
 
 	$template = locate_template( 'fc-core/mantenimiento.php' );
 

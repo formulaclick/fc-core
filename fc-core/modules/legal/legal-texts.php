@@ -16,7 +16,7 @@
  * - Cookies: consentimiento según la guía de la AEPD (rechazar tan fácil como
  *   aceptar, nunca por seguir navegando) y enlace al panel del plugin de cookies.
  *
- * Cuando cambie un texto, sube FCC_LEGAL_REVISION a la fecha del cambio:
+ * Cuando cambie un texto, sube FC_CORE_LEGAL_REVISION a la fecha del cambio:
  * es la fecha de «última actualización» mínima que muestran las webs.
  *
  * @package FC_Core
@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Fecha (AAAA-MM-DD) de la última revisión de los textos de la casa.
  */
-const FCC_LEGAL_REVISION = '2026-10-21';
+const FC_CORE_LEGAL_REVISION = '2026-10-21';
 
 /**
  * Aviso legal.

@@ -31,7 +31,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Identificador de la página del menú y prefijo de las pestañas.
  */
-const FCC_SETTINGS_SLUG = 'fc-core';
+const FC_CORE_SETTINGS_SLUG = 'fc-core';
 
 /**
  * Pestañas de la página.
@@ -69,7 +69,7 @@ function fcc_settings_tabs() {
 function fcc_settings_page( $tab = '' ) {
 	$tab = sanitize_key( $tab );
 
-	return '' === $tab ? FCC_SETTINGS_SLUG : FCC_SETTINGS_SLUG . '-' . $tab;
+	return '' === $tab ? FC_CORE_SETTINGS_SLUG : FC_CORE_SETTINGS_SLUG . '-' . $tab;
 }
 
 /**
@@ -97,7 +97,7 @@ function fcc_settings_capability() {
  * @return string
  */
 function fcc_settings_url( $section = '', $tab = '' ) {
-	$args = array( 'page' => FCC_SETTINGS_SLUG );
+	$args = array( 'page' => FC_CORE_SETTINGS_SLUG );
 
 	if ( '' !== $tab ) {
 		$args['tab'] = sanitize_key( $tab );
@@ -135,7 +135,7 @@ function fcc_settings_menu() {
 		__( 'Ajustes de la web', 'fc-core' ),
 		__( 'Ajustes de la web', 'fc-core' ),
 		fcc_settings_capability(),
-		FCC_SETTINGS_SLUG,
+		FC_CORE_SETTINGS_SLUG,
 		'fcc_settings_render',
 		'dashicons-admin-generic',
 		81

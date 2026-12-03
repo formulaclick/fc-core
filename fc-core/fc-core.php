@@ -22,13 +22,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FCC_VERSION', '1.1.0' );
-define( 'FCC_FILE', __FILE__ );
-define( 'FCC_DIR', plugin_dir_path( __FILE__ ) );
-define( 'FCC_URL', plugin_dir_url( __FILE__ ) );
+define( 'FC_CORE_VERSION', '1.1.0' );
+define( 'FC_CORE_FILE', __FILE__ );
+define( 'FC_CORE_DIR', plugin_dir_path( __FILE__ ) );
+define( 'FC_CORE_URL', plugin_dir_url( __FILE__ ) );
 
-require FCC_DIR . 'includes/settings.php';
-require FCC_DIR . 'includes/modules.php';
-require FCC_DIR . 'includes/updater.php';
+require FC_CORE_DIR . 'includes/settings.php';
+require FC_CORE_DIR . 'includes/modules.php';
+require FC_CORE_DIR . 'includes/updater.php';
 
 add_action( 'plugins_loaded', 'fcc_load_modules', 5 );

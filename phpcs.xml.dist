@@ -26,6 +26,7 @@
 		<properties>
 			<property name="prefixes" type="array">
 				<element value="fcc_"/>
+				<element value="FC_CORE_"/>
 			</property>
 		</properties>
 	</rule>

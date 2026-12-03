@@ -240,10 +240,10 @@ function fcc_host_probe_assets( $hook_suffix ) {
 		return;
 	}
 
-	$base = FCC_URL . 'modules/host-probe/';
+	$base = FC_CORE_URL . 'modules/host-probe/';
 
-	wp_enqueue_style( 'fcc-host-probe', $base . 'host-probe.css', array(), FCC_VERSION );
-	wp_enqueue_script( 'fcc-host-probe', $base . 'host-probe.js', array(), FCC_VERSION, true );
+	wp_enqueue_style( 'fcc-host-probe', $base . 'host-probe.css', array(), FC_CORE_VERSION );
+	wp_enqueue_script( 'fcc-host-probe', $base . 'host-probe.js', array(), FC_CORE_VERSION, true );
 	wp_localize_script(
 		'fcc-host-probe',
 		'fccHostProbe',

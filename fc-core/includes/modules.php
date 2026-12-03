@@ -19,30 +19,148 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Categorías de módulos. Cada una es una pestaña de «Ajustes de la web».
+ *
+ * @return array Clave => nombre, en el orden de las pestañas.
+ */
+function fcc_module_categories() {
+	return array(
+		'seguridad'    => __( 'Seguridad', 'fc-core' ),
+		'escritorio'   => __( 'Escritorio', 'fc-core' ),
+		'contenido'    => __( 'Contenido', 'fc-core' ),
+		'medios'       => __( 'Medios', 'fc-core' ),
+		'herramientas' => __( 'Herramientas', 'fc-core' ),
+	);
+}
+
+/**
  * Módulos disponibles.
  *
- * @return array Clave => array( label, description, file, origin, default ). origin: true si FC Origin
- *               ya lo trae; default: si viene encendido en una instalación nueva.
+ * Campos de cada módulo:
+ * - label, description: lo que se ve en su pestaña.
+ * - file: archivo principal.
+ * - category: clave de fcc_module_categories().
+ * - origin: true si FC Origin ya lo trae (con ese tema no se carga).
+ * - default: si viene encendido en una instalación nueva (por defecto, sí).
+ * - snippet: funciones, clases o constantes del snippet de WPCode al que sustituye.
+ *   Si alguna existe, el módulo no se carga y se avisa para desactivar el snippet.
+ * - status: función opcional que devuelve una línea de estado para su pestaña.
+ * - settings: pestaña con sus opciones, si la tiene.
+ *
+ * @return array Clave => campos.
  */
 function fcc_modules() {
+	$dir     = FC_CORE_DIR . 'modules/';
 	$modules = array(
-		'maintenance' => array(
+		// Seguridad.
+		'hardening'        => array(
+			'label'       => __( 'Endurecimiento básico', 'fc-core' ),
+			'description' => __( 'Oculta la versión de WordPress, quita enlaces que sobran de la cabecera, impide sacar los nombres de usuario (archivos de autor, API REST, sitemap, oEmbed), da el mismo error de acceso falle el usuario o la contraseña y desactiva XML-RPC.', 'fc-core' ),
+			'file'        => $dir . 'hardening/hardening.php',
+			'category'    => 'seguridad',
+			'snippet'     => array( 'fc_hardening_asset_version' ),
+		),
+		'login-url'        => array(
+			'label'       => __( 'URL de acceso propia', 'fc-core' ),
+			'description' => __( 'Cambia wp-login.php por la dirección que diga FC_LOGIN_SLUG en wp-config.php. wp-login.php y /wp-admin/ sin sesión dan la página 404. Installatron, la API REST, AJAX y cron siguen funcionando.', 'fc-core' ),
+			'file'        => $dir . 'login-url/login-url.php',
+			'category'    => 'seguridad',
+			'snippet'     => array( 'fc_login_slug' ),
+			'status'      => 'fcc_login_url_status',
+		),
+		// Escritorio.
+		'admin-branding'   => array(
+			'label'       => __( 'Escritorio Formula Click', 'fc-core' ),
+			'description' => __( 'Pie del escritorio con el aviso de mantenimiento técnico de Formula Click, sin el logo de WordPress en la barra, sin las noticias de WordPress en el escritorio y con el menú de WPCode más corto.', 'fc-core' ),
+			'file'        => $dir . 'admin-branding/admin-branding.php',
+			'category'    => 'escritorio',
+		),
+		'login-screen'     => array(
+			'label'       => __( 'Pantalla de acceso', 'fc-core' ),
+			'description' => __( 'El icono de la web (o su logo) en lugar del de WordPress, enlazado a la web, y sin el selector de idioma.', 'fc-core' ),
+			'file'        => $dir . 'login-screen/login-screen.php',
+			'category'    => 'escritorio',
+		),
+		'hide-updates'     => array(
+			'label'       => __( 'Actualizaciones solo para Formula Click', 'fc-core' ),
+			'description' => __( 'Solo el usuario 1 ve y hace actualizaciones e instala plugins o temas. Al resto no le salen avisos ni contadores. No afecta a la API REST (MCP, Modular).', 'fc-core' ),
+			'file'        => $dir . 'hide-updates/hide-updates.php',
+			'category'    => 'escritorio',
+			'snippet'     => array( 'FC_HideUpdates_WPCode' ),
+		),
+		'duplicate'        => array(
+			'label'       => __( 'Duplicar contenido', 'fc-core' ),
+			'description' => __( 'Enlace «Duplicar» en la lista de páginas, entradas y tipos propios: crea un borrador con el mismo contenido, campos y taxonomías.', 'fc-core' ),
+			'file'        => $dir . 'duplicate/duplicate.php',
+			'category'    => 'escritorio',
+			'snippet'     => array( 'fc_duplicate_post_link' ),
+		),
+		'wp-tweaks'        => array(
+			'label'       => __( 'Ajustes de WordPress', 'fc-core' ),
+			'description' => __( 'Sin la barra de administración en la web, sin la librería de fuentes del editor y sin instalar los temas nuevos de WordPress al actualizar.', 'fc-core' ),
+			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
+			'category'    => 'escritorio',
+		),
+		// Contenido.
+		'maintenance'      => array(
 			'label'       => __( 'Modo mantenimiento', 'fc-core' ),
 			'description' => __( 'Páginas «Próximamente» y «Mantenimiento» para los visitantes mientras se trabaja en la web.', 'fc-core' ),
-			'file'        => FCC_DIR . 'modules/maintenance/maintenance.php',
+			'file'        => $dir . 'maintenance/maintenance.php',
+			'category'    => 'contenido',
 			'origin'      => true,
+			'settings'    => 'mantenimiento',
 		),
-		'legal'       => array(
+		'legal'            => array(
 			'label'       => __( 'Páginas legales', 'fc-core' ),
 			'description' => __( 'Aviso legal, política de privacidad y política de cookies a partir de los datos del titular.', 'fc-core' ),
-			'file'        => FCC_DIR . 'modules/legal/legal.php',
+			'file'        => $dir . 'legal/legal.php',
+			'category'    => 'contenido',
 			'origin'      => true,
+			'settings'    => 'legal',
 		),
-		'host-probe'  => array(
+		'disable-blog'     => array(
+			'label'       => __( 'Sin blog', 'fc-core' ),
+			'description' => __( 'Para webs sin noticias: quita Entradas del escritorio, lleva los archivos del blog a la portada y desactiva su feed. No toca robots.txt, llms.txt, sitemaps ni la API REST.', 'fc-core' ),
+			'file'        => $dir . 'disable-blog/disable-blog.php',
+			'category'    => 'contenido',
+			'default'     => false,
+			'snippet'     => array( 'fc_is_protected_system_request' ),
+		),
+		'disable-comments' => array(
+			'label'       => __( 'Sin comentarios', 'fc-core' ),
+			'description' => __( 'Cierra y oculta los comentarios y pingbacks en toda la web y quita Comentarios del escritorio.', 'fc-core' ),
+			'file'        => $dir . 'disable-comments/disable-comments.php',
+			'category'    => 'contenido',
+			'default'     => false,
+		),
+		'password-form'    => array(
+			'label'       => __( 'Páginas con contraseña', 'fc-core' ),
+			'description' => __( 'Formulario de contraseña centrado y con los colores de la web en las páginas protegidas.', 'fc-core' ),
+			'file'        => $dir . 'password-form/password-form.php',
+			'category'    => 'contenido',
+			'default'     => false,
+		),
+		// Medios.
+		'images'           => array(
+			'label'       => __( 'Imágenes optimizadas al subir', 'fc-core' ),
+			'description' => __( 'Los JPG y PNG que se suben se guardan en WebP, como mucho a 1920 px y con calidad 82. El original se conserva. Solo afecta a lo que se sube a partir de ahora.', 'fc-core' ),
+			'file'        => $dir . 'images/images.php',
+			'category'    => 'medios',
+			'snippet'     => array( 'fc_images_output_format' ),
+		),
+		'image-sizes'      => array(
+			'label'       => __( 'Tamaños de imagen a la vista', 'fc-core' ),
+			'description' => __( 'Lista de tamaños registrados en el escritorio (solo administradores) y miniaturas generadas, con su peso, en la ficha de cada imagen.', 'fc-core' ),
+			'file'        => $dir . 'image-sizes/image-sizes.php',
+			'category'    => 'medios',
+			'snippet'     => array( 'fc_wpcode_imagesizes_dashboard_widget_display' ),
+		),
+		// Herramientas.
+		'host-probe'       => array(
 			'label'       => __( 'Diagnóstico hosting', 'fc-core' ),
 			'description' => __( 'Herramientas > Diagnóstico hosting: mide CPU, disco, MySQL, load y tiempos de respuesta para saber si la lentitud es del servidor o de WordPress.', 'fc-core' ),
-			'file'        => FCC_DIR . 'modules/host-probe/host-probe.php',
-			'origin'      => false,
+			'file'        => $dir . 'host-probe/host-probe.php',
+			'category'    => 'herramientas',
 			'default'     => false,
 		),
 	);
@@ -50,7 +168,7 @@ function fcc_modules() {
 	/**
 	 * Módulos de FC Core.
 	 *
-	 * @param array $modules Clave => array( label, description, file, origin ).
+	 * @param array $modules Clave => campos (ver fcc_modules()).
 	 */
 	return (array) apply_filters( 'fcc_modules', $modules );
 }
@@ -113,22 +231,107 @@ function fcc_module_active( $key ) {
 
 /**
  * Carga los módulos activos.
+ *
+ * Los que sustituyen a un snippet de WPCode se cargan en after_setup_theme,
+ * cuando WPCode ya ha ejecutado sus snippets, para poder ver si sigue alguno.
  */
 function fcc_load_modules() {
 	foreach ( fcc_modules() as $key => $module ) {
-		if ( fcc_module_active( $key ) && is_readable( $module['file'] ) ) {
+		if ( ! fcc_module_active( $key ) || ! is_readable( $module['file'] ) ) {
+			continue;
+		}
+
+		if ( empty( $module['snippet'] ) ) {
 			require_once $module['file'];
 		}
 	}
+
+	add_action( 'after_setup_theme', 'fcc_load_snippet_modules', 1 );
 
 	if ( fcc_origin_theme_active() ) {
 		add_action( 'admin_notices', 'fcc_origin_notice' );
 	}
 
 	/**
-	 * Los módulos de FC Core ya están cargados.
+	 * Los módulos de FC Core ya están cargados (salvo los que sustituyen a un
+	 * snippet de WPCode, que se cargan en after_setup_theme).
 	 */
 	do_action( 'fcc_loaded' );
+}
+
+/**
+ * Carga los módulos que sustituyen a un snippet, si el snippet no está activo.
+ */
+function fcc_load_snippet_modules() {
+	foreach ( fcc_modules() as $key => $module ) {
+		if ( empty( $module['snippet'] ) || ! fcc_module_active( $key ) || ! is_readable( $module['file'] ) ) {
+			continue;
+		}
+
+		if ( fcc_module_snippet( $key ) ) {
+			continue;
+		}
+
+		require_once $module['file'];
+	}
+
+	if ( fcc_active_snippets() ) {
+		add_action( 'admin_notices', 'fcc_snippets_notice' );
+	}
+}
+
+/**
+ * ¿Sigue activo el snippet de WPCode al que sustituye un módulo?
+ *
+ * @param string $key Clave del módulo.
+ * @return string Nombre de la función, clase o constante encontrada, o cadena vacía.
+ */
+function fcc_module_snippet( $key ) {
+	$modules = fcc_modules();
+
+	if ( empty( $modules[ $key ]['snippet'] ) ) {
+		return '';
+	}
+
+	foreach ( (array) $modules[ $key ]['snippet'] as $name ) {
+		if ( function_exists( $name ) || class_exists( $name, false ) || defined( $name ) ) {
+			return $name;
+		}
+	}
+
+	return '';
+}
+
+/**
+ * Módulos encendidos que no se cargan porque su snippet sigue activo.
+ *
+ * @return string[] Nombres de los módulos.
+ */
+function fcc_active_snippets() {
+	$out = array();
+
+	foreach ( fcc_modules() as $key => $module ) {
+		if ( fcc_module_active( $key ) && fcc_module_snippet( $key ) ) {
+			$out[] = $module['label'];
+		}
+	}
+
+	return $out;
+}
+
+/**
+ * Aviso: hay snippets de WPCode que hacen lo mismo que un módulo encendido.
+ */
+function fcc_snippets_notice() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	printf(
+		'<div class="notice notice-warning"><p>%s <strong>%s</strong></p></div>',
+		esc_html__( 'FC Core ya trae estas funciones, pero no las carga porque su snippet de WPCode sigue activo. Desactiva el snippet en WPCode y el módulo se pondrá en marcha solo:', 'fc-core' ),
+		esc_html( implode( ', ', fcc_active_snippets() ) )
+	);
 }
 
 /**
@@ -141,7 +344,7 @@ function fcc_origin_notice() {
 
 	$screen = get_current_screen();
 
-	if ( ! $screen || ! in_array( $screen->id, array( 'plugins', 'toplevel_page_' . FCC_SETTINGS_SLUG ), true ) ) {
+	if ( ! $screen || ! in_array( $screen->id, array( 'plugins', 'toplevel_page_' . FC_CORE_SETTINGS_SLUG ), true ) ) {
 		return;
 	}
 
@@ -152,78 +355,182 @@ function fcc_origin_notice() {
 }
 
 /**
- * Limpia la lista de módulos encendidos.
+ * Limpia la lista de módulos encendidos. Cada pestaña de categoría envía solo
+ * sus casillas (y su clave en fcc_modules_category): se cambian esos módulos y
+ * los de las demás categorías se quedan como estaban.
  *
  * @param mixed $value Valor enviado.
  * @return string[]
  */
 function fcc_sanitize_modules( $value ) {
-	$value = is_array( $value ) ? array_map( 'sanitize_key', $value ) : array();
+	$modules = fcc_modules();
+	$value   = is_array( $value ) ? array_map( 'sanitize_key', $value ) : array();
+	$value   = array_values( array_intersect( $value, array_keys( $modules ) ) );
 
-	return array_values( array_intersect( $value, array_keys( fcc_modules() ) ) );
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php ya ha comprobado el nonce.
+	$category = isset( $_POST['fcc_modules_category'] ) ? sanitize_key( wp_unslash( $_POST['fcc_modules_category'] ) ) : '';
+
+	if ( '' === $category || ! isset( fcc_module_categories()[ $category ] ) ) {
+		return $value;
+	}
+
+	$keep = array();
+
+	foreach ( fcc_enabled_modules() as $key ) {
+		if ( isset( $modules[ $key ] ) && fcc_module_category( $key ) !== $category ) {
+			$keep[] = $key;
+		}
+	}
+
+	return array_values( array_unique( array_merge( $keep, $value ) ) );
 }
 
 /**
- * Pestaña «Módulos». Va la última.
+ * Categoría de un módulo (la última si no dice ninguna).
+ *
+ * @param string $key Clave del módulo.
+ * @return string
+ */
+function fcc_module_category( $key ) {
+	$modules    = fcc_modules();
+	$categories = fcc_module_categories();
+
+	if ( isset( $modules[ $key ]['category'], $categories[ $modules[ $key ]['category'] ] ) ) {
+		return $modules[ $key ]['category'];
+	}
+
+	$keys = array_keys( $categories );
+
+	return end( $keys );
+}
+
+/**
+ * Clave de la pestaña de una categoría.
+ *
+ * @param string $category Clave de la categoría.
+ * @return string
+ */
+function fcc_module_tab( $category ) {
+	return 'modulos-' . $category;
+}
+
+/**
+ * Módulos de una categoría.
+ *
+ * @param string $category Clave de la categoría.
+ * @return array Clave => campos.
+ */
+function fcc_category_modules( $category ) {
+	$out = array();
+
+	foreach ( fcc_modules() as $key => $module ) {
+		if ( fcc_module_category( $key ) === $category ) {
+			$out[ $key ] = $module;
+		}
+	}
+
+	return $out;
+}
+
+/**
+ * Una pestaña por categoría de módulos. Van las últimas.
  *
  * @param array $tabs Pestañas.
  * @return array
  */
 function fcc_modules_settings_tab( $tabs ) {
-	$tabs['modulos'] = __( 'Módulos', 'fc-core' );
+	foreach ( fcc_module_categories() as $category => $label ) {
+		if ( fcc_category_modules( $category ) ) {
+			$tabs[ fcc_module_tab( $category ) ] = $label;
+		}
+	}
 
 	return $tabs;
 }
 add_filter( 'fcc_settings_tabs', 'fcc_modules_settings_tab', 99 );
 
 /**
- * Opciones de la pestaña «Módulos».
+ * Opciones de las pestañas de módulos: todas guardan fcc_modules.
  */
 function fcc_modules_settings() {
-	$page = fcc_settings_page( 'modulos' );
+	foreach ( fcc_module_categories() as $category => $label ) {
+		if ( ! fcc_category_modules( $category ) ) {
+			continue;
+		}
 
-	register_setting(
-		$page,
-		'fcc_modules',
-		array(
-			'type'              => 'array',
-			'default'           => fcc_default_modules(),
-			'sanitize_callback' => 'fcc_sanitize_modules',
-		)
-	);
+		$page = fcc_settings_page( fcc_module_tab( $category ) );
 
-	add_settings_section( 'fcc_modules', __( 'Módulos de FC Core', 'fc-core' ), 'fcc_modules_section_intro', $page );
-	add_settings_field( 'fcc_modules', __( 'Activos en esta web', 'fc-core' ), 'fcc_modules_field', $page, 'fcc_modules' );
+		register_setting(
+			$page,
+			'fcc_modules',
+			array(
+				'type'              => 'array',
+				'default'           => fcc_default_modules(),
+				'sanitize_callback' => 'fcc_sanitize_modules',
+			)
+		);
+
+		add_settings_section( 'fcc_modules_' . $category, '', 'fcc_modules_section_intro', $page );
+		add_settings_field(
+			'fcc_modules_' . $category,
+			__( 'Módulos', 'fc-core' ),
+			'fcc_modules_field',
+			$page,
+			'fcc_modules_' . $category,
+			array( 'category' => $category )
+		);
+	}
 }
 add_action( 'fcc_register_settings', 'fcc_modules_settings' );
 
 /**
- * Texto de la sección.
+ * Texto de las secciones de módulos.
  */
 function fcc_modules_section_intro() {
-	echo '<p>' . esc_html__( 'Apaga los módulos que esta web no necesite. Al apagar uno, sus ajustes se conservan por si se vuelve a encender.', 'fc-core' ) . '</p>';
+	echo '<p>' . esc_html__( 'Enciende o apaga cada módulo en esta web. Al apagar uno, sus ajustes se conservan por si se vuelve a encender.', 'fc-core' ) . '</p>';
 }
 
 /**
- * Campo: casillas de los módulos.
+ * Campo: casillas de los módulos de una categoría.
+ *
+ * @param array $args Argumentos (category).
  */
-function fcc_modules_field() {
-	$enabled = fcc_enabled_modules();
+function fcc_modules_field( $args ) {
+	$category = isset( $args['category'] ) ? $args['category'] : '';
+	$enabled  = fcc_enabled_modules();
 
 	// Sin ninguna casilla marcada el navegador no envía el campo: este oculto lo deja vacío.
 	echo '<input type="hidden" name="fcc_modules[]" value="">';
+	printf( '<input type="hidden" name="fcc_modules_category" value="%s">', esc_attr( $category ) );
 	echo '<fieldset>';
 
-	foreach ( fcc_modules() as $key => $module ) {
-		$blocked = ! empty( $module['origin'] ) && fcc_origin_theme_active();
+	foreach ( fcc_category_modules( $category ) as $key => $module ) {
+		$notes = array();
+		$on    = in_array( $key, $enabled, true );
+
+		if ( ! empty( $module['origin'] ) && fcc_origin_theme_active() ) {
+			$notes[] = esc_html__( 'Ahora lo pone el tema FC Origin.', 'fc-core' );
+		}
+
+		if ( $on && fcc_module_snippet( $key ) ) {
+			$notes[] = esc_html__( 'No se carga: su snippet de WPCode sigue activo.', 'fc-core' );
+		}
+
+		if ( $on && fcc_module_active( $key ) && ! empty( $module['status'] ) && function_exists( $module['status'] ) ) {
+			$notes[] = esc_html( (string) call_user_func( $module['status'] ) );
+		}
+
+		if ( $on && ! empty( $module['settings'] ) && isset( fcc_settings_tabs()[ $module['settings'] ] ) ) {
+			$notes[] = sprintf( '<a href="%s">%s</a>', esc_url( fcc_settings_url( '', $module['settings'] ) ), esc_html__( 'Ajustes', 'fc-core' ) );
+		}
 
 		printf(
-			'<label style="display:block;margin-bottom:10px"><input type="checkbox" name="fcc_modules[]" value="%s" %s> <strong>%s</strong><br><span class="description" style="margin-left:24px">%s%s</span></label>',
+			'<label style="display:block;margin-bottom:12px"><input type="checkbox" name="fcc_modules[]" value="%s" %s> <strong>%s</strong><br><span class="description" style="display:block;margin-left:24px">%s</span>%s</label>',
 			esc_attr( $key ),
-			checked( in_array( $key, $enabled, true ), true, false ),
+			checked( $on, true, false ),
 			esc_html( $module['label'] ),
 			esc_html( $module['description'] ),
-			$blocked ? ' ' . esc_html__( '(Ahora lo pone el tema FC Origin.)', 'fc-core' ) : ''
+			$notes ? '<span style="display:block;margin-left:24px"><em>' . implode( ' · ', $notes ) . '</em></span>' : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cada nota ya va escapada.
 		);
 	}
 

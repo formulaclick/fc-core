@@ -57,13 +57,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: La cabecera y FCC_VERSION coinciden
+      - name: La cabecera y FC_CORE_VERSION coinciden
         run: |
           cabecera=$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//p' fc-core/fc-core.php | tr -d '\r')
-          constante=$(sed -n "s/.*'FCC_VERSION',[[:space:]]*'\([^']*\)'.*/\1/p" fc-core/fc-core.php)
-          echo "Cabecera: $cabecera · FCC_VERSION: $constante"
+          constante=$(sed -n "s/.*'FC_CORE_VERSION',[[:space:]]*'\([^']*\)'.*/\1/p" fc-core/fc-core.php)
+          echo "Cabecera: $cabecera · FC_CORE_VERSION: $constante"
           if [ -z "$cabecera" ] || [ "$cabecera" != "$constante" ]; then
-            echo "::error::La versión de la cabecera de fc-core.php ($cabecera) y FCC_VERSION ($constante) deben coincidir."
+            echo "::error::La versión de la cabecera de fc-core.php ($cabecera) y FC_CORE_VERSION ($constante) deben coincidir."
             exit 1
           fi
       - name: La versión sube al pasar a main
@@ -73,7 +73,7 @@ jobs:
           ultima=$(git tag --list 'v*' --sort=-v:refname | head -n1 | sed 's/^v//')
           echo "Versión de la PR: $nueva · Última publicada: ${ultima:-ninguna}"
           if [ -n "$ultima" ] && [ "$(printf '%s\n%s\n' "$ultima" "$nueva" | sort -V | tail -n1)" != "$nueva" -o "$ultima" = "$nueva" ]; then
-            echo "::error::Sube la versión en la cabecera de fc-core.php, FCC_VERSION y CHANGELOG.md (ahora $nueva, la última publicada es $ultima)."
+            echo "::error::Sube la versión en la cabecera de fc-core.php, FC_CORE_VERSION y CHANGELOG.md (ahora $nueva, la última publicada es $ultima)."
             exit 1
           fi
 

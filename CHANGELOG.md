@@ -11,8 +11,10 @@ Los snippets comunes de WPCode pasan a ser módulos de FC Core.
   Escritorio, Contenido, Medios, Herramientas). Pueden venir apagados de serie.
 - Un módulo que sustituye a un snippet de WPCode no se carga mientras el snippet siga activo, y avisa.
 - Módulos nuevos: Endurecimiento básico (con el bloqueo de enumeración de usuarios), URL de acceso propia,
-  Escritorio Formula Click, Pantalla de acceso, Actualizaciones solo para Formula Click, Duplicar contenido,
-  Ajustes de WordPress, Sin blog, Sin comentarios, Páginas con contraseña, Imágenes optimizadas al subir,
+  mensaje de mantenimiento Formula Click en el pie, quitar el logo y las noticias de WordPress, menú de WPCode
+  corto, icono de la web y sin selector de idioma en el acceso, Actualizaciones solo para Formula Click,
+  Duplicar contenido, sin barra de administración en la web, sin librería de fuentes, sin temas nuevos al
+  actualizar, Sin blog, Sin comentarios, Páginas con contraseña, Imágenes optimizadas al subir,
   Tamaños de imagen a la vista y Diagnóstico hosting.
 - Arreglos respecto a los snippets: el feed del blog y la «Página de entradas» de «Sin blog» no se
   desactivaban; «Sin blog» registraba taxonomías falsas; «Duplicar» perdía barras invertidas en campos

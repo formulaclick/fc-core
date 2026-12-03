@@ -1,10 +1,11 @@
 <?php
 /**
- * Módulo «Ajustes de WordPress»: cambios pequeños que llevan todas las webs.
+ * Cambios pequeños de WordPress. Cada uno es un módulo que se enciende por
+ * separado (todos comparten este archivo):
  *
- * - Sin la barra de administración en la web (sí en el escritorio).
- * - Sin la librería de fuentes del editor de bloques: las fuentes las pone el tema.
- * - Al actualizar WordPress no se instalan sus temas nuevos (Twenty…).
+ * - hide-admin-bar: sin la barra de administración en la web (sí en el escritorio).
+ * - no-font-library: sin la librería de fuentes del editor: las fuentes las pone el tema.
+ * - no-bundled-themes: al actualizar WordPress no se instalan sus temas nuevos (Twenty…).
  *
  * Sustituye a parte del snippet de WPCode «FC - [*] - Optimizaciones varias»
  * (la meta generator va en «Endurecimiento básico», el logo de la barra en
@@ -16,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! defined( 'CORE_UPGRADE_SKIP_NEW_BUNDLED' ) ) {
+if ( fcc_module_active( 'no-bundled-themes' ) && ! defined( 'CORE_UPGRADE_SKIP_NEW_BUNDLED' ) ) {
 	define( 'CORE_UPGRADE_SKIP_NEW_BUNDLED', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- constante de WordPress.
 }
 
@@ -46,5 +47,10 @@ function fcc_tweaks_admin_bar() {
 	return (bool) apply_filters( 'fcc_show_admin_bar', false );
 }
 
-add_filter( 'show_admin_bar', 'fcc_tweaks_admin_bar' );
-add_filter( 'block_editor_settings_all', 'fcc_tweaks_editor_settings' );
+if ( fcc_module_active( 'hide-admin-bar' ) ) {
+	add_filter( 'show_admin_bar', 'fcc_tweaks_admin_bar' );
+}
+
+if ( fcc_module_active( 'no-font-library' ) ) {
+	add_filter( 'block_editor_settings_all', 'fcc_tweaks_editor_settings' );
+}

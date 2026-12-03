@@ -69,15 +69,39 @@ function fcc_modules() {
 			'status'      => 'fcc_login_url_status',
 		),
 		// Escritorio.
-		'admin-branding'   => array(
-			'label'       => __( 'Escritorio Formula Click', 'fc-core' ),
-			'description' => __( 'Pie del escritorio con el aviso de mantenimiento técnico de Formula Click, sin el logo de WordPress en la barra, sin las noticias de WordPress en el escritorio y con el menú de WPCode más corto.', 'fc-core' ),
+		'footer-credit'    => array(
+			'label'       => __( 'Mensaje de mantenimiento Formula Click en el pie', 'fc-core' ),
+			'description' => __( 'El pie del escritorio dice que la web la gestiona Formula Click, con enlace a la página de mantenimiento técnico.', 'fc-core' ),
 			'file'        => $dir . 'admin-branding/admin-branding.php',
 			'category'    => 'escritorio',
 		),
-		'login-screen'     => array(
-			'label'       => __( 'Pantalla de acceso', 'fc-core' ),
-			'description' => __( 'El icono de la web (o su logo) en lugar del de WordPress, enlazado a la web, y sin el selector de idioma.', 'fc-core' ),
+		'hide-wp-logo'     => array(
+			'label'       => __( 'Quitar el logo de WordPress de la barra', 'fc-core' ),
+			'description' => __( 'Quita el logo de WordPress y su menú (Acerca de, documentación, foros…) de la barra de administración.', 'fc-core' ),
+			'file'        => $dir . 'admin-branding/admin-branding.php',
+			'category'    => 'escritorio',
+		),
+		'hide-wp-news'     => array(
+			'label'       => __( 'Quitar las noticias de WordPress del escritorio', 'fc-core' ),
+			'description' => __( 'Quita la caja «Eventos y noticias de WordPress» de la portada del escritorio.', 'fc-core' ),
+			'file'        => $dir . 'admin-branding/admin-branding.php',
+			'category'    => 'escritorio',
+		),
+		'wpcode-menu'      => array(
+			'label'       => __( 'Menú de WPCode con nombre corto', 'fc-core' ),
+			'description' => __( 'El menú «Code Snippets» de WPCode pasa a llamarse «WPCode» para que ocupe una sola línea.', 'fc-core' ),
+			'file'        => $dir . 'admin-branding/admin-branding.php',
+			'category'    => 'escritorio',
+		),
+		'login-logo'       => array(
+			'label'       => __( 'Icono de la web en la pantalla de acceso', 'fc-core' ),
+			'description' => __( 'En wp-login sale el icono de la web (o su logo) en lugar del de WordPress, enlazado a la web.', 'fc-core' ),
+			'file'        => $dir . 'login-screen/login-screen.php',
+			'category'    => 'escritorio',
+		),
+		'login-language'   => array(
+			'label'       => __( 'Quitar el selector de idioma de la pantalla de acceso', 'fc-core' ),
+			'description' => __( 'Quita el desplegable de idioma que sale debajo del formulario de wp-login.', 'fc-core' ),
 			'file'        => $dir . 'login-screen/login-screen.php',
 			'category'    => 'escritorio',
 		),
@@ -95,9 +119,21 @@ function fcc_modules() {
 			'category'    => 'escritorio',
 			'snippet'     => array( 'fc_duplicate_post_link' ),
 		),
-		'wp-tweaks'        => array(
-			'label'       => __( 'Ajustes de WordPress', 'fc-core' ),
-			'description' => __( 'Sin la barra de administración en la web, sin la librería de fuentes del editor y sin instalar los temas nuevos de WordPress al actualizar.', 'fc-core' ),
+		'hide-admin-bar'   => array(
+			'label'       => __( 'Quitar la barra de administración en la web', 'fc-core' ),
+			'description' => __( 'La barra negra de arriba solo sale en el escritorio, no al ver la web con la sesión iniciada.', 'fc-core' ),
+			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
+			'category'    => 'escritorio',
+		),
+		'no-font-library'  => array(
+			'label'       => __( 'Quitar la librería de fuentes del editor', 'fc-core' ),
+			'description' => __( 'El editor de bloques no deja instalar fuentes: las fuentes las pone el tema.', 'fc-core' ),
+			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
+			'category'    => 'escritorio',
+		),
+		'no-bundled-themes' => array(
+			'label'       => __( 'No instalar los temas nuevos de WordPress al actualizar', 'fc-core' ),
+			'description' => __( 'Al actualizar WordPress no se añaden sus temas por defecto (Twenty…).', 'fc-core' ),
 			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
 			'category'    => 'escritorio',
 		),

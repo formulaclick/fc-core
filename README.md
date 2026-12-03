@@ -12,11 +12,17 @@ y el escritorio avisa para desactivarlo.
 | --- | --- | --- | --- |
 | Seguridad | Endurecimiento básico | Sin versión de WordPress, sin enlaces sobrantes en la cabecera, sin forma de sacar nombres de usuario (autor, REST, sitemap, oEmbed, Rank Math), mismo error de acceso y XML-RPC apagado. | Sí |
 | Seguridad | URL de acceso propia | El acceso pasa a `/{FC_CORE_LOGIN_SLUG}/` (constante en wp-config). wp-login.php y /wp-admin/ sin sesión dan 404. Respeta Installatron, REST, AJAX y cron. | Sí (sin la constante no hace nada) |
-| Escritorio | Escritorio Formula Click | Pie con el aviso de mantenimiento técnico, sin logo ni noticias de WordPress, menú de WPCode corto. | Sí |
-| Escritorio | Pantalla de acceso | Icono o logo de la web en wp-login, enlazado a la web, sin selector de idioma. | Sí |
+| Escritorio | Mensaje de mantenimiento Formula Click en el pie | Aviso y enlace a mantenimiento técnico en el pie del escritorio. | Sí |
+| Escritorio | Quitar el logo de WordPress de la barra | Sin el logo ni su menú en la barra de administración. | Sí |
+| Escritorio | Quitar las noticias de WordPress del escritorio | Sin la caja «Eventos y noticias de WordPress». | Sí |
+| Escritorio | Menú de WPCode con nombre corto | «Code Snippets» pasa a «WPCode». | Sí |
+| Escritorio | Icono de la web en la pantalla de acceso | Icono o logo de la web en wp-login, enlazado a la web. | Sí |
+| Escritorio | Quitar el selector de idioma de la pantalla de acceso | Sin el desplegable de idioma en wp-login. | Sí |
 | Escritorio | Actualizaciones solo para Formula Click | Solo el usuario 1 (filtro `fcc_updates_owner_ids`) ve y hace actualizaciones e instalaciones en el escritorio. | Sí |
 | Escritorio | Duplicar contenido | Enlace «Duplicar» en las listas: borrador con contenido, campos y taxonomías. | Sí |
-| Escritorio | Ajustes de WordPress | Sin barra de administración en la web, sin librería de fuentes del editor, sin temas nuevos al actualizar WordPress. | Sí |
+| Escritorio | Quitar la barra de administración en la web | La barra solo sale en el escritorio. | Sí |
+| Escritorio | Quitar la librería de fuentes del editor | Las fuentes las pone el tema. | Sí |
+| Escritorio | No instalar los temas nuevos de WordPress al actualizar | Sin temas Twenty… nuevos tras cada actualización. | Sí |
 | Contenido | Modo mantenimiento | «Próximamente» (200) o «Mantenimiento» (503 + Retry-After), con noindex. No bloquea el escritorio, la API REST (MCP), AJAX ni cron. | Sí |
 | Contenido | Páginas legales | Aviso legal, privacidad y cookies con los datos del titular y los textos de la casa. Etiquetas `{{titular}}`, `{{nif}}`… | Sí |
 | Contenido | Sin blog | Quita Entradas, lleva los archivos del blog a la portada y apaga su feed, sin tocar robots.txt, llms.txt, sitemaps ni REST. | No |
@@ -108,3 +114,6 @@ deja apagados el mantenimiento y los legales y avisa en el escritorio.
 - `fcc_legal_show_updated` (filtro): quita la fecha «Última actualización» si el tema ya la pinta.
 - `fcc_legal_url( 'aviso' | 'privacidad' | 'cookies' )`: enlaces del pie a las páginas legales.
 - En Pencilino, el texto legal se pinta como región gestionada con `provider: wordpress`; no se copia a Pencilino.
+
+Varios módulos pequeños pueden compartir archivo (por ejemplo `admin-branding/`): cada parte comprueba
+`fcc_module_active( 'clave' )` antes de engancharse.

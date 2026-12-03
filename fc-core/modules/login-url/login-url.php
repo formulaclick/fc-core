@@ -5,8 +5,9 @@
  *
  * - El acceso pasa a https://la-web/{slug}/. El slug se define en wp-config.php,
  *   antes de «That's all, stop editing!»:
- *       define( 'FC_LOGIN_SLUG', 'mi-acceso' );
- *   Sin esa línea el módulo no hace nada. Está en wp-config.php y no en los
+ *       define( 'FC_CORE_LOGIN_SLUG', 'mi-acceso' );
+ *   Sin esa línea el módulo no hace nada. También vale FC_LOGIN_SLUG, el
+ *   nombre que usaba el snippet de WPCode. Está en wp-config.php y no en los
  *   ajustes para que, si algo falla, se pueda entrar quitando la línea.
  * - wp-login.php y /wp-admin/ sin sesión llevan a la página 404 de la web, y los
  *   atajos /login y /admin dejan de llevar al acceso.
@@ -78,16 +79,32 @@ function fcc_login_is_installatron() {
 }
 
 /**
+ * Slug tal y como está en wp-config.php: FC_CORE_LOGIN_SLUG o, en las webs que
+ * venían del snippet, FC_LOGIN_SLUG.
+ *
+ * @return string|null Null si no hay ninguna de las dos.
+ */
+function fcc_login_configured_slug() {
+	if ( defined( 'FC_CORE_LOGIN_SLUG' ) ) {
+		return (string) FC_CORE_LOGIN_SLUG;
+	}
+
+	return defined( 'FC_LOGIN_SLUG' ) ? (string) FC_LOGIN_SLUG : null;
+}
+
+/**
  * Slug de acceso de wp-config.php, o cadena vacía si no hay (o no vale).
  *
  * @return string
  */
 function fcc_login_slug() {
-	if ( ! defined( 'FC_LOGIN_SLUG' ) || fcc_login_is_installatron() ) {
+	$configured = fcc_login_configured_slug();
+
+	if ( null === $configured || fcc_login_is_installatron() ) {
 		return '';
 	}
 
-	$slug = sanitize_title( (string) FC_LOGIN_SLUG );
+	$slug = sanitize_title( $configured );
 
 	if ( in_array( $slug, array( '', 'wp-login', 'wp-login-php', 'wp-admin', 'login', 'admin', 'dashboard', 'wp-json' ), true ) ) {
 		return '';
@@ -102,14 +119,14 @@ function fcc_login_slug() {
  * @return string
  */
 function fcc_login_url_status() {
-	if ( ! defined( 'FC_LOGIN_SLUG' ) ) {
-		return __( 'Sin FC_LOGIN_SLUG en wp-config.php: el acceso sigue en wp-login.php.', 'fc-core' );
+	if ( null === fcc_login_configured_slug() ) {
+		return __( 'Sin FC_CORE_LOGIN_SLUG en wp-config.php: el acceso sigue en wp-login.php.', 'fc-core' );
 	}
 
 	$slug = fcc_login_slug();
 
 	/* translators: %s: URL de acceso. */
-	return '' === $slug ? __( 'FC_LOGIN_SLUG no vale (vacío o reservado): el acceso sigue en wp-login.php.', 'fc-core' ) : sprintf( __( 'Acceso en %s', 'fc-core' ), home_url( '/' . $slug . '/' ) );
+	return '' === $slug ? __( 'FC_CORE_LOGIN_SLUG no vale (vacío o reservado): el acceso sigue en wp-login.php.', 'fc-core' ) : sprintf( __( 'Acceso en %s', 'fc-core' ), home_url( '/' . $slug . '/' ) );
 }
 
 /**

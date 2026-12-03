@@ -62,7 +62,7 @@ function fcc_modules() {
 		),
 		'login-url'        => array(
 			'label'       => __( 'URL de acceso propia', 'fc-core' ),
-			'description' => __( 'Cambia wp-login.php por la dirección que diga FC_LOGIN_SLUG en wp-config.php. wp-login.php y /wp-admin/ sin sesión dan la página 404. Installatron, la API REST, AJAX y cron siguen funcionando.', 'fc-core' ),
+			'description' => __( 'Cambia wp-login.php por la dirección que diga FC_CORE_LOGIN_SLUG en wp-config.php. wp-login.php y /wp-admin/ sin sesión dan la página 404. Installatron, la API REST, AJAX y cron siguen funcionando.', 'fc-core' ),
 			'file'        => $dir . 'login-url/login-url.php',
 			'category'    => 'seguridad',
 			'snippet'     => array( 'fc_login_slug' ),

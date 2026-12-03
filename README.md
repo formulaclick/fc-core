@@ -11,7 +11,7 @@ y el escritorio avisa para desactivarlo.
 | Categoría | Módulo | Qué hace | De serie |
 | --- | --- | --- | --- |
 | Seguridad | Endurecimiento básico | Sin versión de WordPress, sin enlaces sobrantes en la cabecera, sin forma de sacar nombres de usuario (autor, REST, sitemap, oEmbed, Rank Math), mismo error de acceso y XML-RPC apagado. | Sí |
-| Seguridad | URL de acceso propia | El acceso pasa a `/{FC_LOGIN_SLUG}/` (constante en wp-config). wp-login.php y /wp-admin/ sin sesión dan 404. Respeta Installatron, REST, AJAX y cron. | Sí (sin la constante no hace nada) |
+| Seguridad | URL de acceso propia | El acceso pasa a `/{FC_CORE_LOGIN_SLUG}/` (constante en wp-config). wp-login.php y /wp-admin/ sin sesión dan 404. Respeta Installatron, REST, AJAX y cron. | Sí (sin la constante no hace nada) |
 | Escritorio | Escritorio Formula Click | Pie con el aviso de mantenimiento técnico, sin logo ni noticias de WordPress, menú de WPCode corto. | Sí |
 | Escritorio | Pantalla de acceso | Icono o logo de la web en wp-login, enlazado a la web, sin selector de idioma. | Sí |
 | Escritorio | Actualizaciones solo para Formula Click | Solo el usuario 1 (filtro `fcc_updates_owner_ids`) ve y hace actualizaciones e instalaciones en el escritorio. | Sí |

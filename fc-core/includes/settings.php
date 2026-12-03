@@ -128,16 +128,26 @@ function fcc_register_settings() {
 add_action( 'admin_init', 'fcc_register_settings', 20 );
 
 /**
+ * Icono del menú: monograma FC en SVG (WordPress lo pinta con los colores del
+ * esquema del escritorio).
+ *
+ * @return string
+ */
+function fcc_settings_menu_icon() {
+	return 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMCAyMCI+PHBhdGggZmlsbD0iYmxhY2siIGQ9Ik0yIDNoN3YyLjRINC42djIuNGgzLjl2Mi40SDQuNlYxN0gyek0xNy42IDYuMmEzLjYgMy42IDAgMCAwLTMuMi0xLjFjLTIuMiAwLTMuNiAxLjYtMy42IDMuOXMxLjQgMy45IDMuNiAzLjljMS40IDAgMi41LS41IDMuMi0xLjJsMS40IDEuN2MtMS4xIDEuMS0yLjYgMS44LTQuNiAxLjgtMy43IDAtNi4yLTIuNi02LjItNi4yczIuNS02LjIgNi4yLTYuMmMxLjkgMCAzLjUuNiA0LjYgMS44eiIvPjwvc3ZnPg==';
+}
+
+/**
  * Entrada en el menú del escritorio.
  */
 function fcc_settings_menu() {
 	add_menu_page(
-		__( 'Ajustes de la web', 'fc-core' ),
-		__( 'Ajustes de la web', 'fc-core' ),
+		__( 'FC Core', 'fc-core' ),
+		__( 'FC Core', 'fc-core' ),
 		fcc_settings_capability(),
 		FC_CORE_SETTINGS_SLUG,
 		'fcc_settings_render',
-		'dashicons-admin-generic',
+		fcc_settings_menu_icon(),
 		81
 	);
 }
@@ -185,7 +195,7 @@ function fcc_settings_render() {
 	$page = fcc_settings_page( $current );
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'Ajustes de la web', 'fc-core' ); ?></h1>
+		<h1><?php esc_html_e( 'FC Core', 'fc-core' ); ?></h1>
 		<?php settings_errors(); ?>
 
 		<?php if ( ! $tabs ) : ?>

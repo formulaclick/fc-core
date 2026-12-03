@@ -4,7 +4,7 @@ Plugin con la funcionalidad común de las webs WordPress de Formula Click (méto
 Lo que todas las webs llevan vive aquí y se actualiza en todas a la vez; lo propio de cada cliente
 va en su tema o en un snippet de WPCode.
 
-Cada función es un **módulo** que se enciende o apaga por web en «Ajustes de la web», en las pestañas
+Cada función es un **módulo** que se enciende o apaga por web en el menú «FC Core» del escritorio, en las pestañas
 de su categoría. Los que sustituyen a un snippet de WPCode no se cargan mientras el snippet siga activo,
 y el escritorio avisa para desactivarlo.
 
@@ -38,7 +38,7 @@ Especificación: «FC Core: especificación v1» (Claude Doc del proyecto WP Fac
 ```
 fc-core/                    El plugin (lo que se instala en las webs)
   fc-core.php               Cabecera, constantes y arranque
-  includes/                 Ajustes de la web, registro de módulos y actualizaciones
+  includes/                 Menú «FC Core» (ajustes), registro de módulos y actualizaciones
   modules/maintenance/      Modo mantenimiento (lógica, plantilla y CSS)
   modules/legal/            Páginas legales (lógica y textos de la casa)
   modules/<clave>/          Un módulo por carpeta (seguridad, escritorio, medios, herramientas…)
@@ -93,7 +93,7 @@ algo en las webs (quitar o renombrar funciones, filtros u opciones). Estos últi
 
    Si la web ya tiene `FC_ORIGIN_GITHUB_TOKEN`, se usa ese. En la web de ensayo, que se actualiza
    desde `develop`, se apaga con `define( 'FC_CORE_DISABLE_UPDATER', true );`.
-3. Rellenar «Ajustes de la web» > Textos legales y pulsar «Crear las páginas que faltan».
+3. Rellenar el menú «FC Core» > Textos legales y pulsar «Crear las páginas que faltan».
 
 ## Convivencia con FC Origin
 
@@ -103,7 +103,7 @@ deja apagados el mantenimiento y los legales y avisa en el escritorio.
 
 ## Para el tema de cada web
 
-- `fcc_settings_tabs` (filtro) y `fcc_register_settings` (acción): pestañas propias en «Ajustes de la web».
+- `fcc_settings_tabs` (filtro) y `fcc_register_settings` (acción): pestañas propias en el menú «FC Core».
 - `fc-core/mantenimiento.php` en el tema: sustituye la página de mantenimiento.
 - `fcc_legal_show_updated` (filtro): quita la fecha «Última actualización» si el tema ya la pinta.
 - `fcc_legal_url( 'aviso' | 'privacidad' | 'cookies' )`: enlaces del pie a las páginas legales.

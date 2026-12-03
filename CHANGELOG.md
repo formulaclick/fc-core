@@ -7,7 +7,7 @@ sección es el de su release en GitHub.
 
 Los snippets comunes de WPCode pasan a ser módulos de FC Core.
 
-- «Ajustes de la web»: los módulos se encienden y apagan en una pestaña por categoría (Seguridad,
+- El menú «Ajustes de la web» pasa a llamarse «FC Core», con icono propio. Los módulos se encienden y apagan en una pestaña por categoría (Seguridad,
   Escritorio, Contenido, Medios, Herramientas). Pueden venir apagados de serie.
 - Un módulo que sustituye a un snippet de WPCode no se carga mientras el snippet siga activo, y avisa.
 - Módulos nuevos: Endurecimiento básico (con el bloqueo de enumeración de usuarios), URL de acceso propia,

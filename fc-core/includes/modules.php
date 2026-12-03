@@ -105,11 +105,17 @@ function fcc_modules() {
 			'file'        => $dir . 'admin-branding/admin-branding.php',
 			'category'    => 'escritorio',
 		),
-		'login-logo'       => array(
-			'label'       => __( 'Icono de la web en la pantalla de acceso', 'fc-core' ),
-			'description' => __( 'En wp-login sale el icono de la web (o su logo) en lugar del de WordPress, enlazado a la web.', 'fc-core' ),
+		'login-design'     => array(
+			'label'       => __( 'Pantalla de acceso con el diseño de Formula Click', 'fc-core' ),
+			'description' => __( 'La pantalla de acceso deja de parecer de WordPress: panel de Formula Click con el email de soporte a un lado y el formulario con el nombre de la web al otro.', 'fc-core' ),
 			'file'        => $dir . 'login-screen/login-screen.php',
 			'category'    => 'escritorio',
+			'details'     => array(
+				__( 'En el ordenador, la pantalla se parte en dos: a la izquierda, el logo de Formula Click y «¿Necesitas soporte para entrar?» con info@formulaclick.com; a la derecha, el nombre de la web, el título «Accede a tu web» y el formulario.', 'fc-core' ),
+				__( 'En el móvil, el logo va en una franja arriba y el aviso de soporte al pie.', 'fc-core' ),
+				__( 'La pestaña del navegador dice «Acceder · Nombre de la web» en lugar de terminar en «WordPress».', 'fc-core' ),
+				__( 'El nombre de la web enlaza a su portada. Funciona igual con la URL de acceso propia.', 'fc-core' ),
+			),
 		),
 		'login-language'   => array(
 			'label'       => __( 'Quitar el selector de idioma de la pantalla de acceso', 'fc-core' ),

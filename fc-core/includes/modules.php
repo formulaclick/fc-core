@@ -34,12 +34,46 @@ function fcc_module_categories() {
 }
 
 /**
+ * Grupos de módulos dentro de una pestaña, en el orden en que se muestran. Un
+ * módulo sin grupo va en «Módulos», al final.
+ *
+ * @return array Clave => nombre.
+ */
+function fcc_module_groups() {
+	return array(
+		'acceso'    => __( 'Pantalla de acceso', 'fc-core' ),
+		'cliente'   => __( 'Escritorio del cliente', 'fc-core' ),
+		'edicion'   => __( 'Edición de contenido', 'fc-core' ),
+		'wordpress' => __( 'Actualizaciones y extras de WordPress', 'fc-core' ),
+	);
+}
+
+/**
+ * Módulos de una categoría repartidos por grupos, en el orden de los grupos.
+ *
+ * @param string $category Categoría.
+ * @return array Clave del grupo ('' sin grupo) => módulos.
+ */
+function fcc_category_groups( $category ) {
+	$out = array_fill_keys( array_keys( fcc_module_groups() ), array() );
+
+	foreach ( fcc_category_modules( $category ) as $key => $module ) {
+		$group = isset( $module['group'] ) && isset( $out[ $module['group'] ] ) ? $module['group'] : '';
+
+		$out[ $group ][ $key ] = $module;
+	}
+
+	return array_filter( $out );
+}
+
+/**
  * Módulos disponibles.
  *
  * Campos de cada módulo:
  * - label, description: lo que se ve en su pestaña.
  * - file: archivo principal.
  * - category: clave de fcc_module_categories().
+ * - group: clave de fcc_module_groups(); agrupa los módulos dentro de su pestaña.
  * - origin: true si FC Origin ya lo trae (con ese tema no se carga).
  * - default: si viene encendido en una instalación nueva (por defecto, sí).
  * - snippet: funciones, clases o constantes del snippet de WPCode al que sustituye.
@@ -92,24 +126,28 @@ function fcc_modules() {
 			'description' => __( 'El pie del escritorio dice que la web la gestiona Formula Click, con enlace a la página de mantenimiento técnico.', 'fc-core' ),
 			'file'        => $dir . 'admin-branding/admin-branding.php',
 			'category'    => 'escritorio',
+			'group'       => 'cliente',
 		),
 		'hide-wp-logo'     => array(
 			'label'       => __( 'Quitar el logo de WordPress de la barra', 'fc-core' ),
 			'description' => __( 'Quita el logo de WordPress y su menú (Acerca de, documentación, foros…) de la barra de administración.', 'fc-core' ),
 			'file'        => $dir . 'admin-branding/admin-branding.php',
 			'category'    => 'escritorio',
+			'group'       => 'cliente',
 		),
 		'hide-wp-news'     => array(
 			'label'       => __( 'Quitar las noticias de WordPress del escritorio', 'fc-core' ),
 			'description' => __( 'Quita la caja «Eventos y noticias de WordPress» de la portada del escritorio.', 'fc-core' ),
 			'file'        => $dir . 'admin-branding/admin-branding.php',
 			'category'    => 'escritorio',
+			'group'       => 'cliente',
 		),
 		'login-design'     => array(
 			'label'       => __( 'Pantalla de acceso con el diseño de Formula Click', 'fc-core' ),
 			'description' => __( 'La pantalla de acceso deja de parecer de WordPress: el formulario con el nombre de la web y, a un lado, el aviso discreto de que Formula Click lleva el mantenimiento técnico.', 'fc-core' ),
 			'file'        => $dir . 'login-screen/login-screen.php',
 			'category'    => 'escritorio',
+			'group'       => 'acceso',
 			'details'     => array(
 				__( 'En el ordenador, la pantalla se parte en dos: a la derecha, el nombre de la web (con su icono si está encendido «Icono de la web en la pantalla de acceso»), el título «Accede a tu web» y el formulario; a la izquierda, un panel discreto con «Sitio web mantenido por» y el logo de Formula Click (enlazado a formulaclick.com), y «¿Necesitas soporte para entrar? info@formulaclick.com».', 'fc-core' ),
 				__( 'En el móvil, el aviso de mantenimiento y soporte va al pie.', 'fc-core' ),
@@ -122,12 +160,14 @@ function fcc_modules() {
 			'description' => __( 'En la pantalla de acceso sale el icono de la web (o su logo), enlazado a la web.', 'fc-core' ),
 			'file'        => $dir . 'login-screen/login-screen.php',
 			'category'    => 'escritorio',
+			'group'       => 'acceso',
 		),
 		'login-language'   => array(
 			'label'       => __( 'Quitar el selector de idioma de la pantalla de acceso', 'fc-core' ),
 			'description' => __( 'Quita el desplegable de idioma que sale debajo del formulario de wp-login.', 'fc-core' ),
 			'file'        => $dir . 'login-screen/login-screen.php',
 			'category'    => 'escritorio',
+			'group'       => 'acceso',
 		),
 		'hide-updates'     => array(
 			'label'       => __( 'Actualizaciones solo para Formula Click', 'fc-core' ),
@@ -140,6 +180,7 @@ function fcc_modules() {
 			),
 			'file'        => $dir . 'hide-updates/hide-updates.php',
 			'category'    => 'escritorio',
+			'group'       => 'wordpress',
 			'snippet'     => array( 'FC_HideUpdates_WPCode' ),
 		),
 		'duplicate'        => array(
@@ -152,6 +193,7 @@ function fcc_modules() {
 			),
 			'file'        => $dir . 'duplicate/duplicate.php',
 			'category'    => 'escritorio',
+			'group'       => 'edicion',
 			'snippet'     => array( 'fc_duplicate_post_link' ),
 		),
 		'hide-admin-bar'   => array(
@@ -159,18 +201,21 @@ function fcc_modules() {
 			'description' => __( 'La barra negra de arriba solo sale en el escritorio, no al ver la web con la sesión iniciada.', 'fc-core' ),
 			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
 			'category'    => 'escritorio',
+			'group'       => 'cliente',
 		),
 		'no-font-library'  => array(
 			'label'       => __( 'Quitar la librería de fuentes del editor', 'fc-core' ),
 			'description' => __( 'El editor de bloques no deja instalar fuentes: las fuentes las pone el tema.', 'fc-core' ),
 			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
 			'category'    => 'escritorio',
+			'group'       => 'wordpress',
 		),
 		'no-bundled-themes' => array(
 			'label'       => __( 'No instalar los temas nuevos de WordPress al actualizar', 'fc-core' ),
 			'description' => __( 'Al actualizar WordPress no se añaden sus temas por defecto (Twenty…).', 'fc-core' ),
 			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
 			'category'    => 'escritorio',
+			'group'       => 'wordpress',
 		),
 		// Contenido.
 		'maintenance'      => array(
@@ -562,14 +607,25 @@ function fcc_modules_settings() {
 		);
 
 		add_settings_section( 'fcc_modules_' . $category, '', 'fcc_modules_section_intro', $page );
-		add_settings_field(
-			'fcc_modules_' . $category,
-			__( 'Módulos', 'fc-core' ),
-			'fcc_modules_field',
-			$page,
-			'fcc_modules_' . $category,
-			array( 'category' => $category )
-		);
+
+		$groups = fcc_module_groups();
+		$first  = true;
+
+		foreach ( array_keys( fcc_category_groups( $category ) ) as $group ) {
+			add_settings_field(
+				'fcc_modules_' . $category . ( '' !== $group ? '_' . $group : '' ),
+				'' !== $group ? $groups[ $group ] : __( 'Módulos', 'fc-core' ),
+				'fcc_modules_field',
+				$page,
+				'fcc_modules_' . $category,
+				array(
+					'category' => $category,
+					'group'    => $group,
+					'first'    => $first,
+				)
+			);
+			$first = false;
+		}
 	}
 }
 add_action( 'fcc_register_settings', 'fcc_modules_settings' );
@@ -582,20 +638,25 @@ function fcc_modules_section_intro() {
 }
 
 /**
- * Campo: casillas de los módulos de una categoría.
+ * Campo: casillas de los módulos de un grupo de una categoría.
  *
- * @param array $args Argumentos (category).
+ * @param array $args Argumentos (category, group y first, que pone los campos ocultos).
  */
 function fcc_modules_field( $args ) {
 	$category = isset( $args['category'] ) ? $args['category'] : '';
+	$group    = isset( $args['group'] ) ? $args['group'] : '';
+	$groups   = fcc_category_groups( $category );
 	$enabled  = fcc_enabled_modules();
 
-	// Sin ninguna casilla marcada el navegador no envía el campo: este oculto lo deja vacío.
-	echo '<input type="hidden" name="fcc_modules[]" value="">';
-	printf( '<input type="hidden" name="fcc_modules_category" value="%s">', esc_attr( $category ) );
+	if ( ! empty( $args['first'] ) ) {
+		// Sin ninguna casilla marcada el navegador no envía el campo: este oculto lo deja vacío.
+		echo '<input type="hidden" name="fcc_modules[]" value="">';
+		printf( '<input type="hidden" name="fcc_modules_category" value="%s">', esc_attr( $category ) );
+	}
+
 	echo '<fieldset>';
 
-	foreach ( fcc_category_modules( $category ) as $key => $module ) {
+	foreach ( isset( $groups[ $group ] ) ? $groups[ $group ] : array() as $key => $module ) {
 		$notes = array();
 		$on    = in_array( $key, $enabled, true );
 

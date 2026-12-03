@@ -5,8 +5,8 @@
  *
  * - login-design: pantalla partida. A la derecha, el formulario con el nombre
  *   de la web; a la izquierda, un panel discreto que dice que Formula Click lleva
- *   el mantenimiento («Sitio web mantenido por» y su logo, enlazado a su web), con
- *   el email de soporte sin enlace (en el móvil va al pie). La
+ *   el mantenimiento («Sitio web mantenido por» y su logo, enlazado a su web); en
+ *   el móvil va al pie. La
  *   pestaña del navegador dice «Acceder · Nombre de la web», sin «WordPress».
  * - login-logo: el icono de la web (Ajustes > Generales > Icono del sitio) o, si
  *   no hay, el logo del tema. Con login-design sale encima del nombre de la web;
@@ -20,22 +20,6 @@
  */
 
 defined( 'ABSPATH' ) || exit;
-
-/**
- * Email de soporte que sale en la pantalla de acceso.
- *
- * @return string Email válido o cadena vacía (sin email no sale el aviso).
- */
-function fcc_login_support_email() {
-	/**
-	 * Email de soporte de la pantalla de acceso.
-	 *
-	 * @param string $email Por defecto, info@formulaclick.com.
-	 */
-	$email = (string) apply_filters( 'fcc_login_support_email', 'info@formulaclick.com' );
-
-	return is_email( $email ) ? $email : '';
-}
 
 /**
  * ¿Es la ventana de acceso que se abre dentro del escritorio cuando caduca la
@@ -60,26 +44,6 @@ function fcc_login_design_styles() {
 }
 
 /**
- * Aviso de soporte.
- *
- * @param string $css_class Clase del bloque.
- */
-function fcc_login_support_html( $css_class ) {
-	$email = fcc_login_support_email();
-
-	if ( '' === $email ) {
-		return;
-	}
-
-	printf(
-		'<p class="%1$s">%2$s %3$s</p>',
-		esc_attr( $css_class ),
-		esc_html__( '¿Necesitas soporte para entrar?', 'fc-core' ),
-		esc_html( antispambot( $email ) )
-	);
-}
-
-/**
  * Panel de mantenimiento técnico (va antes del formulario; en el móvil, al pie).
  */
 function fcc_login_design_panel() {
@@ -92,7 +56,6 @@ function fcc_login_design_panel() {
 			<span><?php esc_html_e( 'Sitio web mantenido por', 'fc-core' ); ?></span>
 			<a href="https://formulaclick.com/" target="_blank" rel="noopener"><img class="fcc-login-logo" src="<?php echo esc_url( FC_CORE_URL . 'modules/login-screen/logo-formula-click.svg' ); ?>" alt="<?php esc_attr_e( 'Formula Click', 'fc-core' ); ?>" width="218" height="28"></a>
 		</div>
-		<?php fcc_login_support_html( 'fcc-login-support' ); ?>
 	</aside>
 	<?php
 }

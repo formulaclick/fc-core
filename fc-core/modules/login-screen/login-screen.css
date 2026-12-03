@@ -39,12 +39,6 @@ body.login:not(.interim-login) {
 	height: auto;
 	opacity: 0.8;
 }
-.fcc-login-support {
-	margin: 0;
-}
-.fcc-login-support {
-	color: var(--fcc-gris);
-}
 .fcc-login-maint a {
 	display: inline-block;
 	line-height: 0;

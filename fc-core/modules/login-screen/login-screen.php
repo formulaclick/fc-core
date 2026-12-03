@@ -5,7 +5,8 @@
  *
  * - login-design: pantalla partida. A la derecha, el formulario con el nombre
  *   de la web; a la izquierda, un panel discreto que dice que Formula Click lleva
- *   el mantenimiento técnico, con el email de soporte (en el móvil va al pie). La
+ *   el mantenimiento («Sitio web mantenido por» y su logo, enlazado a su web), con
+ *   el email de soporte sin enlace (en el móvil va al pie). La
  *   pestaña del navegador dice «Acceder · Nombre de la web», sin «WordPress».
  * - login-logo: el icono de la web (Ajustes > Generales > Icono del sitio) o, si
  *   no hay, el logo del tema. Con login-design sale encima del nombre de la web;
@@ -71,10 +72,9 @@ function fcc_login_support_html( $css_class ) {
 	}
 
 	printf(
-		'<p class="%1$s">%2$s <a href="mailto:%3$s">%4$s</a></p>',
+		'<p class="%1$s">%2$s %3$s</p>',
 		esc_attr( $css_class ),
 		esc_html__( '¿Necesitas soporte para entrar?', 'fc-core' ),
-		esc_attr( antispambot( $email ) ),
 		esc_html( antispambot( $email ) )
 	);
 }
@@ -89,8 +89,8 @@ function fcc_login_design_panel() {
 	?>
 	<aside class="fcc-login-brand">
 		<div class="fcc-login-maint">
-			<span><?php esc_html_e( 'Mantenimiento técnico de la web', 'fc-core' ); ?></span>
-			<img class="fcc-login-logo" src="<?php echo esc_url( FC_CORE_URL . 'modules/login-screen/logo-formula-click.svg' ); ?>" alt="<?php esc_attr_e( 'Formula Click', 'fc-core' ); ?>" width="218" height="28">
+			<span><?php esc_html_e( 'Sitio web mantenido por', 'fc-core' ); ?></span>
+			<a href="https://formulaclick.com/" target="_blank" rel="noopener"><img class="fcc-login-logo" src="<?php echo esc_url( FC_CORE_URL . 'modules/login-screen/logo-formula-click.svg' ); ?>" alt="<?php esc_attr_e( 'Formula Click', 'fc-core' ); ?>" width="218" height="28"></a>
 		</div>
 		<?php fcc_login_support_html( 'fcc-login-support' ); ?>
 	</aside>

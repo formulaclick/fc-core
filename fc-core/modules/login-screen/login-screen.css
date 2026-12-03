@@ -42,12 +42,16 @@ body.login:not(.interim-login) {
 .fcc-login-support {
 	margin: 0;
 }
-.fcc-login-support a {
-	color: var(--fcc-negro);
-	font-weight: 600;
-	text-decoration: underline;
-	text-decoration-color: var(--fcc-naranja);
-	text-underline-offset: 3px;
+.fcc-login-support {
+	color: var(--fcc-gris);
+}
+.fcc-login-maint a {
+	display: inline-block;
+	line-height: 0;
+}
+.fcc-login-maint a:hover .fcc-login-logo,
+.fcc-login-maint a:focus .fcc-login-logo {
+	opacity: 1;
 }
 
 /* Formulario. */

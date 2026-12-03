@@ -6,7 +6,7 @@
  * Cada módulo es una carpeta de modules/ con un archivo principal. Un módulo
  * apagado no carga ningún archivo. Los activos se guardan en la opción
  * fcc_modules (lista de claves); si la opción no existe (instalación nueva),
- * están todos encendidos.
+ * están encendidos los que tienen 'default' => true.
  *
  * Si el tema activo es FC Origin (o un hijo suyo), los módulos que el tema ya
  * trae (mantenimiento y legales) no se cargan, para que nunca haya dos haciendo
@@ -21,7 +21,8 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Módulos disponibles.
  *
- * @return array Clave => array( label, description, file, origin ). origin: true si FC Origin ya lo trae.
+ * @return array Clave => array( label, description, file, origin, default ). origin: true si FC Origin
+ *               ya lo trae; default: si viene encendido en una instalación nueva.
  */
 function fcc_modules() {
 	$modules = array(
@@ -36,6 +37,13 @@ function fcc_modules() {
 			'description' => __( 'Aviso legal, política de privacidad y política de cookies a partir de los datos del titular.', 'fc-core' ),
 			'file'        => FCC_DIR . 'modules/legal/legal.php',
 			'origin'      => true,
+		),
+		'host-probe'  => array(
+			'label'       => __( 'Diagnóstico hosting', 'fc-core' ),
+			'description' => __( 'Herramientas > Diagnóstico hosting: mide CPU, disco, MySQL, load y tiempos de respuesta para saber si la lentitud es del servidor o de WordPress.', 'fc-core' ),
+			'file'        => FCC_DIR . 'modules/host-probe/host-probe.php',
+			'origin'      => false,
+			'default'     => false,
 		),
 	);
 
@@ -65,10 +73,26 @@ function fcc_enabled_modules() {
 	$saved = get_option( 'fcc_modules', null );
 
 	if ( ! is_array( $saved ) ) {
-		return array_keys( fcc_modules() );
+		return fcc_default_modules();
 	}
 
 	return array_values( array_intersect( array_map( 'strval', $saved ), array_keys( fcc_modules() ) ) );
+}
+
+/**
+ * Módulos que vienen encendidos en una instalación nueva.
+ *
+ * @return string[]
+ */
+function fcc_default_modules() {
+	return array_keys(
+		array_filter(
+			fcc_modules(),
+			function ( $module ) {
+				return ! isset( $module['default'] ) || $module['default'];
+			}
+		)
+	);
 }
 
 /**
@@ -163,7 +187,7 @@ function fcc_modules_settings() {
 		'fcc_modules',
 		array(
 			'type'              => 'array',
-			'default'           => array_keys( fcc_modules() ),
+			'default'           => fcc_default_modules(),
 			'sanitize_callback' => 'fcc_sanitize_modules',
 		)
 	);

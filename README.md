@@ -10,6 +10,7 @@ Cada función es un **módulo** que se enciende o apaga por web en «Ajustes de 
 | --- | --- |
 | Modo mantenimiento | «Próximamente» (200) o «Mantenimiento» (503 + Retry-After), con noindex. Elige quién ve la web normal. No bloquea el escritorio, la API REST (MCP), AJAX ni cron. |
 | Páginas legales | Aviso legal, privacidad y cookies con los datos del titular y los textos de la casa. Etiquetas `{{titular}}`, `{{nif}}`… en el texto de cada página. |
+| Diagnóstico hosting | Herramientas > Diagnóstico hosting: mide load, CPU, disco, MySQL, estático, REST y portada, y dice si la lentitud es del servidor o de WordPress, con informe para el ticket del hosting. Apagado por defecto. |
 
 Además, se actualiza desde las releases de este repositorio como cualquier plugin.
 
@@ -23,6 +24,7 @@ fc-core/                    El plugin (lo que se instala en las webs)
   includes/                 Ajustes de la web, registro de módulos y actualizaciones
   modules/maintenance/      Modo mantenimiento (lógica, plantilla y CSS)
   modules/legal/            Páginas legales (lógica y textos de la casa)
+  modules/host-probe/       Diagnóstico hosting (página de Herramientas, CSS y JS)
   vendor/plugin-update-checker/
 .github/workflows/          Revisión, despliegue en la web de ensayo y publicación de versiones
 AGENTS.md                   Reglas para Claude Code, Cursor y cualquier agente que toque el código

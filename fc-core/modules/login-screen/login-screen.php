@@ -3,10 +3,13 @@
  * La pantalla de acceso (wp-login.php) sin aspecto de WordPress. Dos módulos
  * comparten este archivo:
  *
- * - login-design: pantalla partida. A la izquierda, el panel de Formula Click
- *   (logo y email de soporte); a la derecha, el formulario con el nombre de la
- *   web. En el móvil, el logo va en una franja arriba y el soporte abajo. La
+ * - login-design: pantalla partida. A la derecha, el formulario con el nombre
+ *   de la web; a la izquierda, un panel discreto que dice que Formula Click lleva
+ *   el mantenimiento técnico, con el email de soporte (en el móvil va al pie). La
  *   pestaña del navegador dice «Acceder · Nombre de la web», sin «WordPress».
+ * - login-logo: el icono de la web (Ajustes > Generales > Icono del sitio) o, si
+ *   no hay, el logo del tema. Con login-design sale encima del nombre de la web;
+ *   sin él, sustituye al logo de WordPress. Sin icono ni logo no cambia nada.
  * - login-language: sin el selector de idioma.
  *
  * Sustituye a los snippets de WPCode «Mostrar favicon como imagen en
@@ -77,7 +80,7 @@ function fcc_login_support_html( $css_class ) {
 }
 
 /**
- * Panel de Formula Click (va antes del formulario).
+ * Panel de mantenimiento técnico (va antes del formulario; en el móvil, al pie).
  */
 function fcc_login_design_panel() {
 	if ( fcc_login_is_interim() ) {
@@ -85,19 +88,13 @@ function fcc_login_design_panel() {
 	}
 	?>
 	<aside class="fcc-login-brand">
-		<img class="fcc-login-logo" src="<?php echo esc_url( FC_CORE_URL . 'modules/login-screen/logo-formula-click.svg' ); ?>" alt="<?php esc_attr_e( 'Formula Click', 'fc-core' ); ?>" width="218" height="28">
+		<div class="fcc-login-maint">
+			<span><?php esc_html_e( 'Mantenimiento técnico de la web', 'fc-core' ); ?></span>
+			<img class="fcc-login-logo" src="<?php echo esc_url( FC_CORE_URL . 'modules/login-screen/logo-formula-click.svg' ); ?>" alt="<?php esc_attr_e( 'Formula Click', 'fc-core' ); ?>" width="218" height="28">
+		</div>
 		<?php fcc_login_support_html( 'fcc-login-support' ); ?>
 	</aside>
 	<?php
-}
-
-/**
- * Aviso de soporte al pie, para el móvil.
- */
-function fcc_login_design_footer() {
-	if ( ! fcc_login_is_interim() ) {
-		fcc_login_support_html( 'fcc-login-support fcc-login-support-mobile' );
-	}
 }
 
 /**
@@ -130,7 +127,50 @@ function fcc_login_design_document_title( $login_title, $title ) {
 }
 
 /**
- * El nombre de la web, encima del título, enlaza a la portada.
+ * Icono o logo de la web para la pantalla de acceso.
+ *
+ * @return string URL o cadena vacía.
+ */
+function fcc_login_screen_image() {
+	$url = get_site_icon_url( 256 );
+
+	if ( ! $url ) {
+		$logo = (int) get_theme_mod( 'custom_logo' );
+		$url  = $logo ? (string) wp_get_attachment_image_url( $logo, 'medium' ) : '';
+	}
+
+	/**
+	 * Imagen de la pantalla de acceso.
+	 *
+	 * @param string $url URL del icono del sitio o del logo del tema.
+	 */
+	return (string) apply_filters( 'fcc_login_screen_image', $url );
+}
+
+/**
+ * CSS del icono de la web: encima del nombre (con el diseño FC) o en lugar del
+ * logo de WordPress.
+ */
+function fcc_login_screen_styles() {
+	$url = fcc_login_screen_image();
+
+	if ( '' === $url ) {
+		return;
+	}
+
+	if ( fcc_module_active( 'login-design' ) ) {
+		$css    = 'body.login:not(.interim-login) h1 a::before{content:"";display:block;width:72px;height:72px;margin-bottom:16px;background:url("%s") left center/contain no-repeat}';
+		$handle = 'fcc-login-screen';
+	} else {
+		$css    = '.login h1 a{background-image:url("%s")!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;width:100px!important;height:100px!important;display:block}';
+		$handle = 'login';
+	}
+
+	wp_add_inline_style( $handle, sprintf( $css, esc_url( $url ) ) );
+}
+
+/**
+ * El logo o el nombre de la web enlaza a la portada.
  *
  * @return string
  */
@@ -150,11 +190,17 @@ function fcc_login_screen_text() {
 if ( fcc_module_active( 'login-design' ) ) {
 	add_action( 'login_enqueue_scripts', 'fcc_login_design_styles' );
 	add_action( 'login_header', 'fcc_login_design_panel' );
-	add_action( 'login_footer', 'fcc_login_design_footer' );
 	add_filter( 'login_message', 'fcc_login_design_title' );
 	add_filter( 'login_title', 'fcc_login_design_document_title', 10, 2 );
+}
+
+if ( fcc_module_active( 'login-design' ) || fcc_module_active( 'login-logo' ) ) {
 	add_filter( 'login_headerurl', 'fcc_login_screen_url' );
 	add_filter( 'login_headertext', 'fcc_login_screen_text' );
+}
+
+if ( fcc_module_active( 'login-logo' ) ) {
+	add_action( 'login_enqueue_scripts', 'fcc_login_screen_styles', 20 );
 }
 
 if ( fcc_module_active( 'login-language' ) ) {

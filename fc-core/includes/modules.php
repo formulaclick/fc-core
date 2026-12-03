@@ -107,15 +107,21 @@ function fcc_modules() {
 		),
 		'login-design'     => array(
 			'label'       => __( 'Pantalla de acceso con el diseño de Formula Click', 'fc-core' ),
-			'description' => __( 'La pantalla de acceso deja de parecer de WordPress: panel de Formula Click con el email de soporte a un lado y el formulario con el nombre de la web al otro.', 'fc-core' ),
+			'description' => __( 'La pantalla de acceso deja de parecer de WordPress: el formulario con el nombre de la web y, a un lado, el aviso discreto de que Formula Click lleva el mantenimiento técnico.', 'fc-core' ),
 			'file'        => $dir . 'login-screen/login-screen.php',
 			'category'    => 'escritorio',
 			'details'     => array(
-				__( 'En el ordenador, la pantalla se parte en dos: a la izquierda, el logo de Formula Click y «¿Necesitas soporte para entrar?» con info@formulaclick.com; a la derecha, el nombre de la web, el título «Accede a tu web» y el formulario.', 'fc-core' ),
-				__( 'En el móvil, el logo va en una franja arriba y el aviso de soporte al pie.', 'fc-core' ),
+				__( 'En el ordenador, la pantalla se parte en dos: a la derecha, el nombre de la web (con su icono si está encendido «Icono de la web en la pantalla de acceso»), el título «Accede a tu web» y el formulario; a la izquierda, un panel discreto con «Mantenimiento técnico de la web», el logo de Formula Click y «¿Necesitas soporte para entrar?» con info@formulaclick.com.', 'fc-core' ),
+				__( 'En el móvil, el aviso de mantenimiento y soporte va al pie.', 'fc-core' ),
 				__( 'La pestaña del navegador dice «Acceder · Nombre de la web» en lugar de terminar en «WordPress».', 'fc-core' ),
 				__( 'El nombre de la web enlaza a su portada. Funciona igual con la URL de acceso propia.', 'fc-core' ),
 			),
+		),
+		'login-logo'       => array(
+			'label'       => __( 'Icono de la web en la pantalla de acceso', 'fc-core' ),
+			'description' => __( 'En la pantalla de acceso sale el icono de la web (o su logo), enlazado a la web.', 'fc-core' ),
+			'file'        => $dir . 'login-screen/login-screen.php',
+			'category'    => 'escritorio',
 		),
 		'login-language'   => array(
 			'label'       => __( 'Quitar el selector de idioma de la pantalla de acceso', 'fc-core' ),

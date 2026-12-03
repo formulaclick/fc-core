@@ -15,7 +15,8 @@ y el escritorio avisa para desactivarlo.
 | Escritorio | Mensaje de mantenimiento Formula Click en el pie | Aviso y enlace a mantenimiento técnico en el pie del escritorio. | Sí |
 | Escritorio | Quitar el logo de WordPress de la barra | Sin el logo ni su menú en la barra de administración. | Sí |
 | Escritorio | Quitar las noticias de WordPress del escritorio | Sin la caja «Eventos y noticias de WordPress». | Sí |
-| Escritorio | Pantalla de acceso con el diseño de Formula Click | Pantalla partida: logo de Formula Click y email de soporte, y el formulario con el nombre de la web. Sin «WordPress» en la pestaña. | Sí |
+| Escritorio | Pantalla de acceso con el diseño de Formula Click | Pantalla partida: el formulario con el nombre de la web y un panel discreto de mantenimiento técnico de Formula Click con el email de soporte. Sin «WordPress» en la pestaña. | Sí |
+| Escritorio | Icono de la web en la pantalla de acceso | Icono o logo de la web en el acceso, enlazado a la web. | Sí |
 | Escritorio | Quitar el selector de idioma de la pantalla de acceso | Sin el desplegable de idioma en wp-login. | Sí |
 | Escritorio | Actualizaciones solo para Formula Click | Solo el usuario 1 (filtro `fcc_updates_owner_ids`) ve y hace actualizaciones e instalaciones en el escritorio. | Sí |
 | Escritorio | Duplicar contenido | Enlace «Duplicar» en las listas: borrador con contenido, campos y taxonomías. | Sí |

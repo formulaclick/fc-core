@@ -13,69 +13,46 @@ body.login:not(.interim-login) {
 	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-/* Panel de Formula Click. */
+/* Panel de mantenimiento técnico: discreto, al pie en el móvil. */
 .fcc-login-brand {
-	position: relative;
+	order: 2;
 	display: flex;
-	align-items: center;
-	overflow: hidden;
-	padding: 22px 24px;
-	background: var(--fcc-negro);
-	color: var(--fcc-crema);
+	flex-direction: column;
+	gap: 10px;
+	margin-top: auto;
+	padding: 18px 24px 22px;
+	border-top: 1px solid #e6e3da;
+	background: var(--fcc-crema);
+	color: var(--fcc-gris);
+	font-size: 13px;
+	line-height: 1.5;
 }
-.fcc-login-brand::after {
-	content: "";
-	position: absolute;
-	top: 0;
-	right: 0;
-	width: 72px;
-	height: 54px;
-	background: var(--fcc-naranja);
-	clip-path: polygon(0 0, 100% 0, 100% 100%);
+.fcc-login-maint {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
 }
 .fcc-login-logo {
-	position: relative;
-	z-index: 1;
 	display: block;
-	width: 170px;
-	max-width: 60%;
+	width: 110px;
 	height: auto;
+	opacity: 0.8;
 }
 .fcc-login-support {
 	margin: 0;
-	font-size: 14px;
-	line-height: 1.5;
-	color: var(--fcc-piedra);
 }
 .fcc-login-support a {
-	display: block;
-	color: var(--fcc-crema);
+	color: var(--fcc-negro);
 	font-weight: 600;
-	text-decoration: none;
-}
-.fcc-login-support a:hover,
-.fcc-login-support a:focus {
-	color: #fff;
 	text-decoration: underline;
 	text-decoration-color: var(--fcc-naranja);
-}
-.fcc-login-brand .fcc-login-support {
-	display: none;
-}
-.fcc-login-support-mobile {
-	margin-top: auto;
-	padding: 14px 24px 20px;
-	border-top: 1px solid #ece9e1;
-	color: var(--fcc-gris);
-	font-size: 13px;
-}
-.fcc-login-support-mobile a {
-	display: inline;
-	color: var(--fcc-negro);
+	text-underline-offset: 3px;
 }
 
 /* Formulario. */
 body.login:not(.interim-login) #login {
+	order: 1;
 	width: 100%;
 	max-width: 380px;
 	margin: 0 auto;
@@ -212,6 +189,7 @@ body.login:not(.interim-login) #login_error {
 	background: var(--fcc-crema);
 }
 body.login:not(.interim-login) .language-switcher {
+	order: 1;
 	padding: 0 24px 24px;
 }
 
@@ -227,30 +205,20 @@ body.login:not(.interim-login) .language-switcher {
 		bottom: 0;
 		left: 0;
 		width: 50%;
+		justify-content: flex-end;
+		gap: 14px;
+		margin: 0;
+		padding: 56px 64px;
+		border: 0;
+		border-right: 1px solid #e6e3da;
+		font-size: 14px;
+	}
+	.fcc-login-maint {
 		flex-direction: column;
 		align-items: flex-start;
-		justify-content: space-between;
-		padding: 56px 64px;
-	}
-	.fcc-login-brand::after {
-		width: 34%;
-		height: auto;
-		aspect-ratio: 100 / 74;
 	}
 	.fcc-login-logo {
-		width: 300px;
-		max-width: 56%;
-		margin-top: 8px;
-	}
-	.fcc-login-brand .fcc-login-support {
-		display: block;
-		font-size: 15px;
-	}
-	.fcc-login-brand .fcc-login-support a {
-		font-size: 17px;
-	}
-	.fcc-login-support-mobile {
-		display: none;
+		width: 140px;
 	}
 	body.login:not(.interim-login) #login {
 		max-width: 420px;

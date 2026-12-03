@@ -11,6 +11,9 @@ Los snippets comunes de WPCode pasan a ser módulos de FC Core.
   Escritorio, Contenido, Medios, Herramientas). Pueden venir apagados de serie. El modo mantenimiento
   deja de ser un módulo: siempre está cargado y se activa en su pestaña.
 - Un módulo que sustituye a un snippet de WPCode no se carga mientras el snippet siga activo, y avisa.
+- Textos legales propios: si la web es de un autónomo, se quita la línea de datos registrales y «Razón social»
+  y «Domicilio social» pasan a «Titular» y «Domicilio profesional». También se quitan las líneas de nombre
+  comercial, teléfono, DPD y otros datos cuando están vacíos.
 - Módulos nuevos: Endurecimiento básico (con el bloqueo de enumeración de usuarios), URL de acceso propia,
   mensaje de mantenimiento Formula Click en el pie, quitar el logo y las noticias de WordPress,
   pantalla de acceso con el diseño de Formula Click, icono de la web en el acceso y sin selector de idioma, Actualizaciones solo para Formula Click,

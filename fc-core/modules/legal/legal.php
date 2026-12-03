@@ -291,13 +291,83 @@ function fcc_legal_tokens() {
 }
 
 /**
+ * Ajusta un texto propio a los datos actuales antes de sustituir las etiquetas:
+ *
+ * - Autónomo: quita la línea de {{registro}} (un autónomo no tiene datos del
+ *   Registro Mercantil) y cambia «Razón social» por «Titular» y «Domicilio
+ *   social» por «Domicilio profesional».
+ * - Quita las líneas de los datos opcionales que estén vacíos (nombre
+ *   comercial, teléfono, DPD y otros datos).
+ *
+ * Una «línea» es el elemento de lista o el párrafo que contiene la etiqueta,
+ * con su comentario de bloque si lo tiene. Así, un texto copiado cuando la web
+ * era de una empresa sigue siendo correcto si pasa a ser de un autónomo.
+ *
+ * @param string $html Texto propio.
+ * @return string
+ */
+function fcc_legal_adapt_owner_lines( $html ) {
+	$d      = fcc_legal_data();
+	$remove = array();
+
+	if ( 'empresa' !== $d['tipo'] ) {
+		$remove[] = 'registro';
+	}
+
+	$optional = array(
+		'nombre_comercial' => $d['nombre_comercial'],
+		'telefono'         => $d['telefono'],
+		'dpo'              => $d['dpo'],
+		'extra'            => $d['extra'],
+	);
+
+	foreach ( $optional as $token => $value ) {
+		if ( '' === (string) $value ) {
+			$remove[] = $token;
+		}
+	}
+
+	foreach ( $remove as $token ) {
+		$tag = preg_quote( '{{' . $token . '}}', '/' );
+		// Solo líneas cortas del tipo «Etiqueta: {{dato}}», nunca un párrafo de texto.
+		$html = (string) preg_replace_callback(
+			'/(?:<!-- wp:(?:list-item|paragraph)[^>]*-->\s*)?<(li|p)\b[^>]*>(?:(?!<\/\1>).)*?' . $tag . '.*?<\/\1>(?:\s*<!-- \/wp:(?:list-item|paragraph) -->)?\s*/s',
+			function ( $m ) {
+				return strlen( wp_strip_all_tags( $m[0] ) ) < 140 ? '' : $m[0];
+			},
+			$html
+		);
+	}
+
+	if ( 'empresa' !== $d['tipo'] ) {
+		$labels = array(
+			'titular'   => array( __( 'Razón social', 'fc-core' ), __( 'Titular', 'fc-core' ) ),
+			'domicilio' => array( __( 'Domicilio social', 'fc-core' ), __( 'Domicilio profesional', 'fc-core' ) ),
+		);
+
+		foreach ( $labels as $token => $pair ) {
+			$html = (string) preg_replace_callback(
+				'/<(li|p)\b[^>]*>(?:(?!<\/\1>).)*?' . preg_quote( '{{' . $token . '}}', '/' ) . '.*?<\/\1>/s',
+				function ( $m ) use ( $pair ) {
+					return str_replace( $pair[0], $pair[1], $m[0] );
+				},
+				$html
+			);
+		}
+	}
+
+	return $html;
+}
+
+/**
  * Sustituye {{etiqueta}} por su valor (escapado) en un HTML.
  *
  * @param string $html Texto.
  * @return string
  */
 function fcc_legal_replace_tokens( $html ) {
-	$map = array();
+	$html = fcc_legal_adapt_owner_lines( $html );
+	$map  = array();
 
 	foreach ( fcc_legal_tokens() as $token => $value ) {
 		$map[ '{{' . $token . '}}' ] = '' !== $value ? esc_html( $value ) : fcc_legal_value( $token );

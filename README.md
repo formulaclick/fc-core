@@ -15,7 +15,6 @@ y el escritorio avisa para desactivarlo.
 | Escritorio | Mensaje de mantenimiento Formula Click en el pie | Aviso y enlace a mantenimiento técnico en el pie del escritorio. | Sí |
 | Escritorio | Quitar el logo de WordPress de la barra | Sin el logo ni su menú en la barra de administración. | Sí |
 | Escritorio | Quitar las noticias de WordPress del escritorio | Sin la caja «Eventos y noticias de WordPress». | Sí |
-| Escritorio | Menú de WPCode con nombre corto | «Code Snippets» pasa a «WPCode». | Sí |
 | Escritorio | Icono de la web en la pantalla de acceso | Icono o logo de la web en wp-login, enlazado a la web. | Sí |
 | Escritorio | Quitar el selector de idioma de la pantalla de acceso | Sin el desplegable de idioma en wp-login. | Sí |
 | Escritorio | Actualizaciones solo para Formula Click | Solo el usuario 1 (filtro `fcc_updates_owner_ids`) ve y hace actualizaciones e instalaciones en el escritorio. | Sí |

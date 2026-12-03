@@ -105,12 +105,6 @@ function fcc_modules() {
 			'file'        => $dir . 'admin-branding/admin-branding.php',
 			'category'    => 'escritorio',
 		),
-		'wpcode-menu'      => array(
-			'label'       => __( 'Menú de WPCode con nombre corto', 'fc-core' ),
-			'description' => __( 'El menú «Code Snippets» de WPCode pasa a llamarse «WPCode» para que ocupe una sola línea.', 'fc-core' ),
-			'file'        => $dir . 'admin-branding/admin-branding.php',
-			'category'    => 'escritorio',
-		),
 		'login-logo'       => array(
 			'label'       => __( 'Icono de la web en la pantalla de acceso', 'fc-core' ),
 			'description' => __( 'En wp-login sale el icono de la web (o su logo) en lugar del de WordPress, enlazado a la web.', 'fc-core' ),

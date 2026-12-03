@@ -6,11 +6,9 @@
  * - footer-credit: pie del escritorio con el aviso de mantenimiento técnico.
  * - hide-wp-logo: sin el logo de WordPress en la barra de administración.
  * - hide-wp-news: sin las noticias y eventos de WordPress en el escritorio.
- * - wpcode-menu: menú de WPCode con un nombre más corto.
  *
  * Sustituye a los snippets de WPCode «Mensaje de mantenimiento técnico FC en el
- * footer del admin», «Cambiar label menu WPCode» y a parte de «Optimizaciones
- * varias».
+ * footer del admin» y a parte de «Optimizaciones varias».
  *
  * @package FC_Core
  */
@@ -57,24 +55,6 @@ function fcc_branding_dashboard() {
 	remove_meta_box( 'dashboard_secondary', 'dashboard', 'side' );
 }
 
-/**
- * Menú de WPCode más corto («Code Snippets» ocupa dos líneas).
- */
-function fcc_branding_wpcode_menu() {
-	global $menu;
-
-	if ( ! is_array( $menu ) ) {
-		return;
-	}
-
-	foreach ( $menu as $position => $item ) {
-		if ( isset( $item[2] ) && 'wpcode' === $item[2] ) {
-			$menu[ $position ][0] = 'WPCode'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-			break;
-		}
-	}
-}
-
 if ( fcc_module_active( 'footer-credit' ) ) {
 	add_filter( 'admin_footer_text', 'fcc_branding_footer_text' );
 }
@@ -85,8 +65,4 @@ if ( fcc_module_active( 'hide-wp-logo' ) ) {
 
 if ( fcc_module_active( 'hide-wp-news' ) ) {
 	add_action( 'wp_dashboard_setup', 'fcc_branding_dashboard' );
-}
-
-if ( fcc_module_active( 'wpcode-menu' ) ) {
-	add_action( 'admin_menu', 'fcc_branding_wpcode_menu', 999 );
 }

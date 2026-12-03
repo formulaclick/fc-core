@@ -217,6 +217,13 @@ function fcc_modules() {
 			'category'    => 'escritorio',
 			'group'       => 'wordpress',
 		),
+		'no-link-manager'  => array(
+			'label'       => __( 'Quitar el gestor de enlaces', 'fc-core' ),
+			'description' => __( 'Quita el menú «Enlaces» del escritorio, el gestor de enlaces antiguo de WordPress.', 'fc-core' ),
+			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
+			'category'    => 'escritorio',
+			'group'       => 'wordpress',
+		),
 		// Contenido.
 		'maintenance'      => array(
 			'label'       => __( 'Modo mantenimiento', 'fc-core' ),

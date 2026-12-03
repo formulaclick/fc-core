@@ -23,6 +23,7 @@ y el escritorio avisa para desactivarlo.
 | Escritorio | Quitar la barra de administración en la web | La barra solo sale en el escritorio. | Sí |
 | Escritorio | Quitar la librería de fuentes del editor | Las fuentes las pone el tema. | Sí |
 | Escritorio | No instalar los temas nuevos de WordPress al actualizar | Sin temas Twenty… nuevos tras cada actualización. | Sí |
+| Escritorio | Quitar el gestor de enlaces | Sin el menú «Enlaces» del escritorio. | Sí |
 | — | Modo mantenimiento | Siempre cargado; se activa en su pestaña. «Próximamente» (200) o «Mantenimiento» (503 + Retry-After), con noindex. No bloquea el escritorio, la API REST (MCP), AJAX ni cron. | Siempre |
 | Contenido | Páginas legales | Aviso legal, privacidad y cookies con los datos del titular y los textos de la casa. Etiquetas `{{titular}}`, `{{nif}}`… | Sí |
 | Contenido | Desactivar blog | Quita Entradas, lleva los archivos del blog a la portada y apaga su feed, sin tocar robots.txt, llms.txt, sitemaps ni REST. | No |

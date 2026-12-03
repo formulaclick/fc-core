@@ -17,7 +17,7 @@ Los snippets comunes de WPCode pasan a ser módulos de FC Core.
 - Módulos nuevos: Endurecimiento básico (con el bloqueo de enumeración de usuarios), URL de acceso propia,
   mensaje de mantenimiento Formula Click en el pie, quitar el logo y las noticias de WordPress,
   pantalla de acceso con el diseño de Formula Click, icono de la web en el acceso y sin selector de idioma, Actualizaciones solo para Formula Click,
-  Duplicar contenido, sin barra de administración en la web, sin librería de fuentes, sin temas nuevos al
+  Duplicar contenido, sin barra de administración en la web, sin librería de fuentes, sin gestor de enlaces, sin temas nuevos al
   actualizar, Desactivar blog, Desactivar comentarios, Imágenes optimizadas al subir,
   Tamaños de imagen a la vista y Diagnóstico hosting.
 - Arreglos respecto a los snippets: el feed del blog y la «Página de entradas» de «Deshabilitar blog» no se

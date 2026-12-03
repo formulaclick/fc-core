@@ -6,11 +6,14 @@
  * - hide-admin-bar: sin la barra de administración en la web (sí en el escritorio).
  * - no-font-library: sin la librería de fuentes del editor: las fuentes las pone el tema.
  * - no-bundled-themes: al actualizar WordPress no se instalan sus temas nuevos (Twenty…).
+ * - no-link-manager: sin el menú «Enlaces» (el gestor de enlaces antiguo), aunque
+ *   la web tenga enlaces guardados de antes.
  *
- * Sustituye a parte del snippet de WPCode «FC - [*] - Optimizaciones varias»
- * (la meta generator va en «Endurecimiento básico», el logo de la barra en
- * «Escritorio Formula Click», y el gestor de enlaces ya viene apagado desde
- * WordPress 3.5).
+ * Sustituye al snippet de WPCode «FC - [*] - Optimizaciones varias» (la meta
+ * generator va en «Endurecimiento básico» y el logo de la barra en «Quitar el
+ * logo de WordPress de la barra»). El snippet apagaba el gestor de enlaces
+ * guardando la opción en cada carga; aquí se filtra, sin escribir en la base de
+ * datos.
  *
  * @package FC_Core
  */
@@ -53,4 +56,8 @@ if ( fcc_module_active( 'hide-admin-bar' ) ) {
 
 if ( fcc_module_active( 'no-font-library' ) ) {
 	add_filter( 'block_editor_settings_all', 'fcc_tweaks_editor_settings' );
+}
+
+if ( fcc_module_active( 'no-link-manager' ) ) {
+	add_filter( 'pre_option_link_manager_enabled', '__return_zero' );
 }

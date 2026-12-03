@@ -46,6 +46,7 @@ function fcc_module_categories() {
  *   Si alguna existe, el módulo no se carga y se avisa para desactivar el snippet.
  * - always: siempre cargado; no sale en las pestañas de módulos (se maneja desde
  *   su propia pestaña, como el modo mantenimiento).
+ * - details: lista de frases con lo que hace, en un desplegable «Qué hace».
  * - status: función opcional que devuelve una línea de estado para su pestaña.
  * - settings: pestaña con sus opciones, si la tiene.
  *
@@ -58,6 +59,14 @@ function fcc_modules() {
 		'hardening'        => array(
 			'label'       => __( 'Endurecimiento básico', 'fc-core' ),
 			'description' => __( 'Oculta la versión de WordPress, quita enlaces que sobran de la cabecera, impide sacar los nombres de usuario (archivos de autor, API REST, sitemap, oEmbed), da el mismo error de acceso falle el usuario o la contraseña y desactiva XML-RPC.', 'fc-core' ),
+			'details'     => array(
+				__( 'Oculta la versión de WordPress: quita la etiqueta «generator» de la web y de los feeds y cambia el «?ver=» de los CSS y JS del núcleo por un código propio (sigue renovando la caché al actualizar).', 'fc-core' ),
+				__( 'Quita los emojis de WordPress (los navegadores ya los muestran solos) y los enlaces RSD, wlwmanifest y shortlink de la cabecera.', 'fc-core' ),
+				__( 'Impide sacar los nombres de usuario: /author/… y ?author=N dan 404, /wp-json/wp/v2/users pide sesión, no hay sitemap de usuarios y ni oEmbed ni Rank Math publican el autor.', 'fc-core' ),
+				__( 'Acceso: el error es el mismo falle el usuario o la contraseña, y «He olvidado mi contraseña» responde igual exista o no el usuario.', 'fc-core' ),
+				__( 'Desactiva XML-RPC y los pingbacks (los conectores y MCP van por la API REST).', 'fc-core' ),
+				__( 'Los administradores con sesión iniciada lo ven todo como siempre.', 'fc-core' ),
+			),
 			'file'        => $dir . 'hardening/hardening.php',
 			'category'    => 'seguridad',
 			'snippet'     => array( 'fc_hardening_asset_version' ),
@@ -65,6 +74,13 @@ function fcc_modules() {
 		'login-url'        => array(
 			'label'       => __( 'URL de acceso propia', 'fc-core' ),
 			'description' => __( 'Cambia wp-login.php por la dirección que diga FC_CORE_LOGIN_SLUG en wp-config.php. wp-login.php y /wp-admin/ sin sesión dan la página 404. Installatron, la API REST, AJAX y cron siguen funcionando.', 'fc-core' ),
+			'details'     => array(
+				__( 'Con define( \'FC_CORE_LOGIN_SLUG\', \'mi-acceso\' ) en wp-config.php, el acceso pasa a /mi-acceso/. Sin esa línea no hace nada.', 'fc-core' ),
+				__( 'wp-login.php y /wp-admin/ sin sesión llevan a la página 404, y /login y /admin dejan de llevar al acceso.', 'fc-core' ),
+				__( 'Los enlaces de cerrar sesión, recuperar contraseña y los emails se cambian solos a la dirección nueva.', 'fc-core' ),
+				__( 'Siguen funcionando formularios (admin-ajax, admin-post), API REST y MCP, cron, entradas con contraseña e Installatron.', 'fc-core' ),
+				__( 'Si algo falla, se entra quitando la línea de wp-config.php.', 'fc-core' ),
+			),
 			'file'        => $dir . 'login-url/login-url.php',
 			'category'    => 'seguridad',
 			'snippet'     => array( 'fc_login_slug' ),
@@ -110,6 +126,12 @@ function fcc_modules() {
 		'hide-updates'     => array(
 			'label'       => __( 'Actualizaciones solo para Formula Click', 'fc-core' ),
 			'description' => __( 'Solo el usuario 1 ve y hace actualizaciones e instala plugins o temas. Al resto no le salen avisos ni contadores. No afecta a la API REST (MCP, Modular).', 'fc-core' ),
+			'details'     => array(
+				__( 'El usuario 1 lo ve y lo hace todo como siempre.', 'fc-core' ),
+				__( 'El resto de usuarios no ve avisos ni contadores de actualizaciones, ni el menú Escritorio > Actualizaciones, ni el pie con la versión.', 'fc-core' ),
+				__( 'Tampoco pueden actualizar, instalar ni subir plugins o temas desde el escritorio.', 'fc-core' ),
+				__( 'No cambia nada en la API REST, cron ni conectores (MCP, Modular), que siguen actualizando.', 'fc-core' ),
+			),
 			'file'        => $dir . 'hide-updates/hide-updates.php',
 			'category'    => 'escritorio',
 			'snippet'     => array( 'FC_HideUpdates_WPCode' ),
@@ -117,6 +139,11 @@ function fcc_modules() {
 		'duplicate'        => array(
 			'label'       => __( 'Duplicar contenido', 'fc-core' ),
 			'description' => __( 'Enlace «Duplicar» en la lista de páginas, entradas y tipos propios: crea un borrador con el mismo contenido, campos y taxonomías.', 'fc-core' ),
+			'details'     => array(
+				__( 'Añade «Duplicar» al pasar el ratón por cada página, entrada o tipo de contenido propio de las listas.', 'fc-core' ),
+				__( 'Crea un borrador «(copia)» con el mismo contenido, extracto, página madre, orden, taxonomías y campos (ACF, Pencilino, Elementor…), y abre su edición.', 'fc-core' ),
+				__( 'Solo aparece a quien puede editar el original y crear contenido de ese tipo.', 'fc-core' ),
+			),
 			'file'        => $dir . 'duplicate/duplicate.php',
 			'category'    => 'escritorio',
 			'snippet'     => array( 'fc_duplicate_post_link' ),
@@ -159,6 +186,12 @@ function fcc_modules() {
 		'disable-blog'     => array(
 			'label'       => __( 'Desactivar blog', 'fc-core' ),
 			'description' => __( 'Para webs sin noticias: quita Entradas del escritorio, lleva los archivos del blog a la portada y desactiva su feed. No toca robots.txt, llms.txt, sitemaps ni la API REST.', 'fc-core' ),
+			'details'     => array(
+				__( 'Quita Entradas del menú, de «+ Añadir» y del escritorio (Borrador rápido), y las categorías y etiquetas de las entradas.', 'fc-core' ),
+				__( 'La página de entradas, las categorías, etiquetas, fechas y autores llevan a la portada, y el feed de entradas también.', 'fc-core' ),
+				__( 'No deja elegir «Página de entradas» en Ajustes > Lectura.', 'fc-core' ),
+				__( 'No toca robots.txt, llms.txt, sitemaps, la API REST ni el escritorio. Las entradas que ya existen no se borran.', 'fc-core' ),
+			),
 			'file'        => $dir . 'disable-blog/disable-blog.php',
 			'category'    => 'contenido',
 			'default'     => false,
@@ -167,6 +200,11 @@ function fcc_modules() {
 		'disable-comments' => array(
 			'label'       => __( 'Desactivar comentarios', 'fc-core' ),
 			'description' => __( 'Cierra y oculta los comentarios y pingbacks en toda la web y quita Comentarios del escritorio.', 'fc-core' ),
+			'details'     => array(
+				__( 'Cierra comentarios y pingbacks en todos los tipos de contenido y oculta los que ya hubiera (no se borran).', 'fc-core' ),
+				__( 'Quita Comentarios del menú, de la barra y del escritorio, y Ajustes > Comentarios.', 'fc-core' ),
+				__( 'Quita el feed de comentarios.', 'fc-core' ),
+			),
 			'file'        => $dir . 'disable-comments/disable-comments.php',
 			'category'    => 'contenido',
 			'default'     => false,
@@ -175,6 +213,12 @@ function fcc_modules() {
 		'images'           => array(
 			'label'       => __( 'Imágenes optimizadas al subir', 'fc-core' ),
 			'description' => __( 'Los JPG y PNG que se suben se guardan en WebP, como mucho a 1920 px y con calidad 82. El original se conserva. Solo afecta a lo que se sube a partir de ahora.', 'fc-core' ),
+			'details'     => array(
+				__( 'Los JPG y PNG que se suben se guardan como WebP, también sus tamaños. Los GIF no se tocan.', 'fc-core' ),
+				__( 'Las imágenes de más de 1920 px se reducen a 1920 px de lado mayor. El original se guarda sin tocar.', 'fc-core' ),
+				__( 'Calidad de compresión 82. Si el servidor no sabe hacer WebP, se guardan como siempre.', 'fc-core' ),
+				__( 'Solo afecta a lo que se sube a partir de ahora.', 'fc-core' ),
+			),
 			'file'        => $dir . 'images/images.php',
 			'category'    => 'medios',
 			'snippet'     => array( 'fc_images_output_format' ),
@@ -190,6 +234,12 @@ function fcc_modules() {
 		'host-probe'       => array(
 			'label'       => __( 'Diagnóstico hosting', 'fc-core' ),
 			'description' => __( 'Herramientas > Diagnóstico hosting: mide CPU, disco, MySQL, load y tiempos de respuesta para saber si la lentitud es del servidor o de WordPress.', 'fc-core' ),
+			'details'     => array(
+				__( 'Herramientas > Diagnóstico hosting y enlace en la barra, solo para administradores.', 'fc-core' ),
+				__( 'Mide load y CPUs del servidor, CPU de PHP, disco, MySQL (y tamaño del autoload), un archivo estático, la API REST y la portada.', 'fc-core' ),
+				__( 'Da un veredicto (servidor, WordPress, red o mixto) y prepara un texto para el ticket del hosting.', 'fc-core' ),
+				__( 'No crea archivos en el servidor.', 'fc-core' ),
+			),
 			'file'        => $dir . 'host-probe/host-probe.php',
 			'category'    => 'herramientas',
 			'default'     => false,
@@ -560,13 +610,25 @@ function fcc_modules_field( $args ) {
 		}
 
 		printf(
-			'<label style="display:block;margin-bottom:12px"><input type="checkbox" name="fcc_modules[]" value="%s" %s> <strong>%s</strong><br><span class="description" style="display:block;margin-left:24px">%s</span>%s</label>',
+			'<div style="margin-bottom:14px"><label><input type="checkbox" name="fcc_modules[]" value="%s" %s> <strong>%s</strong></label><span class="description" style="display:block;margin-left:24px">%s</span>%s',
 			esc_attr( $key ),
 			checked( $on, true, false ),
 			esc_html( $module['label'] ),
 			esc_html( $module['description'] ),
 			$notes ? '<span style="display:block;margin-left:24px"><em>' . implode( ' · ', $notes ) . '</em></span>' : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cada nota ya va escapada.
 		);
+
+		if ( ! empty( $module['details'] ) ) {
+			echo '<details style="margin:4px 0 0 24px"><summary style="cursor:pointer;color:#2271b1">' . esc_html__( 'Qué hace', 'fc-core' ) . '</summary><ul style="list-style:disc;margin:6px 0 0 18px">';
+
+			foreach ( (array) $module['details'] as $line ) {
+				echo '<li>' . esc_html( $line ) . '</li>';
+			}
+
+			echo '</ul></details>';
+		}
+
+		echo '</div>';
 	}
 
 	echo '</fieldset>';

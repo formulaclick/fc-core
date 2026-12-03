@@ -1,0 +1,6 @@
+# Herramientas de desarrollo (Composer en la raíz). El vendor/ del plugin SÍ se sube.
+/vendor/
+.DS_Store
+Thumbs.db
+*.zip
+.idea/

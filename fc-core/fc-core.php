@@ -1,0 +1,34 @@
+<?php
+/**
+ * Plugin Name:       FC Core by Formula Click
+ * Plugin URI:        https://github.com/formulaclick/fc-core
+ * Description:       Funcionalidad común de las webs de Formula Click: modo mantenimiento, páginas legales y más, en módulos que se activan por web.
+ * Version:           1.0.0
+ * Requires at least: 6.5
+ * Requires PHP:      7.4
+ * Author:            Formula Click
+ * Author URI:        https://formulaclick.com
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       fc-core
+ * Domain Path:       /languages
+ *
+ * NO MODIFICAR ESTE PLUGIN DESDE LA WEB NI DESDE EL PROYECTO DE UN CLIENTE.
+ * FC Core solo se cambia en el repositorio formulaclick/fc-core. Lo propio de
+ * cada web va en su tema o en un snippet de WPCode. Reglas: AGENTS.md del repo.
+ *
+ * @package FC_Core
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'FCC_VERSION', '1.0.0' );
+define( 'FCC_FILE', __FILE__ );
+define( 'FCC_DIR', plugin_dir_path( __FILE__ ) );
+define( 'FCC_URL', plugin_dir_url( __FILE__ ) );
+
+require FCC_DIR . 'includes/settings.php';
+require FCC_DIR . 'includes/modules.php';
+require FCC_DIR . 'includes/updater.php';
+
+add_action( 'plugins_loaded', 'fcc_load_modules', 5 );

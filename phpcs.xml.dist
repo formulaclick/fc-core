@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<ruleset name="FC Core">
+	<description>Normas de código de WordPress para FC Core.</description>
+
+	<file>fc-core</file>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+
+	<config name="testVersion" value="7.4-"/>
+	<config name="minimum_wp_version" value="6.5"/>
+
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress">
+		<!-- Estilo de la casa (igual que FC Origin): plantillas con «?><?php» pegados y arrays
+		     cortos en una línea. Son decisiones de formato, no de seguridad ni de errores. -->
+		<exclude name="Squiz.PHP.EmbeddedPhp"/>
+		<exclude name="PEAR.Functions.FunctionCallSignature"/>
+		<exclude name="WordPress.Arrays.ArrayDeclarationSpacing"/>
+		<exclude name="WordPress.Arrays.MultipleStatementAlignment"/>
+		<exclude name="Generic.WhiteSpace.ScopeIndent"/>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="fcc_"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="fc-core"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

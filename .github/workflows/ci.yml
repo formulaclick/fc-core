@@ -1,0 +1,148 @@
+name: Revisión y despliegue
+
+# En cada push y cada PR: sintaxis PHP y normas de código de WordPress.
+# En cada push a develop, si todo está en verde: despliegue en la web de ensayo (fc-core.fcdev.es).
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sintaxis:
+    name: Sintaxis PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['7.4', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: php -l
+        run: |
+          estado=0
+          while IFS= read -r -d '' f; do
+            php -l "$f" > /dev/null || estado=1
+          done < <(find fc-core -name '*.php' -not -path '*/vendor/*' -print0)
+          exit $estado
+
+  normas:
+    name: Normas de código de WordPress
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/phpcs
+
+  version:
+    name: Versión
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: La cabecera y FCC_VERSION coinciden
+        run: |
+          cabecera=$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//p' fc-core/fc-core.php | tr -d '\r')
+          constante=$(sed -n "s/.*'FCC_VERSION',[[:space:]]*'\([^']*\)'.*/\1/p" fc-core/fc-core.php)
+          echo "Cabecera: $cabecera · FCC_VERSION: $constante"
+          if [ -z "$cabecera" ] || [ "$cabecera" != "$constante" ]; then
+            echo "::error::La versión de la cabecera de fc-core.php ($cabecera) y FCC_VERSION ($constante) deben coincidir."
+            exit 1
+          fi
+      - name: La versión sube al pasar a main
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: |
+          nueva=$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//p' fc-core/fc-core.php | tr -d '\r')
+          ultima=$(git tag --list 'v*' --sort=-v:refname | head -n1 | sed 's/^v//')
+          echo "Versión de la PR: $nueva · Última publicada: ${ultima:-ninguna}"
+          if [ -n "$ultima" ] && [ "$(printf '%s\n%s\n' "$ultima" "$nueva" | sort -V | tail -n1)" != "$nueva" -o "$ultima" = "$nueva" ]; then
+            echo "::error::Sube la versión en la cabecera de fc-core.php, FCC_VERSION y CHANGELOG.md (ahora $nueva, la última publicada es $ultima)."
+            exit 1
+          fi
+
+  desplegar:
+    name: Desplegar en fc-core.fcdev.es
+    needs: [sintaxis, normas, version]
+    # También se puede lanzar a mano (Actions > Revisión y despliegue > Run workflow, rama develop).
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment: ensayo
+    concurrency:
+      group: despliegue-ensayo
+      cancel-in-progress: false
+    env:
+      SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+      SSH_HOST: ${{ secrets.STAGING_HOST }}
+      SSH_PORT: ${{ secrets.STAGING_PORT }}
+      SSH_USER: ${{ secrets.STAGING_USER }}
+      PLUGINS_PATH: ${{ secrets.STAGING_PLUGINS_PATH }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar los secretos
+        id: secretos
+        run: |
+          if [ -z "$SSH_KEY" ] || [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$PLUGINS_PATH" ]; then
+            echo "::warning::Faltan los secretos STAGING_* del repositorio: no se despliega."
+            echo "listo=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          case "$PLUGINS_PATH" in
+            */wp-content/plugins|*/wp-content/plugins/) ;;
+            *) echo "::error::STAGING_PLUGINS_PATH debe acabar en /wp-content/plugins (ahora: $PLUGINS_PATH)."; exit 1 ;;
+          esac
+          echo "listo=si" >> "$GITHUB_OUTPUT"
+      - name: Preparar SSH
+        if: steps.secretos.outputs.listo == 'si'
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/despliegue && chmod 600 ~/.ssh/despliegue
+          # Errores típicos al rellenar los secretos: avisan con un mensaje claro.
+          case "$SSH_HOST" in *://*|*/*|*@*|*" "*) echo "::error::STAGING_HOST debe ser solo el nombre del servidor (sin https://, sin usuario, sin barras ni espacios)."; exit 1;; esac
+          case "${SSH_PORT:-22}" in *[!0-9]*) echo "::error::STAGING_PORT debe ser solo un número (normalmente 22)."; exit 1;; esac
+          if ! getent hosts "$SSH_HOST" > /dev/null; then
+            echo "::error::El nombre de STAGING_HOST no existe en DNS."; exit 1
+          fi
+          if ! timeout 15 bash -c "</dev/tcp/$SSH_HOST/${SSH_PORT:-22}" 2>/dev/null; then
+            echo "::error::El servidor no acepta conexiones en el puerto de STAGING_PORT desde GitHub (puerto cerrado o IP de GitHub bloqueada por el cortafuegos del hosting)."; exit 1
+          fi
+          if ! ssh-keyscan -T 15 -p "${SSH_PORT:-22}" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/tmp/keyscan.log || [ ! -s ~/.ssh/known_hosts ]; then
+            echo "::error::El puerto responde, pero no es un servidor SSH: $(tr '\n' ' ' < /tmp/keyscan.log | head -c 300)"; exit 1
+          fi
+          if ! ssh-keygen -y -f ~/.ssh/despliegue > /dev/null 2>&1; then
+            echo "::error::STAGING_SSH_KEY no es una clave privada válida (o tiene contraseña). Debe ir completa, desde BEGIN hasta END."; exit 1
+          fi
+          if ! ssh -p "${SSH_PORT:-22}" -i ~/.ssh/despliegue -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 "$SSH_USER@$SSH_HOST" 'command -v rsync > /dev/null && echo rsync-ok; test -d "'"${PLUGINS_PATH%/}"'" && echo ruta-ok; true' > /tmp/ssh.out 2>/tmp/ssh.err; then
+            ssh -v -p "${SSH_PORT:-22}" -i ~/.ssh/despliegue -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 "$SSH_USER@$SSH_HOST" true 2>&1 | grep -Ei 'authenticat|denied|offering|server accepts|banner|closed|disconnect|refused|exit status' | head -20
+            echo "::error::La conexión SSH falla al entrar (usuario o clave no autorizada): $(grep -Eiv '^debug' /tmp/ssh.err | tr '\n' ' ' | head -c 300) [detalle: $(grep -c . /tmp/ssh.err) líneas en el log]"; exit 1
+          fi
+          grep -q rsync-ok /tmp/ssh.out || { echo "::error::El servidor no tiene rsync."; exit 1; }
+          grep -q ruta-ok /tmp/ssh.out || { echo "::error::La carpeta de STAGING_PLUGINS_PATH no existe en el servidor. La carpeta de inicio es $(ssh -p "${SSH_PORT:-22}" -i ~/.ssh/despliegue -o IdentitiesOnly=yes -o BatchMode=yes "$SSH_USER@$SSH_HOST" 'pwd; ls -d */wp-content/plugins */*/wp-content/plugins */*/*/wp-content/plugins 2>/dev/null | head -60' | tr '\n' ' ')"; exit 1; }
+      - name: Subir FC Core
+        if: steps.secretos.outputs.listo == 'si'
+        run: |
+          RSH="ssh -p ${SSH_PORT:-22} -i $HOME/.ssh/despliegue -o IdentitiesOnly=yes"
+          DEST="${PLUGINS_PATH%/}"
+          # --delete solo dentro de la carpeta del plugin: quita archivos que ya no están en el repositorio.
+          rsync -rlptz --delete --exclude='.DS_Store' -e "$RSH" fc-core/ "$SSH_USER@$SSH_HOST:$DEST/fc-core/"
+          echo "### Desplegado en la web de ensayo" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit \`${GITHUB_SHA::7}\` · FC Core $(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//p' fc-core/fc-core.php)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Borrar la clave
+        if: always()
+        run: rm -f ~/.ssh/despliegue

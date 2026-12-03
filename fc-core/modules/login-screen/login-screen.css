@@ -53,6 +53,7 @@ body.login:not(.interim-login) {
 /* Formulario. */
 body.login:not(.interim-login) #login {
 	order: 1;
+	box-sizing: border-box;
 	width: 100%;
 	max-width: 380px;
 	margin: 0 auto;

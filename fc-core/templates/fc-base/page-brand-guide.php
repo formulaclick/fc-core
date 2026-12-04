@@ -30,16 +30,12 @@ $sizes   = $pick( '/^pcl-size-/' );
 preg_match_all( '/\.(pcl-[a-z0-9-]+)/', $css, $class_matches );
 $classes = array_values( array_unique( $class_matches[1] ) );
 sort( $classes );
-$prompt = function_exists( 'pencilino_cleanup_prompt' ) && current_user_can( 'edit_pages' ) ? pencilino_cleanup_prompt() : '';
 ?>
 <main id="main">
 <section class="pcl-bg-light-1 pcl-boxed-l pcl-pad-tb-64 pcl-flex-column pcl-gap-24">
 	<p class="pcl-sub-title pcl-subtitle-on-light">Guía de marca</p>
 	<h1 class="pcl-title-2 pcl-heading-on-light">Sistema de diseño de <?php bloginfo( 'name' ); ?></h1>
 	<p class="pcl-body-l pcl-body-on-light measure-m">Todo lo de esta página se lee de la hoja de estilos del tema: <?php echo esc_html( count( $vars ) ); ?> variables y <?php echo esc_html( count( $classes ) ); ?> clases con el prefijo <code>pcl-</code>.</p>
-	<?php if ( $prompt ) : ?>
-		<textarea class="pcl-body-s" readonly rows="4"><?php echo esc_textarea( $prompt ); ?></textarea>
-	<?php endif; ?>
 </section>
 <section class="pcl-bg-light-2 pcl-boxed-l pcl-pad-tb-48 pcl-flex-column pcl-gap-24">
 	<h2 class="pcl-title-3 pcl-heading-on-light">Colores</h2>

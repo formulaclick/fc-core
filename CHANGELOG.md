@@ -14,6 +14,7 @@ sección es el de su release en GitHub.
   Pencilino); si no existe, la crea privada.
 - FC Base: la guía de marca enseña cada clase aplicada (fondos, colores de texto, botones, enlaces, etiquetas,
   tarjetas, sombras y esquinas) en vez de una lista de nombres.
+- FC Base: la guía de marca ya no enseña el prompt de limpieza de Pencilino (está en Pencilino > AI instructions).
 
 ## [1.6.0] - 2026-12-04
 

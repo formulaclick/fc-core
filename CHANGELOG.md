@@ -3,6 +3,13 @@
 Formato: una sección `## [X.Y.Z] - AAAA-MM-DD` por versión, la más reciente arriba. El texto de cada
 sección es el de su release en GitHub.
 
+## [1.4.1] - 2026-12-04
+
+- Snapshots: la lista muestra el tamaño completo de cada uno. Cada snapshot está completo y se puede borrar sin
+  afectar a los demás.
+- «Punto de partida» pasa a llamarse «Snapshots» (módulo, menú y WP-CLI: `wp fcc snapshots`; `wp fcc punto-de-partida`
+  sigue funcionando).
+
 ## [1.4.0] - 2026-12-04
 
 - Punto de partida: varios snapshots (hasta 5, con nombre) y se elige a cuál volver. La base de datos se guarda en

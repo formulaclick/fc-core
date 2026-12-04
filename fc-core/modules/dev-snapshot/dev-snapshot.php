@@ -1,6 +1,6 @@
 <?php
 /**
- * Módulo «Punto de partida» (solo para webs de pruebas): guarda snapshots de la
+ * Módulo «Snapshots» (solo para webs de pruebas): guarda snapshots de la
  * web y la deja igual que en el snapshot que se elija, por ejemplo entre dos
  * pruebas de importación de diseño con Pencilino.
  *
@@ -25,8 +25,8 @@
  * Guardar y volver van por pasos (una tabla, una carpeta…): la pantalla los pide
  * uno tras otro y enseña el progreso, y si se corta se puede seguir donde se quedó.
  *
- * Se usa desde FC Core > Punto de partida, con WP-CLI
- * (wp fcc punto-de-partida guardar|volver|lista|borrar) o llamando a
+ * Se usa desde FC Core > Snapshots, con WP-CLI
+ * (wp fcc snapshots guardar|volver|lista|borrar) o llamando a
  * fcc_snapshot_save( $nombre ) y fcc_snapshot_restore( $dominio, $id ).
  *
  * @package FC_Core
@@ -104,7 +104,7 @@ function fcc_snapshot_folders() {
  */
 function fcc_snapshot_keep_files() {
 	/**
-	 * Carpetas o archivos de primer nivel que el punto de partida no toca.
+	 * Carpetas o archivos de primer nivel que los snapshots no tocan.
 	 *
 	 * @param array $keep themes, plugins y uploads => nombres.
 	 */
@@ -119,7 +119,7 @@ function fcc_snapshot_keep_files() {
 }
 
 /**
- * ¿Es una tabla que el punto de partida no toca?
+ * ¿Es una tabla que los snapshots no tocan?
  *
  * @param string $table Nombre completo.
  * @return bool
@@ -286,7 +286,15 @@ function fcc_snapshot_list() {
 	foreach ( (array) scandir( $dir ) as $name ) {
 		if ( fcc_snapshot_valid_id( $name ) && is_dir( $dir . $name ) ) {
 			$manifest = fcc_snapshot_manifest( $name );
-			$list[]   = $manifest ? $manifest : array(
+
+			// Los de la 1.4.0 guardaban solo lo que añadían: se calcula una vez el tamaño completo.
+			if ( $manifest && 'ok' === $manifest['status'] && empty( $manifest['size_v'] ) ) {
+				$manifest['size']   = fcc_snapshot_dir_size( $dir . $name );
+				$manifest['size_v'] = 2;
+				fcc_snapshot_write_manifest( $name, array_diff_key( $manifest, array( 'id' => true ) ) );
+			}
+
+			$list[] = $manifest ? $manifest : array(
 				'id'      => $name,
 				'name'    => '',
 				'created' => (int) filemtime( $dir . $name ),
@@ -303,6 +311,25 @@ function fcc_snapshot_list() {
 	);
 
 	return $list;
+}
+
+/**
+ * Tamaño completo de una carpeta.
+ *
+ * @param string $dir Carpeta.
+ * @return int Bytes.
+ */
+function fcc_snapshot_dir_size( $dir ) {
+	$size  = 0;
+	$items = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ) );
+
+	foreach ( $items as $item ) {
+		if ( $item->isFile() && ! $item->isLink() ) {
+			$size += (int) $item->getSize();
+		}
+	}
+
+	return $size;
 }
 
 /**
@@ -408,7 +435,7 @@ function fcc_snapshot_copy( $src, $dst ) {
  * @param string $src  Origen, en la web.
  * @param string $dst  Destino, en el snapshot nuevo.
  * @param string $prev El mismo archivo en el snapshot anterior ('' si no hay).
- * @return array array( archivos, bytes nuevos ).
+ * @return array array( archivos, bytes ). Cuenta también lo enlazado: es el tamaño completo.
  */
 function fcc_snapshot_store( $src, $dst, $prev ) {
 	if ( is_link( $src ) ) {
@@ -420,7 +447,7 @@ function fcc_snapshot_store( $src, $dst, $prev ) {
 		$mtime = (int) filemtime( $src );
 
 		if ( '' !== $prev && is_file( $prev ) && ! is_link( $prev ) && (int) filesize( $prev ) === $size && (int) filemtime( $prev ) === $mtime && @link( $prev, $dst ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- si no se puede enlazar, se copia.
-			return array( 1, 0 );
+			return array( 1, $size );
 		}
 
 		copy( $src, $dst );
@@ -1001,6 +1028,7 @@ function fcc_snapshot_step_run( &$job, $step ) {
 				'tables'  => $job['tables'],
 				'files'   => $job['files'],
 				'size'    => $job['bytes'],
+				'size_v'  => 2,
 				'seconds' => round( microtime( true ) - $job['started'], 1 ),
 				'status'  => 'ok',
 			);
@@ -1365,7 +1393,7 @@ function fcc_snapshot_legacy_delete() {
 }
 
 /*
- * Pantalla, dentro de la ficha del módulo (FC Core > Punto de partida).
+ * Pantalla, dentro de la ficha del módulo (FC Core > Snapshots).
  */
 
 /**
@@ -1507,7 +1535,7 @@ function fcc_snapshot_screen() {
 							<tr>
 								<th><?php esc_html_e( 'Snapshot', 'fc-core' ); ?></th>
 								<th><?php esc_html_e( 'Tema activo', 'fc-core' ); ?></th>
-								<th><?php esc_html_e( 'Ocupa', 'fc-core' ); ?></th>
+								<th><?php esc_html_e( 'Tamaño', 'fc-core' ); ?></th>
 								<th><span class="screen-reader-text"><?php esc_html_e( 'Acciones', 'fc-core' ); ?></span></th>
 							</tr>
 						</thead>
@@ -1544,7 +1572,7 @@ function fcc_snapshot_screen() {
 						</tbody>
 					</table>
 				</div>
-				<p class="fcc-muted fcc-snap-note"><?php esc_html_e( '«Ocupa» es lo que añade cada snapshot: lo que no cambia de uno a otro se guarda una sola vez. Antes de clonar la web con Installatron a su sitio final, pulsa «Borrar todos» para no llevártelos.', 'fc-core' ); ?></p>
+				<p class="fcc-muted fcc-snap-note"><?php esc_html_e( 'Cada snapshot está completo y no depende de los demás: puedes borrar cualquiera. Antes de clonar la web con Installatron a su sitio final, pulsa «Borrar todos» para no llevártelos.', 'fc-core' ); ?></p>
 			<?php else : ?>
 				<p class="fcc-muted"><?php esc_html_e( 'Todavía no hay ninguno.', 'fc-core' ); ?></p>
 			<?php endif; ?>
@@ -1836,10 +1864,10 @@ function fcc_snapshot_status() {
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	/**
 	 * Comando de WP-CLI:
-	 * wp fcc punto-de-partida lista
-	 * wp fcc punto-de-partida guardar [--nombre=<nombre>]
-	 * wp fcc punto-de-partida volver --dominio=<dominio> [--snapshot=<id>]
-	 * wp fcc punto-de-partida borrar --snapshot=<id> | --todas
+	 * wp fcc snapshots lista
+	 * wp fcc snapshots guardar [--nombre=<nombre>]
+	 * wp fcc snapshots volver --dominio=<dominio> [--snapshot=<id>]
+	 * wp fcc snapshots borrar --snapshot=<id> | --todas
 	 *
 	 * @param array $args       Argumentos.
 	 * @param array $assoc_args Opciones.
@@ -1857,11 +1885,11 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					'nombre' => $item['name'],
 					'fecha'  => wp_date( 'd/m/Y H:i', (int) $item['created'] ),
 					'estado' => $item['status'],
-					'ocupa'  => isset( $item['size'] ) ? size_format( (int) $item['size'], 1 ) : '',
+					'tamaño' => isset( $item['size'] ) ? size_format( (int) $item['size'], 1 ) : '',
 				);
 			}
 
-			WP_CLI\Utils\format_items( 'table', $rows, array( 'id', 'nombre', 'fecha', 'estado', 'ocupa' ) );
+			WP_CLI\Utils\format_items( 'table', $rows, array( 'id', 'nombre', 'fecha', 'estado', 'tamaño' ) );
 			return;
 		}
 
@@ -1878,7 +1906,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		} elseif ( 'borrar' === $what ) {
 			$result = fcc_snapshot_delete( $id );
 		} else {
-			WP_CLI::error( 'Uso: wp fcc punto-de-partida lista | guardar [--nombre=…] | volver --dominio=… [--snapshot=…] | borrar --snapshot=… | borrar --todas' );
+			WP_CLI::error( 'Uso: wp fcc snapshots lista | guardar [--nombre=…] | volver --dominio=… [--snapshot=…] | borrar --snapshot=… | borrar --todas' );
 			return;
 		}
 
@@ -1889,5 +1917,6 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		WP_CLI::success( true === $result ? 'Hecho.' : (string) wp_json_encode( $result, JSON_UNESCAPED_UNICODE ) );
 	}
 
-	WP_CLI::add_command( 'fcc punto-de-partida', 'fcc_snapshot_cli' );
+	WP_CLI::add_command( 'fcc snapshots', 'fcc_snapshot_cli' );
+	WP_CLI::add_command( 'fcc punto-de-partida', 'fcc_snapshot_cli' ); // Nombre anterior.
 }

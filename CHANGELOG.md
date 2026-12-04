@@ -5,6 +5,8 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+## [1.8.0] - 2026-12-04
+
 - Actualizaciones desde Panel FC activadas: FC Core ya conoce la dirección del panel
   (`https://panel.formulaclick.com/api/fc-core/update`). Para probar contra otro panel, `FC_CORE_LICENSE_SERVER` en
   `wp-config.php`.

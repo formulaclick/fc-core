@@ -3,6 +3,14 @@
 Formato: una sección `## [X.Y.Z] - AAAA-MM-DD` por versión, la más reciente arriba. El texto de cada
 sección es el de su release en GitHub.
 
+## [1.5.0] - 2026-12-04
+
+- Snapshots: al volver, los archivos (temas, plugins y uploads) se preparan aparte y se cambian de golpe al final,
+  junto con las tablas. Si el proceso se corta antes, la web queda exactamente como estaba.
+- Si algo falla al volver, el aviso sale en la pantalla de Snapshots y en todo el escritorio, con el motivo y el
+  enlace para seguir.
+- Comprobación nueva (`composer check` y CI): ninguna función se declara dos veces.
+
 ## [1.4.1] - 2026-12-04
 
 - Snapshots: la lista muestra el tamaño completo de cada uno. Cada snapshot está completo y se puede borrar sin

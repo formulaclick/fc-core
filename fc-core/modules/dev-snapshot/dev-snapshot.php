@@ -294,7 +294,7 @@ function fcc_snapshot_list() {
 				fcc_snapshot_write_manifest( $name, array_diff_key( $manifest, array( 'id' => true ) ) );
 			}
 
-			$list[]   = $manifest ? $manifest : array(
+			$list[] = $manifest ? $manifest : array(
 				'id'      => $name,
 				'name'    => '',
 				'created' => (int) filemtime( $dir . $name ),

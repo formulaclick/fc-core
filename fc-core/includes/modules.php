@@ -518,7 +518,7 @@ function fcc_modules() {
 		'label'       => __( 'Snapshots (webs de pruebas)', 'fc-core' ),
 		'description' => __( 'Crea snapshots de la web (base de datos, temas, plugins y archivos subidos) y vuelve al que elijas, por ejemplo entre dos pruebas de importación de diseño. Pensado para webs de pruebas: viene apagado.', 'fc-core' ),
 		'details'     => array(
-			__( 'FC Core > Snapshots: hasta 5 snapshots con nombre; para volver, se elige el snapshot y se escribe el dominio para confirmar.', 'fc-core' ),
+			__( 'FC Core > Snapshots: hasta 5 snapshots con nombre; para volver, se elige el snapshot y se escribe RESTORE para confirmar.', 'fc-core' ),
 			__( 'Al volver se borra lo creado después: tablas, temas (el tema de la importación), plugins instalados y archivos; y se restaura lo que había, con el tema y los plugins activos del snapshot. Los demás snapshots se conservan.', 'fc-core' ),
 			__( 'La base de datos se guarda en archivos dentro del snapshot (wp-content/fcc-snapshot/), no en la base de datos. Antes de clonar la web, borra todos los snapshots.', 'fc-core' ),
 			__( 'No toca FC Core, Novamira ni su conexión MCP, los usuarios ni los registros de actividad y de emails.', 'fc-core' ),
@@ -529,6 +529,23 @@ function fcc_modules() {
 		'status'      => 'fcc_snapshot_status',
 		'screen'      => 'fcc_snapshot_screen',
 		'menu'        => __( 'Snapshots', 'fc-core' ),
+	);
+
+	$modules['dev-reset'] = array(
+		'label'       => __( 'Reset para importaciones', 'fc-core' ),
+		'description' => __( 'Deja la web limpia para importar otro diseño: solo los plugins, las páginas y los snippets de la receta, el tema FC Base recién instalado y sin imágenes ni contenido. Solo para la web de importaciones: viene apagado.', 'fc-core' ),
+		'details'     => array(
+			__( 'FC Core > Reset: se guarda una receta (plugins activos, páginas y snippets de WPCode que se conservan) y se lanza escribiendo RESET.', 'fc-core' ),
+			__( 'Antes de empezar guarda el snapshot «Antes del reset»: necesita el módulo Snapshots encendido y un hueco libre.', 'fc-core' ),
+			__( 'Borra contenido, imágenes, términos, comentarios, formularios de Gravity Forms, grupos y opciones de ACF y los textos guardados con Pencilino; desactiva los demás plugins; instala FC Base (copia dentro de FC Core) y borra los demás temas.', 'fc-core' ),
+			__( 'Solo funciona si la web pide no ser indexada. No toca usuarios, ajustes, Novamira ni FC Core.', 'fc-core' ),
+			__( 'También con WP-CLI: wp fcc reset --confirmar=RESET', 'fc-core' ),
+		),
+		'file'        => $dir . 'dev-reset/dev-reset.php',
+		'category'    => 'herramientas',
+		'status'      => 'fcc_reset_status',
+		'screen'      => 'fcc_reset_screen',
+		'menu'        => __( 'Reset', 'fc-core' ),
 	);
 
 	/**

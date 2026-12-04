@@ -4,6 +4,8 @@
 
 	<file>fc-core</file>
 	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<!-- Tema FC Base que instala el módulo Reset: es otro proyecto (prefijo fcb_, text domain fc-base). Solo pasa la comprobación de sintaxis. -->
+	<exclude-pattern>*/templates/*</exclude-pattern>
 	<arg name="extensions" value="php"/>
 	<arg value="sp"/>
 

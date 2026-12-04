@@ -145,3 +145,14 @@ body.js .fcc-savebar:not(.is-dirty){display:none}
 .fcc-snap .button-link.fcc-snap-delete:hover{color:#8a2424;text-decoration:underline}
 .fcc-snap .button.fcc-snap-danger{color:#b32d2e;border-color:#b32d2e}
 .fcc-snap .button.fcc-snap-danger:hover,.fcc-snap .button.fcc-snap-danger:focus{background:#fcf0f1;color:#8a2424;border-color:#8a2424}
+
+/* Reset para importaciones. */
+.fcc-reset-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin:0 0 16px}
+.fcc-reset-cols fieldset{min-width:0}
+.fcc-reset-cols legend{font-weight:600;font-size:13px;margin:0 0 4px}
+.fcc-reset-cols legend+.fcc-muted{font-size:12px;margin:0 0 8px}
+.fcc-reset-list{margin:0;max-height:320px;overflow:auto;border:1px solid #dcdcde;border-radius:4px;padding:6px 10px;background:#fff}
+.fcc-reset-list li{margin:0;padding:4px 0}
+.fcc-reset-list label{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.fcc-reset-list input{margin:0;align-self:center}
+.fcc-reset-list .fcc-muted{font-size:12px}

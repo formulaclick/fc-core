@@ -1,21 +1,21 @@
 <?php
 /**
- * Módulo «Punto de partida» (solo para webs de pruebas): guarda fotos de la
- * web y la deja igual que en la foto que se elija, por ejemplo entre dos
+ * Módulo «Punto de partida» (solo para webs de pruebas): guarda snapshots de la
+ * web y la deja igual que en el snapshot que se elija, por ejemplo entre dos
  * pruebas de importación de diseño con Pencilino.
  *
  * Solo existe con define( 'FC_CORE_DEV_TOOLS', true ) en wp-config.php.
  *
- * Cada foto vive en su carpeta, wp-content/fcc-snapshot/<id>/ (sin acceso desde fuera):
+ * Cada snapshot vive en su carpeta, wp-content/fcc-snapshot/<id>/ (sin acceso desde fuera):
  * - manifest.json: nombre, fecha, tema, plugins activos, tablas y estado.
  * - db/<tabla>.sql.gz: copia (dump) comprimida de cada tabla. La base de datos
- *   de la web no lleva nada de las fotos, así que se puede clonar tal cual.
+ *   de la web no lleva nada de los snapshots, así que se puede clonar tal cual.
  * - files/: copias de las carpetas de temas, plugins y uploads. Lo que no ha
- *   cambiado desde la foto anterior se enlaza (enlace duro) y no ocupa más.
+ *   cambiado desde el snapshot anterior se enlaza (enlace duro) y no ocupa más.
  *
- * «Volver a una foto» carga sus tablas en tablas temporales y las cambia todas
+ * «Volver a un snapshot» carga sus tablas en tablas temporales y las cambia todas
  * de golpe por las de la web al final, así que la web nunca se queda a medias.
- * Antes deja los archivos como en la foto. No se toca, para no romper la
+ * Antes deja los archivos como en el snapshot. No se toca, para no romper la
  * herramienta ni el acceso:
  * - FC Core y los plugins de Novamira (archivos), ni sus tablas y opciones
  *   (conexión MCP y OAuth).
@@ -39,7 +39,7 @@ defined( 'ABSPATH' ) || exit;
 const FC_CORE_SNAPSHOT_TABLE_MARK = '`__FCC_TABLE__`';
 
 /**
- * Carpeta de las fotos.
+ * Carpeta de los snapshots.
  *
  * @return string Con barra final.
  */
@@ -48,7 +48,7 @@ function fcc_snapshot_dir() {
 }
 
 /**
- * ¿Es un id de foto válido? (20261204-153000-abc123).
+ * ¿Es un id de snapshot válido? (20261204-153000-abc123).
  *
  * @param string $id Id.
  * @return bool
@@ -58,7 +58,7 @@ function fcc_snapshot_valid_id( $id ) {
 }
 
 /**
- * Carpeta de una foto.
+ * Carpeta de un snapshot.
  *
  * @param string $id Id.
  * @return string Con barra final.
@@ -68,13 +68,13 @@ function fcc_snapshot_path( $id ) {
 }
 
 /**
- * Número máximo de fotos.
+ * Número máximo de snapshots.
  *
  * @return int
  */
 function fcc_snapshot_max() {
 	/**
-	 * Número máximo de fotos guardadas a la vez.
+	 * Número máximo de snapshots guardadas a la vez.
 	 *
 	 * @param int $max Por defecto, 5.
 	 */
@@ -82,7 +82,7 @@ function fcc_snapshot_max() {
 }
 
 /**
- * Carpetas de archivos que entran en la foto.
+ * Carpetas de archivos que entran en el snapshot.
  *
  * @return array Nombre => ruta.
  */
@@ -151,7 +151,7 @@ function fcc_snapshot_tables_like( $prefix ) {
 }
 
 /**
- * Tablas de la web (con su prefijo) que entran en la foto.
+ * Tablas de la web (con su prefijo) que entran en el snapshot.
  *
  * @return string[]
  */
@@ -237,7 +237,7 @@ function fcc_snapshot_kept_options() {
 }
 
 /**
- * Datos de una foto.
+ * Datos de un snapshot.
  *
  * @param string $id Id.
  * @return array|null
@@ -259,7 +259,7 @@ function fcc_snapshot_manifest( $id ) {
 }
 
 /**
- * Guarda los datos de una foto.
+ * Guarda los datos de un snapshot.
  *
  * @param string $id   Id.
  * @param array  $data Datos.
@@ -269,10 +269,10 @@ function fcc_snapshot_write_manifest( $id, $data ) {
 }
 
 /**
- * Fotos guardadas, de la más nueva a la más vieja. Se leen de las carpetas (no
- * de la base de datos), así que volver a una foto no hace perder las demás.
+ * Snapshots, del más nuevo al más viejo. Se leen de las carpetas (no
+ * de la base de datos), así que volver a un snapshot no hace perder los demás.
  *
- * @return array[] Datos de cada foto.
+ * @return array[] Datos de cada snapshot.
  */
 function fcc_snapshot_list() {
 	$list = array();
@@ -305,9 +305,9 @@ function fcc_snapshot_list() {
 }
 
 /**
- * ¿Se puede volver a esta foto? (completa y de esta dirección).
+ * ¿Se puede volver a este snapshot? (completa y de esta dirección).
  *
- * @param array $manifest Datos de la foto.
+ * @param array $manifest Datos de el snapshot.
  * @return bool
  */
 function fcc_snapshot_usable( $manifest ) {
@@ -341,20 +341,20 @@ function fcc_snapshot_rmdir( $dir ) {
 }
 
 /**
- * Borra una foto.
+ * Borra un snapshot.
  *
  * @param string $id Id.
  * @return true|WP_Error
  */
 function fcc_snapshot_delete( $id ) {
 	if ( ! fcc_snapshot_valid_id( $id ) || ! is_dir( fcc_snapshot_path( $id ) ) ) {
-		return new WP_Error( 'fcc_snapshot_none', 'Esa foto no existe.' );
+		return new WP_Error( 'fcc_snapshot_none', 'Ese snapshot no existe.' );
 	}
 
 	$job = fcc_snapshot_pending_job();
 
 	if ( $job && isset( $job['id'] ) && $job['id'] === $id ) {
-		return new WP_Error( 'fcc_snapshot_busy', 'Esa foto se está usando en un proceso a medias: síguelo antes de borrarla.' );
+		return new WP_Error( 'fcc_snapshot_busy', 'Ese snapshot se está usando en un proceso a medias: síguelo antes de borrarlo.' );
 	}
 
 	fcc_snapshot_rmdir( untrailingslashit( fcc_snapshot_path( $id ) ) );
@@ -400,13 +400,13 @@ function fcc_snapshot_copy( $src, $dst ) {
 }
 
 /**
- * Copia a una foto nueva una carpeta (o un archivo) de la web. Si la foto
+ * Copia a un snapshot nuevo una carpeta (o un archivo) de la web. Si el snapshot
  * anterior tiene el mismo archivo (mismo tamaño y fecha), lo enlaza en vez de
- * copiarlo, y no ocupa más. Solo se enlaza entre fotos, nunca con la web.
+ * copiarlo, y no ocupa más. Solo se enlaza entre snapshots, nunca con la web.
  *
  * @param string $src  Origen, en la web.
- * @param string $dst  Destino, en la foto nueva.
- * @param string $prev El mismo archivo en la foto anterior ('' si no hay).
+ * @param string $dst  Destino, en el snapshot nuevo.
+ * @param string $prev El mismo archivo en el snapshot anterior ('' si no hay).
  * @return array array( archivos, bytes nuevos ).
  */
 function fcc_snapshot_store( $src, $dst, $prev ) {
@@ -450,7 +450,7 @@ function fcc_snapshot_store( $src, $dst, $prev ) {
 /**
  * Deja $dst igual que $src: borra lo que sobra y copia lo que falta o ha cambiado.
  *
- * @param string   $src  Copia de la foto.
+ * @param string   $src  Copia de el snapshot.
  * @param string   $dst  Carpeta de la web.
  * @param string[] $keep Nombres de primer nivel que no se tocan.
  * @param bool     $top  Si es el primer nivel.
@@ -492,7 +492,7 @@ function fcc_snapshot_sync( $src, $dst, $keep = array(), $top = true ) {
 }
 
 /**
- * Protege la carpeta de las fotos.
+ * Protege la carpeta de los snapshots.
  */
 function fcc_snapshot_protect() {
 	$dir = fcc_snapshot_dir();
@@ -773,8 +773,8 @@ function fcc_snapshot_job_create( $type, $args = array() ) {
 		$list = fcc_snapshot_list();
 
 		if ( count( $list ) >= fcc_snapshot_max() ) {
-			/* translators: %d: número máximo de fotos. */
-			return new WP_Error( 'fcc_snapshot_max', sprintf( __( 'Ya hay %d fotos guardadas, el máximo: borra alguna antes de guardar otra.', 'fc-core' ), fcc_snapshot_max() ) );
+			/* translators: %d: número máximo de snapshots. */
+			return new WP_Error( 'fcc_snapshot_max', sprintf( __( 'Ya hay %d snapshots, el máximo: borra alguno antes de crear otro.', 'fc-core' ), fcc_snapshot_max() ) );
 		}
 
 		$prev = '';
@@ -790,7 +790,7 @@ function fcc_snapshot_job_create( $type, $args = array() ) {
 		$name   = trim( sanitize_text_field( (string) $args['name'] ) );
 
 		$job['id']     = wp_date( 'Ymd-His' ) . '-' . strtolower( wp_generate_password( 6, false, false ) );
-		$job['name']   = '' !== $name ? mb_substr( $name, 0, 80 ) : sprintf( 'Foto del %s', wp_date( 'd/m/Y H:i' ) );
+		$job['name']   = '' !== $name ? mb_substr( $name, 0, 80 ) : sprintf( 'Snapshot del %s', wp_date( 'd/m/Y H:i' ) );
 		$job['prev']   = $prev;
 		$job['tables'] = $tables;
 
@@ -817,11 +817,11 @@ function fcc_snapshot_job_create( $type, $args = array() ) {
 		$host     = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 
 		if ( ! $manifest ) {
-			return new WP_Error( 'fcc_snapshot_none', 'Esa foto no existe.' );
+			return new WP_Error( 'fcc_snapshot_none', 'Ese snapshot no existe.' );
 		}
 
 		if ( 'ok' !== ( isset( $manifest['status'] ) ? $manifest['status'] : '' ) ) {
-			return new WP_Error( 'fcc_snapshot_partial', 'Esa foto no se terminó de guardar. Bórrala y guarda otra.' );
+			return new WP_Error( 'fcc_snapshot_partial', 'Ese snapshot no se terminó de guardar. Bórralo y crea otro.' );
 		}
 
 		if ( strtolower( trim( (string) $args['confirm'] ) ) !== strtolower( $host ) ) {
@@ -829,14 +829,14 @@ function fcc_snapshot_job_create( $type, $args = array() ) {
 		}
 
 		if ( ! fcc_snapshot_usable( $manifest ) ) {
-			return new WP_Error( 'fcc_snapshot_home', 'La foto es de otra dirección (' . $manifest['home'] . '). Solo sirve en la web donde se guardó.' );
+			return new WP_Error( 'fcc_snapshot_home', 'El snapshot es de otra dirección (' . $manifest['home'] . '). Solo sirve en la web donde se guardó.' );
 		}
 
 		$saved = (array) $manifest['tables'];
 
 		foreach ( $saved as $table ) {
 			if ( ! is_readable( fcc_snapshot_path( $id ) . 'db/' . $table . '.sql.gz' ) ) {
-				return new WP_Error( 'fcc_snapshot_db', 'Falta la copia de la tabla ' . $table . ' en la foto.' );
+				return new WP_Error( 'fcc_snapshot_db', 'Falta la copia de la tabla ' . $table . ' en el snapshot.' );
 			}
 		}
 
@@ -897,7 +897,7 @@ function fcc_snapshot_step_label( $step, $job = array() ) {
 
 	switch ( $step[0] ) {
 		case 'begin':
-			return __( 'Preparando la foto', 'fc-core' );
+			return __( 'Preparando el snapshot', 'fc-core' );
 		case 'dump_table':
 			/* translators: 1: tabla, 2: filas copiadas. */
 			return $cursor ? sprintf( __( 'Copiando la tabla %1$s (%2$s filas)', 'fc-core' ), $step[1], number_format_i18n( $cursor ) ) : sprintf( __( 'Copiando la tabla %s', 'fc-core' ), $step[1] );
@@ -908,7 +908,7 @@ function fcc_snapshot_step_label( $step, $job = array() ) {
 			/* translators: 1: carpeta, 2: nombre. */
 			return sprintf( __( 'Copiando %1$s: %2$s', 'fc-core' ), $folder, $step[2] );
 		case 'manifest':
-			return __( 'Guardando el resumen de la foto', 'fc-core' );
+			return __( 'Guardando el resumen del snapshot', 'fc-core' );
 		case 'prepare':
 			return __( 'Preparando la vuelta', 'fc-core' );
 		case 'load_table':
@@ -921,7 +921,7 @@ function fcc_snapshot_step_label( $step, $job = array() ) {
 			/* translators: 1: carpeta, 2: nombre. */
 			return sprintf( __( 'Restaurando %1$s: %2$s', 'fc-core' ), $folder, $step[2] );
 		case 'swap':
-			return __( 'Cambiando las tablas de la web por las de la foto', 'fc-core' );
+			return __( 'Cambiando las tablas de la web por las del snapshot', 'fc-core' );
 		case 'finish':
 			return __( 'Reactivando FC Core y Novamira y vaciando cachés', 'fc-core' );
 	}
@@ -1060,7 +1060,7 @@ function fcc_snapshot_step_run( &$job, $step ) {
 			break;
 
 		case 'swap':
-			// Todas las tablas de golpe: la web pasa de golpe al estado de la foto.
+			// Todas las tablas de golpe: la web pasa de golpe al estado de el snapshot.
 			$saved  = (array) $job['saved'];
 			$live   = fcc_snapshot_tables();
 			$rename = array();
@@ -1102,7 +1102,7 @@ function fcc_snapshot_step_run( &$job, $step ) {
 
 			wp_cache_flush();
 
-			// FC Core, Novamira y esta herramienta siguen activos aunque en la foto no lo estuvieran.
+			// FC Core, Novamira y esta herramienta siguen activos aunque en el snapshot no lo estuvieran.
 			$keep    = fcc_snapshot_keep_files();
 			$active  = (array) get_option( 'active_plugins', array() );
 			$modules = get_option( 'fcc_modules', null );
@@ -1200,7 +1200,7 @@ function fcc_snapshot_job_full( $type, $args = array() ) {
 }
 
 /**
- * Guarda una foto nueva.
+ * Guarda un snapshot nuevo.
  *
  * @param string $name Nombre (opcional).
  * @return array|WP_Error Resumen.
@@ -1210,10 +1210,10 @@ function fcc_snapshot_save( $name = '' ) {
 }
 
 /**
- * Vuelve a una foto.
+ * Vuelve a un snapshot.
  *
  * @param string $confirm Dominio de la web, como confirmación.
- * @param string $id      Foto; si no se dice, la más nueva que sirva.
+ * @param string $id      Snapshot; si no se dice, el más nuevo que sirva.
  * @return array|WP_Error Resumen.
  */
 function fcc_snapshot_restore( $confirm, $id = '' ) {
@@ -1237,7 +1237,7 @@ function fcc_snapshot_restore( $confirm, $id = '' ) {
 
 /*
  * Peticiones de la pantalla: empezar un trabajo y avanzarlo. El trabajo en
- * curso se guarda en los datos del usuario, que volver a una foto no toca.
+ * curso se guarda en los datos del usuario, que volver a un snapshot no toca.
  */
 
 /**
@@ -1261,8 +1261,8 @@ function fcc_snapshot_ajax_reply( $job ) {
 			'pos'   => $job['pos'],
 			'total' => $total,
 			'label' => $done ? '' : fcc_snapshot_step_label( $job['steps'][ $job['pos'] ], $job ),
-			/* translators: %s: nombre de la foto. */
-			'text'  => $done ? ( 'save' === $job['type'] ? sprintf( __( 'Foto guardada: %s.', 'fc-core' ), $job['name'] ) : sprintf( __( 'La web ha vuelto a la foto «%s».', 'fc-core' ), $job['name'] ) ) : '',
+			/* translators: %s: nombre del snapshot. */
+			'text'  => $done ? ( 'save' === $job['type'] ? sprintf( __( 'Snapshot creado: %s.', 'fc-core' ), $job['name'] ) : sprintf( __( 'La web ha vuelto al snapshot «%s».', 'fc-core' ), $job['name'] ) ) : '',
 		)
 	);
 }
@@ -1340,7 +1340,7 @@ function fcc_snapshot_pending_job() {
 }
 
 /**
- * Restos de la versión anterior (una sola foto, con las tablas copiadas en la base de datos).
+ * Restos de la versión anterior (una soel snapshot, con las tablas copiadas en la base de datos).
  *
  * @return bool
  */
@@ -1395,7 +1395,8 @@ function fcc_snapshot_screen() {
 
 	delete_transient( 'fcc_snapshot_notice_' . get_current_user_id() );
 	?>
-		<p class="description" style="max-width:760px"><?php esc_html_e( 'Herramienta para webs de pruebas. Guarda fotos de la web (base de datos, temas, plugins y archivos subidos) y vuelve a la que elijas, por ejemplo entre dos pruebas de importación de diseño. No toca FC Core, Novamira (ni la conexión MCP), los usuarios ni los registros.', 'fc-core' ); ?></p>
+	<div class="fcc-snap">
+		<p class="fcc-intro"><?php esc_html_e( 'Para webs de pruebas. Un snapshot guarda la web tal como está (base de datos, temas, plugins y archivos subidos) y te deja volver a él cuando quieras, por ejemplo entre dos pruebas de importación de diseño. No toca FC Core, Novamira (ni la conexión MCP), los usuarios ni los registros.', 'fc-core' ); ?></p>
 
 		<?php if ( is_array( $notice ) ) : ?>
 			<div class="notice notice-<?php echo esc_attr( $notice['type'] ); ?>"><p><?php echo esc_html( $notice['text'] ); ?></p></div>
@@ -1416,121 +1417,137 @@ function fcc_snapshot_screen() {
 		</div>
 
 		<?php if ( fcc_snapshot_legacy() ) : ?>
-			<div class="notice notice-warning inline">
-				<p><?php esc_html_e( 'Queda la foto de la versión anterior de esta herramienta (con copias de las tablas dentro de la base de datos). Ya no se puede usar: bórrala para dejar la base de datos limpia.', 'fc-core' ); ?></p>
-				<form method="post" action="<?php echo esc_url( $post ); ?>" data-fcc-confirm="<?php esc_attr_e( '¿Borrar la foto de la versión anterior?', 'fc-core' ); ?>">
+			<div class="notice notice-warning inline fcc-snap-legacy">
+				<p><?php esc_html_e( 'Queda el snapshot de la versión anterior de esta herramienta (con copias de las tablas dentro de la base de datos). Ya no se puede usar: bórralo para dejar la base de datos limpia.', 'fc-core' ); ?></p>
+				<form method="post" action="<?php echo esc_url( $post ); ?>" data-fcc-confirm="<?php esc_attr_e( '¿Borrar el snapshot de la versión anterior?', 'fc-core' ); ?>">
 					<?php fcc_snapshot_form_fields( 'fcc_snapshot_legacy' ); ?>
-					<p><?php submit_button( __( 'Borrar la foto antigua', 'fc-core' ), 'secondary', 'submit', false ); ?></p>
+					<p><?php submit_button( __( 'Borrar el snapshot antiguo', 'fc-core' ), 'secondary small', 'submit', false ); ?></p>
 				</form>
 			</div>
 		<?php endif; ?>
 
-		<h2>
-			<?php
-			/* translators: 1: fotos guardadas, 2: máximo. */
-			echo esc_html( sprintf( __( 'Fotos guardadas (%1$d de %2$d)', 'fc-core' ), count( $list ), fcc_snapshot_max() ) );
-			?>
-		</h2>
-		<?php if ( $list ) : ?>
-			<div class="fcc-table-wrap">
-				<table class="fcc-table">
-					<thead>
-						<tr>
-							<th><?php esc_html_e( 'Nombre', 'fc-core' ); ?></th>
-							<th><?php esc_html_e( 'Fecha', 'fc-core' ); ?></th>
-							<th><?php esc_html_e( 'Tema activo', 'fc-core' ); ?></th>
-							<th><?php esc_html_e( 'Ocupa', 'fc-core' ); ?></th>
-							<th></th>
-						</tr>
-					</thead>
-					<tbody>
-						<?php foreach ( $list as $item ) : ?>
-							<tr>
-								<td>
-									<strong><?php echo esc_html( '' !== (string) $item['name'] ? $item['name'] : $item['id'] ); ?></strong>
-									<?php if ( 'ok' !== $item['status'] ) : ?>
-										<span class="fcc-muted"><?php esc_html_e( '(a medias: no sirve para volver)', 'fc-core' ); ?></span>
-									<?php elseif ( ! fcc_snapshot_usable( $item ) ) : ?>
-										<span class="fcc-muted"><?php esc_html_e( '(de otra dirección: no sirve aquí)', 'fc-core' ); ?></span>
-									<?php endif; ?>
-								</td>
-								<td>
-									<?php
-									echo esc_html( wp_date( 'd/m/Y H:i', (int) $item['created'] ) );
-									if ( ! empty( $item['user'] ) ) {
-										echo ' <span class="fcc-muted">' . esc_html( $item['user'] ) . '</span>';
-									}
-									?>
-								</td>
-								<td><?php echo esc_html( isset( $item['theme'] ) ? $item['theme'] : '' ); ?></td>
-								<td><?php echo esc_html( isset( $item['size'] ) ? size_format( (int) $item['size'], 1 ) : '' ); ?></td>
-								<td>
-									<form method="post" action="<?php echo esc_url( $post ); ?>" data-fcc-confirm="<?php esc_attr_e( '¿Borrar esta foto? No se puede deshacer.', 'fc-core' ); ?>">
-										<?php fcc_snapshot_form_fields( 'fcc_snapshot_delete' ); ?>
-										<input type="hidden" name="fcc_photo" value="<?php echo esc_attr( $item['id'] ); ?>">
-										<?php submit_button( __( 'Borrar', 'fc-core' ), 'link-delete small', 'submit', false ); ?>
-									</form>
-								</td>
-							</tr>
-						<?php endforeach; ?>
-					</tbody>
-				</table>
-			</div>
-			<p class="fcc-muted" style="max-width:760px"><?php esc_html_e( 'Lo que no cambia entre una foto y la siguiente se guarda una sola vez: «Ocupa» es lo que añade cada foto.', 'fc-core' ); ?></p>
-		<?php else : ?>
-			<p><?php esc_html_e( 'Todavía no hay ninguna.', 'fc-core' ); ?></p>
-		<?php endif; ?>
-
-		<h2 style="margin-top:32px"><?php esc_html_e( 'Guardar una foto', 'fc-core' ); ?></h2>
-		<?php if ( $full ) : ?>
-			<p><?php esc_html_e( 'Has llegado al máximo de fotos: borra alguna para guardar otra.', 'fc-core' ); ?></p>
-		<?php else : ?>
-			<form method="post" action="<?php echo esc_url( $post ); ?>" data-fcc-job-form="save">
-				<?php fcc_snapshot_form_fields( 'fcc_snapshot_save' ); ?>
-				<label>
-					<?php esc_html_e( 'Nombre:', 'fc-core' ); ?>
-					<input type="text" name="fcc_name" class="regular-text" maxlength="80" placeholder="<?php esc_attr_e( 'Ej.: Antes de importar la portada', 'fc-core' ); ?>">
-				</label>
-				<?php submit_button( __( 'Guardar foto', 'fc-core' ), 'secondary', 'submit', false ); ?>
-			</form>
-		<?php endif; ?>
-
-		<?php if ( $usable ) : ?>
-			<h2 style="margin-top:32px"><?php esc_html_e( 'Volver a una foto', 'fc-core' ); ?></h2>
-			<p style="max-width:760px"><?php esc_html_e( 'Se pierde todo lo hecho desde esa foto: contenido, temas, plugins, ajustes y archivos subidos. Las demás fotos se conservan. No se puede deshacer, salvo guardando antes otra foto.', 'fc-core' ); ?></p>
-			<form method="post" action="<?php echo esc_url( $post ); ?>" data-fcc-job-form="restore">
-				<?php fcc_snapshot_form_fields( 'fcc_snapshot_restore' ); ?>
-				<p>
-					<label>
-						<?php esc_html_e( 'Foto:', 'fc-core' ); ?>
-						<select name="fcc_photo">
-							<?php foreach ( $usable as $item ) : ?>
-								<option value="<?php echo esc_attr( $item['id'] ); ?>"><?php echo esc_html( $item['name'] . ' · ' . wp_date( 'd/m/Y H:i', (int) $item['created'] ) ); ?></option>
-							<?php endforeach; ?>
-						</select>
-					</label>
-				</p>
-				<p>
-					<label>
+		<div class="fcc-snap-actions">
+			<div class="fcc-panel">
+				<h2><?php esc_html_e( 'Nuevo snapshot', 'fc-core' ); ?></h2>
+				<?php if ( $full ) : ?>
+					<p class="fcc-muted">
 						<?php
-						/* translators: %s: dominio. */
-						echo esc_html( sprintf( __( 'Escribe %s para confirmar:', 'fc-core' ), $host ) );
+						/* translators: %d: máximo de snapshots. */
+						echo esc_html( sprintf( __( 'Ya tienes %d snapshots, el máximo. Borra alguno para crear otro.', 'fc-core' ), fcc_snapshot_max() ) );
 						?>
-						<input type="text" name="fcc_confirm" class="regular-text" autocomplete="off" required>
-					</label>
-					<?php submit_button( __( 'Volver a esta foto', 'fc-core' ), 'delete', 'submit', false ); ?>
-				</p>
-			</form>
-		<?php endif; ?>
+					</p>
+				<?php else : ?>
+					<form method="post" action="<?php echo esc_url( $post ); ?>" data-fcc-job-form="save">
+						<?php fcc_snapshot_form_fields( 'fcc_snapshot_save' ); ?>
+						<label class="fcc-snap-field">
+							<span><?php esc_html_e( 'Nombre', 'fc-core' ); ?></span>
+							<input type="text" name="fcc_name" maxlength="80" placeholder="<?php esc_attr_e( 'Ej.: Antes de importar la portada', 'fc-core' ); ?>">
+						</label>
+						<?php submit_button( __( 'Crear snapshot', 'fc-core' ), 'primary', 'submit', false ); ?>
+					</form>
+				<?php endif; ?>
+			</div>
 
-		<?php if ( $list ) : ?>
-			<h2 style="margin-top:32px"><?php esc_html_e( 'Antes de clonar la web', 'fc-core' ); ?></h2>
-			<p style="max-width:760px"><?php esc_html_e( 'Las fotos están en wp-content/fcc-snapshot/ y no sirven en otra dirección. Antes de clonar la web con Installatron a su sitio final, bórralas para no llevártelas. La base de datos no tiene nada de las fotos.', 'fc-core' ); ?></p>
-			<form method="post" action="<?php echo esc_url( $post ); ?>" data-fcc-confirm="<?php esc_attr_e( '¿Borrar todas las fotos? No se puede deshacer.', 'fc-core' ); ?>">
-				<?php fcc_snapshot_form_fields( 'fcc_snapshot_delete_all' ); ?>
-				<?php submit_button( __( 'Borrar todas las fotos', 'fc-core' ), 'delete', 'submit', false ); ?>
-			</form>
-		<?php endif; ?>
+			<div class="fcc-panel">
+				<h2><?php esc_html_e( 'Volver a un snapshot', 'fc-core' ); ?></h2>
+				<?php if ( $usable ) : ?>
+					<form method="post" action="<?php echo esc_url( $post ); ?>" data-fcc-job-form="restore">
+						<?php fcc_snapshot_form_fields( 'fcc_snapshot_restore' ); ?>
+						<label class="fcc-snap-field">
+							<span><?php esc_html_e( 'Snapshot', 'fc-core' ); ?></span>
+							<select name="fcc_photo" data-fcc-snap-select>
+								<?php foreach ( $usable as $item ) : ?>
+									<option value="<?php echo esc_attr( $item['id'] ); ?>"><?php echo esc_html( $item['name'] . ' · ' . wp_date( 'd/m/Y H:i', (int) $item['created'] ) ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</label>
+						<label class="fcc-snap-field">
+							<span>
+								<?php
+								/* translators: %s: dominio. */
+								echo esc_html( sprintf( __( 'Escribe %s para confirmar', 'fc-core' ), $host ) );
+								?>
+							</span>
+							<input type="text" name="fcc_confirm" autocomplete="off" required data-fcc-snap-confirm>
+						</label>
+						<?php submit_button( __( 'Volver a este snapshot', 'fc-core' ), 'secondary fcc-snap-danger', 'submit', false ); ?>
+						<p class="fcc-muted fcc-snap-note"><?php esc_html_e( 'Se pierde lo hecho después: contenido, temas, plugins, ajustes y archivos. Los demás snapshots se conservan.', 'fc-core' ); ?></p>
+					</form>
+				<?php else : ?>
+					<p class="fcc-muted"><?php esc_html_e( 'Crea un snapshot para poder volver a él.', 'fc-core' ); ?></p>
+				<?php endif; ?>
+			</div>
+		</div>
+
+		<div class="fcc-panel">
+			<h2>
+				<span>
+					<?php esc_html_e( 'Snapshots', 'fc-core' ); ?>
+					<span class="fcc-count">
+						<?php
+						/* translators: 1: snapshots guardados, 2: máximo. */
+						echo esc_html( sprintf( __( '%1$d de %2$d', 'fc-core' ), count( $list ), fcc_snapshot_max() ) );
+						?>
+					</span>
+				</span>
+				<?php if ( $list ) : ?>
+					<form method="post" action="<?php echo esc_url( $post ); ?>" data-fcc-confirm="<?php esc_attr_e( '¿Borrar todos los snapshots? No se puede deshacer.', 'fc-core' ); ?>">
+						<?php fcc_snapshot_form_fields( 'fcc_snapshot_delete_all' ); ?>
+						<button type="submit" class="button-link fcc-snap-delete"><?php esc_html_e( 'Borrar todos', 'fc-core' ); ?></button>
+					</form>
+				<?php endif; ?>
+			</h2>
+
+			<?php if ( $list ) : ?>
+				<div class="fcc-table-wrap">
+					<table class="fcc-table fcc-snap-table">
+						<thead>
+							<tr>
+								<th><?php esc_html_e( 'Snapshot', 'fc-core' ); ?></th>
+								<th><?php esc_html_e( 'Tema activo', 'fc-core' ); ?></th>
+								<th><?php esc_html_e( 'Ocupa', 'fc-core' ); ?></th>
+								<th><span class="screen-reader-text"><?php esc_html_e( 'Acciones', 'fc-core' ); ?></span></th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php foreach ( $list as $item ) : ?>
+								<tr>
+									<td>
+										<strong><?php echo esc_html( '' !== (string) $item['name'] ? $item['name'] : $item['id'] ); ?></strong>
+										<?php if ( 'ok' !== $item['status'] ) : ?>
+											<span class="fcc-pill"><?php esc_html_e( 'A medias', 'fc-core' ); ?></span>
+										<?php elseif ( ! fcc_snapshot_usable( $item ) ) : ?>
+											<span class="fcc-pill"><?php esc_html_e( 'De otra dirección', 'fc-core' ); ?></span>
+										<?php endif; ?>
+										<span class="fcc-muted fcc-snap-meta">
+											<?php
+											echo esc_html( wp_date( 'd/m/Y H:i', (int) $item['created'] ) . ( ! empty( $item['user'] ) ? ' · ' . $item['user'] : '' ) );
+											?>
+										</span>
+									</td>
+									<td><?php echo esc_html( isset( $item['theme'] ) ? $item['theme'] : '—' ); ?></td>
+									<td><?php echo esc_html( isset( $item['size'] ) ? size_format( (int) $item['size'], 1 ) : '—' ); ?></td>
+									<td class="fcc-snap-row-actions">
+										<?php if ( fcc_snapshot_usable( $item ) ) : ?>
+											<button type="button" class="button-link" data-fcc-snap-pick="<?php echo esc_attr( $item['id'] ); ?>"><?php esc_html_e( 'Volver a este', 'fc-core' ); ?></button>
+										<?php endif; ?>
+										<form method="post" action="<?php echo esc_url( $post ); ?>" data-fcc-confirm="<?php esc_attr_e( '¿Borrar este snapshot? No se puede deshacer.', 'fc-core' ); ?>">
+											<?php fcc_snapshot_form_fields( 'fcc_snapshot_delete' ); ?>
+											<input type="hidden" name="fcc_photo" value="<?php echo esc_attr( $item['id'] ); ?>">
+											<button type="submit" class="button-link fcc-snap-delete"><?php esc_html_e( 'Borrar', 'fc-core' ); ?></button>
+										</form>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+				</div>
+				<p class="fcc-muted fcc-snap-note"><?php esc_html_e( '«Ocupa» es lo que añade cada snapshot: lo que no cambia de uno a otro se guarda una sola vez. Antes de clonar la web con Installatron a su sitio final, pulsa «Borrar todos» para no llevártelos.', 'fc-core' ); ?></p>
+			<?php else : ?>
+				<p class="fcc-muted"><?php esc_html_e( 'Todavía no hay ninguno.', 'fc-core' ); ?></p>
+			<?php endif; ?>
+		</div>
+	</div>
 	<?php
 	fcc_snapshot_screen_script();
 }
@@ -1543,10 +1560,10 @@ function fcc_snapshot_screen_script() {
 	$data = array(
 		'ajax'  => admin_url( 'admin-ajax.php' ),
 		'nonce' => wp_create_nonce( 'fcc_snapshot_job' ),
-		'save'  => __( 'Guardando la foto…', 'fc-core' ),
-		'back'  => __( 'Volviendo a la foto…', 'fc-core' ),
+		'save'  => __( 'Creando el snapshot…', 'fc-core' ),
+		'back'  => __( 'Volviendo al snapshot…', 'fc-core' ),
 		'go'    => __( 'Siguiendo con el proceso…', 'fc-core' ),
-		'sure'  => __( '¿Guardar la web tal como está ahora?', 'fc-core' ),
+		'sure'  => __( '¿Crear un snapshot de la web tal como está ahora?', 'fc-core' ),
 		/* translators: 1: paso, 2: total, 3: qué se hace. */
 		'step'  => __( 'Paso %1$s de %2$s: %3$s', 'fc-core' ),
 		'fail'  => __( 'Se ha cortado la conexión. Puedes seguir desde donde se quedó.', 'fc-core' ),
@@ -1560,6 +1577,19 @@ function fcc_snapshot_screen_script() {
 			f.addEventListener( 'submit', function ( e ) {
 				if ( ! window.confirm( f.getAttribute( 'data-fcc-confirm' ) ) ) {
 					e.preventDefault();
+				}
+			} );
+		} );
+		Array.prototype.forEach.call( document.querySelectorAll( '[data-fcc-snap-pick]' ), function ( b ) {
+			b.addEventListener( 'click', function () {
+				var sel = document.querySelector( '[data-fcc-snap-select]' );
+				var field = document.querySelector( '[data-fcc-snap-confirm]' );
+				if ( sel ) {
+					sel.value = b.getAttribute( 'data-fcc-snap-pick' );
+				}
+				if ( field ) {
+					field.scrollIntoView( { block: 'center', behavior: 'smooth' } );
+					field.focus( { preventScroll: true } );
 				}
 			} );
 		} );
@@ -1720,7 +1750,7 @@ function fcc_snapshot_handle_save() {
 
 	$name = isset( $_POST['fcc_name'] ) ? sanitize_text_field( wp_unslash( $_POST['fcc_name'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- comprobado en fcc_snapshot_form_check().
 
-	fcc_snapshot_notice( fcc_snapshot_save( $name ), __( 'Foto guardada.', 'fc-core' ) );
+	fcc_snapshot_notice( fcc_snapshot_save( $name ), __( 'Snapshot creado.', 'fc-core' ) );
 }
 add_action( 'admin_post_fcc_snapshot_save', 'fcc_snapshot_handle_save' );
 
@@ -1733,24 +1763,24 @@ function fcc_snapshot_handle_restore() {
 	$confirm = isset( $_POST['fcc_confirm'] ) ? sanitize_text_field( wp_unslash( $_POST['fcc_confirm'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- comprobado en fcc_snapshot_form_check().
 	$id      = isset( $_POST['fcc_photo'] ) ? sanitize_text_field( wp_unslash( $_POST['fcc_photo'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- comprobado en fcc_snapshot_form_check().
 
-	fcc_snapshot_notice( '' === $id ? new WP_Error( 'fcc_snapshot_none', 'Elige una foto.' ) : fcc_snapshot_restore( $confirm, $id ), __( 'La web ha vuelto a la foto.', 'fc-core' ) );
+	fcc_snapshot_notice( '' === $id ? new WP_Error( 'fcc_snapshot_none', 'Elige un snapshot.' ) : fcc_snapshot_restore( $confirm, $id ), __( 'La web ha vuelto al snapshot.', 'fc-core' ) );
 }
 add_action( 'admin_post_fcc_snapshot_restore', 'fcc_snapshot_handle_restore' );
 
 /**
- * Borrar una foto.
+ * Borrar un snapshot.
  */
 function fcc_snapshot_handle_delete() {
 	fcc_snapshot_form_check( 'fcc_snapshot_delete' );
 
 	$id = isset( $_POST['fcc_photo'] ) ? sanitize_text_field( wp_unslash( $_POST['fcc_photo'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- comprobado en fcc_snapshot_form_check().
 
-	fcc_snapshot_notice( fcc_snapshot_delete( $id ), __( 'Foto borrada.', 'fc-core' ) );
+	fcc_snapshot_notice( fcc_snapshot_delete( $id ), __( 'Snapshot borrado.', 'fc-core' ) );
 }
 add_action( 'admin_post_fcc_snapshot_delete', 'fcc_snapshot_handle_delete' );
 
 /**
- * Borrar todas las fotos.
+ * Borrar todas los snapshots.
  */
 function fcc_snapshot_handle_delete_all() {
 	fcc_snapshot_form_check( 'fcc_snapshot_delete_all' );
@@ -1765,17 +1795,17 @@ function fcc_snapshot_handle_delete_all() {
 		}
 	}
 
-	fcc_snapshot_notice( $result, __( 'Fotos borradas.', 'fc-core' ) );
+	fcc_snapshot_notice( $result, __( 'Snapshots borrados.', 'fc-core' ) );
 }
 add_action( 'admin_post_fcc_snapshot_delete_all', 'fcc_snapshot_handle_delete_all' );
 
 /**
- * Borrar la foto de la versión anterior.
+ * Borrar el snapshot de la versión anterior.
  */
 function fcc_snapshot_handle_legacy() {
 	fcc_snapshot_form_check( 'fcc_snapshot_legacy' );
 	fcc_snapshot_legacy_delete();
-	fcc_snapshot_notice( true, __( 'Foto antigua borrada.', 'fc-core' ) );
+	fcc_snapshot_notice( true, __( 'Snapshot antiguo borrado.', 'fc-core' ) );
 }
 add_action( 'admin_post_fcc_snapshot_legacy', 'fcc_snapshot_handle_legacy' );
 
@@ -1787,9 +1817,9 @@ add_action( 'admin_post_fcc_snapshot_legacy', 'fcc_snapshot_handle_legacy' );
 function fcc_snapshot_status() {
 	$list = fcc_snapshot_list();
 	$text = $list
-		/* translators: 1: número de fotos, 2: fecha. */
-		? sprintf( _n( '%1$d foto, la última del %2$s.', '%1$d fotos, la última del %2$s.', count( $list ), 'fc-core' ), count( $list ), wp_date( 'd/m/Y H:i', (int) $list[0]['created'] ) )
-		: __( 'Sin fotos guardadas.', 'fc-core' );
+		/* translators: 1: número de snapshots, 2: fecha. */
+		? sprintf( _n( '%1$d snapshot, el último del %2$s.', '%1$d snapshots, el último del %2$s.', count( $list ), 'fc-core' ), count( $list ), wp_date( 'd/m/Y H:i', (int) $list[0]['created'] ) )
+		: __( 'Sin snapshots.', 'fc-core' );
 
 	return esc_html( $text );
 }
@@ -1799,15 +1829,15 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	 * Comando de WP-CLI:
 	 * wp fcc punto-de-partida lista
 	 * wp fcc punto-de-partida guardar [--nombre=<nombre>]
-	 * wp fcc punto-de-partida volver --dominio=<dominio> [--foto=<id>]
-	 * wp fcc punto-de-partida borrar --foto=<id> | --todas
+	 * wp fcc punto-de-partida volver --dominio=<dominio> [--snapshot=<id>]
+	 * wp fcc punto-de-partida borrar --snapshot=<id> | --todas
 	 *
 	 * @param array $args       Argumentos.
 	 * @param array $assoc_args Opciones.
 	 */
 	function fcc_snapshot_cli( $args, $assoc_args ) {
 		$what = isset( $args[0] ) ? $args[0] : '';
-		$id   = isset( $assoc_args['foto'] ) ? (string) $assoc_args['foto'] : '';
+		$id   = isset( $assoc_args['snapshot'] ) ? (string) $assoc_args['snapshot'] : '';
 
 		if ( 'lista' === $what ) {
 			$rows = array();
@@ -1839,7 +1869,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		} elseif ( 'borrar' === $what ) {
 			$result = fcc_snapshot_delete( $id );
 		} else {
-			WP_CLI::error( 'Uso: wp fcc punto-de-partida lista | guardar [--nombre=…] | volver --dominio=… [--foto=…] | borrar --foto=… | borrar --todas' );
+			WP_CLI::error( 'Uso: wp fcc punto-de-partida lista | guardar [--nombre=…] | volver --dominio=… [--snapshot=…] | borrar --snapshot=… | borrar --todas' );
 			return;
 		}
 

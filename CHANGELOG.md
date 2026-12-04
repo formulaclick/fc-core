@@ -5,10 +5,10 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
-- Punto de partida: varias fotos (hasta 5, con nombre) y se elige a cuál volver. La base de datos se guarda en
-  archivos comprimidos dentro de cada foto, no en tablas copiadas, así que la base de datos queda limpia para
-  clonar la web. Lo que no cambia entre fotos no ocupa más. Al volver, las tablas se cambian todas de golpe al
-  final. Botones para borrar una foto, todas (antes de clonar) y la foto de la versión anterior.
+- Punto de partida: varios snapshots (hasta 5, con nombre) y se elige a cuál volver. La base de datos se guarda en
+  archivos comprimidos dentro de cada snapshot, no en tablas copiadas, así que la base de datos queda limpia para
+  clonar la web. Lo que no cambia entre snapshots no ocupa más. Al volver, las tablas se cambian todas de golpe al
+  final. Pantalla nueva, con botones para borrar un snapshot, todos (antes de clonar) y el de la versión anterior.
 
 ## [1.3.0] - 2026-12-04
 

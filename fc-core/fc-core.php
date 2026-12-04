@@ -31,6 +31,7 @@ require FC_CORE_DIR . 'includes/functions.php';
 require FC_CORE_DIR . 'includes/settings.php';
 require FC_CORE_DIR . 'includes/access.php';
 require FC_CORE_DIR . 'includes/modules.php';
+require FC_CORE_DIR . 'includes/license.php';
 require FC_CORE_DIR . 'includes/updater.php';
 require FC_CORE_DIR . 'includes/htaccess.php';
 require FC_CORE_DIR . 'includes/admin.php';
@@ -47,5 +48,6 @@ function fcc_deactivate() {
 	fcc_htaccess_remove();
 	wp_clear_scheduled_hook( 'fcc_activity_prune' );
 	wp_clear_scheduled_hook( 'fcc_mail_log_prune' );
+	wp_clear_scheduled_hook( 'fcc_license_daily' );
 }
 register_deactivation_hook( __FILE__, 'fcc_deactivate' );

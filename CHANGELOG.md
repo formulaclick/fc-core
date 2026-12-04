@@ -3,6 +3,13 @@
 Formato: una sección `## [X.Y.Z] - AAAA-MM-DD` por versión, la más reciente arriba. El texto de cada
 sección es el de su release en GitHub.
 
+## [1.3.0] - 2026-12-04
+
+- Páginas legales: shortcode `[fcc_rgpd]` con la información básica de protección de datos (responsable,
+  finalidad, legitimación, destinatarios, derechos y enlace a la política de privacidad) para debajo de los
+  formularios. La finalidad se cambia con `finalidad="…"`.
+- Arreglo: la fecha de «Última actualización» de los textos legales no se movía al guardar los datos.
+
 ## [1.2.0] - 2026-12-04
 
 - Nueva lista de módulos de serie (21: seguridad básica, escritorio limpio, emails, imágenes, sin blog ni

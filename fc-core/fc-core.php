@@ -3,7 +3,7 @@
  * Plugin Name:       FC Core by Formula Click
  * Plugin URI:        https://github.com/formulaclick/fc-core
  * Description:       Funcionalidad común de las webs de Formula Click: modo mantenimiento, páginas legales y más, en módulos que se activan por web.
- * Version:           1.6.0
+ * Version:           1.7.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Formula Click
@@ -22,7 +22,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FC_CORE_VERSION', '1.6.0' );
+define( 'FC_CORE_VERSION', '1.7.0' );
 define( 'FC_CORE_FILE', __FILE__ );
 define( 'FC_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FC_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -31,6 +31,7 @@ require FC_CORE_DIR . 'includes/functions.php';
 require FC_CORE_DIR . 'includes/settings.php';
 require FC_CORE_DIR . 'includes/access.php';
 require FC_CORE_DIR . 'includes/modules.php';
+require FC_CORE_DIR . 'includes/license.php';
 require FC_CORE_DIR . 'includes/updater.php';
 require FC_CORE_DIR . 'includes/htaccess.php';
 require FC_CORE_DIR . 'includes/admin.php';
@@ -47,5 +48,6 @@ function fcc_deactivate() {
 	fcc_htaccess_remove();
 	wp_clear_scheduled_hook( 'fcc_activity_prune' );
 	wp_clear_scheduled_hook( 'fcc_mail_log_prune' );
+	wp_clear_scheduled_hook( 'fcc_license_daily' );
 }
 register_deactivation_hook( __FILE__, 'fcc_deactivate' );

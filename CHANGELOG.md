@@ -3,6 +3,25 @@
 Formato: una sección `## [X.Y.Z] - AAAA-MM-DD` por versión, la más reciente arriba. El texto de cada
 sección es el de su release en GitHub.
 
+## [Sin publicar]
+
+## [1.7.0] - 2026-12-04
+
+- Información básica de protección de datos (`[fcc_rgpd]`): «Más información en la Política de privacidad» va en
+  una línea aparte, debajo del resto.
+- Actualizaciones solo para las webs con el mantenimiento activo en Panel FC, sin hacer nada en cada web: FC Core
+  crea su propia clave y el panel la enlaza con el dominio la primera vez. La web ya no necesita el token de GitHub.
+  Estado en FC Core > Inicio. Se activará cuando esté listo el servidor de Panel FC; mientras tanto, las webs con
+  `FC_GITHUB_TOKEN` siguen actualizándose desde GitHub como hasta ahora.
+- Con `FC_GITHUB_TOKEN` en `wp-config.php` la web se actualiza desde GitHub sin pasar por el panel (webs de
+  desarrollo), con un aviso en la tarjeta «Actualizaciones de FC Core» de FC Core > Inicio para quitarlo en
+  producción.
+- Reset: al acabar deja la guía de marca con el slug `brand-guide`, que es el que pinta FC Base (y el que pide
+  Pencilino); si no existe, la crea privada.
+- FC Base: la guía de marca enseña cada clase aplicada (fondos, colores de texto, botones, enlaces, etiquetas,
+  tarjetas, sombras y esquinas) en vez de una lista de nombres.
+- FC Base: la guía de marca ya no enseña el prompt de limpieza de Pencilino (está en Pencilino > AI instructions).
+
 ## [1.6.0] - 2026-12-04
 
 - Módulo nuevo «Reset para importaciones» (apagado de serie): deja la web limpia para importar otro diseño, con los

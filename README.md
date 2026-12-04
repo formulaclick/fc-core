@@ -148,12 +148,18 @@ algo en las webs (quitar o renombrar funciones, filtros u opciones). Estos últi
 ## Instalar FC Core en una web
 
 1. Subir `fc-core.zip` (de la última release) en Plugins > Añadir nuevo > Subir plugin, y activarlo.
-2. Para recibir actualizaciones, añadir a `wp-config.php` un token de GitHub de solo lectura
-   (*fine-grained*, con acceso a este repositorio y permiso **Contents: Read-only**):
+2. Actualizaciones: no hay que hacer nada. FC Core crea su propia clave secreta y pregunta a Panel FC con su
+   dominio y esa clave; el panel solo contesta a las webs con el mantenimiento activo (la primera vez apunta la
+   clave de ese dominio y desde entonces solo acepta esa), con un enlace de descarga temporal. La web no guarda
+   ningún token de GitHub. Si se da de baja el mantenimiento, la web deja de actualizarse (el plugin sigue
+   funcionando con su versión). Si se reinstala o se clona una web y el panel la tiene enlazada con otra clave,
+   en Panel FC se pulsa «Olvidar la clave». El estado se ve en FC Core > Inicio, panel «Actualizaciones de FC Core».
+   Cómo hablan FC Core y el panel: cabecera de `includes/license.php`. El servidor se cambia con
+   `FC_CORE_LICENSE_SERVER` o el filtro `fcc_license_server`.
 
-   ```php
-   define( 'FC_GITHUB_TOKEN', 'github_pat_...' );
-   ```
+   Webs de desarrollo y de ensayo: con `define( 'FC_GITHUB_TOKEN', 'github_pat_...' );` en `wp-config.php` (token
+   de GitHub de solo lectura para este repositorio) se actualizan directamente desde GitHub, sin pasar por el panel.
+   FC Core > Inicio avisa en «Revisar» para quitarlo al pasar la web a producción.
 
    En la web de ensayo, que se actualiza desde `develop`, se apaga con `define( 'FC_CORE_DISABLE_UPDATER', true );`.
 3. Rellenar el menú «FC Core» > Textos legales y pulsar «Crear las páginas que faltan».

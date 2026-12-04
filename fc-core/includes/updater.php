@@ -8,13 +8,14 @@
  *
  * Hay dos caminos:
  *
- * 1. Panel FC (lo normal, en cuanto FC Core tiene la dirección del servidor):
+ * 1. Panel FC (lo normal en producción, en cuanto FC Core tiene la dirección del servidor):
  *    la web pregunta al panel con su dominio y su clave secreta, que crea ella
  *    sola (ver includes/license.php). El panel solo contesta a las webs con el
  *    mantenimiento activo y les da un enlace de descarga temporal. La web no
  *    guarda ningún token de GitHub ni hay que hacer nada en ella.
- * 2. Token de GitHub (lo anterior): solo mientras FC Core no tenga la dirección
- *    del servidor, si wp-config.php define FC_GITHUB_TOKEN.
+ * 2. Token de GitHub: si wp-config.php define FC_GITHUB_TOKEN, se actualiza
+ *    siempre desde GitHub, con mantenimiento o sin él. Es para webs de
+ *    desarrollo y de ensayo: FC Core > Inicio avisa para quitarlo en producción.
 
  * En la web de ensayo, que se actualiza desde la rama develop, se puede apagar con:
  *
@@ -42,10 +43,11 @@ function fcc_updater() {
 		return;
 	}
 
-	$server = fcc_license_server();
-	$token  = '' === $server ? fcc_github_token() : '';
+	// Con el token de GitHub en wp-config.php se actualiza siempre desde GitHub, sin pasar por el panel
+	// (webs de desarrollo y de ensayo). FC Core > Inicio avisa para quitarlo en producción.
+	$token  = fcc_github_token();
+	$server = '' === $token ? fcc_license_server() : '';
 
-	// Con el servidor de Panel FC, el token de GitHub ya no se usa nunca (aunque siga en wp-config.php).
 	if ( '' === $server && '' === $token ) {
 		return;
 	}

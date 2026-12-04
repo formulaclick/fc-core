@@ -157,8 +157,9 @@ algo en las webs (quitar o renombrar funciones, filtros u opciones). Estos últi
    Cómo hablan FC Core y el panel: cabecera de `includes/license.php`. El servidor se cambia con
    `FC_CORE_LICENSE_SERVER` o el filtro `fcc_license_server`.
 
-   Mientras FC Core no tenga la dirección del servidor de Panel FC, las webs se siguen actualizando con el token de
-   GitHub de antes en `wp-config.php` (`FC_GITHUB_TOKEN`). Con el servidor, el token no se usa y se puede borrar.
+   Webs de desarrollo y de ensayo: con `define( 'FC_GITHUB_TOKEN', 'github_pat_...' );` en `wp-config.php` (token
+   de GitHub de solo lectura para este repositorio) se actualizan directamente desde GitHub, sin pasar por el panel.
+   FC Core > Inicio avisa en «Revisar» para quitarlo al pasar la web a producción.
 
    En la web de ensayo, que se actualiza desde `develop`, se apaga con `define( 'FC_CORE_DISABLE_UPDATER', true );`.
 3. Rellenar el menú «FC Core» > Textos legales y pulsar «Crear las páginas que faltan».

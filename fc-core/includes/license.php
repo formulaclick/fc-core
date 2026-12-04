@@ -26,8 +26,8 @@
  *   mismatch (el dominio está enlazado con otra clave).
  *
  * El servidor se puede cambiar con la constante FC_CORE_LICENSE_SERVER o el
- * filtro fcc_license_server. Mientras esté vacío, las actualizaciones siguen
- * con el token de GitHub de antes (ver includes/updater.php).
+ * filtro fcc_license_server. Con FC_GITHUB_TOKEN en wp-config.php no se pasa
+ * por el panel (webs de desarrollo; ver includes/updater.php).
  *
  * @package FC_Core
  */
@@ -180,6 +180,10 @@ function fcc_license_check() {
  * @return string
  */
 function fcc_license_status_text( $license ) {
+	if ( '' !== fcc_github_token() ) {
+		return __( 'Esta web tiene FC_GITHUB_TOKEN en wp-config.php y se actualiza directamente desde GitHub, sin pasar por Panel FC. Es solo para webs de desarrollo: quítalo antes de pasar la web a producción.', 'fc-core' );
+	}
+
 	if ( '' === fcc_license_server() ) {
 		return __( 'Las actualizaciones aún llegan por el método anterior (token de GitHub): esta versión de FC Core todavía no conoce el servidor de Panel FC.', 'fc-core' );
 	}
@@ -205,8 +209,9 @@ function fcc_license_panel() {
 	}
 
 	$license = fcc_license();
-	$server  = '' !== fcc_license_server();
-	$state   = ! $server || 'valid' === $license['status'] ? 'ok' : ( '' === $license['status'] || 'error' === $license['status'] ? 'warn' : 'error' );
+	$token   = '' !== fcc_github_token();
+	$server  = ! $token && '' !== fcc_license_server();
+	$state   = $token ? 'warn' : ( ! $server || 'valid' === $license['status'] ? 'ok' : ( '' === $license['status'] || 'error' === $license['status'] ? 'warn' : 'error' ) );
 	?>
 	<div class="fcc-panel fcc-license">
 		<h2><?php esc_html_e( 'Actualizaciones de FC Core', 'fc-core' ); ?></h2>
@@ -263,6 +268,16 @@ add_action( 'admin_post_fcc_license_check', 'fcc_license_handle_check' );
 function fcc_license_alert( $alerts ) {
 	$license = fcc_license();
 
+	if ( '' !== fcc_github_token() ) {
+		$alerts[] = array(
+			'text'  => '<strong>' . esc_html__( 'FC_GITHUB_TOKEN en wp-config.php:', 'fc-core' ) . '</strong> ' . esc_html__( 'esta web se actualiza desde GitHub sin pasar por Panel FC. Quítalo si la web ya está en producción.', 'fc-core' ),
+			'level' => 'warn',
+			'cap'   => 'manage_options',
+		);
+
+		return $alerts;
+	}
+
 	if ( '' !== fcc_license_server() && in_array( $license['status'], array( 'unknown', 'inactive', 'mismatch', 'error' ), true ) && ! ( defined( 'FC_CORE_DISABLE_UPDATER' ) && FC_CORE_DISABLE_UPDATER ) ) {
 		$alerts[] = array(
 			'text'  => '<strong>' . esc_html__( 'Actualizaciones:', 'fc-core' ) . '</strong> ' . esc_html( fcc_license_status_text( $license ) ),
@@ -280,7 +295,7 @@ add_filter( 'fcc_dashboard_alerts', 'fcc_license_alert' );
  * que una web que vuelve a tener mantenimiento se reenganche sola.
  */
 function fcc_license_daily() {
-	if ( '' !== fcc_license_server() ) {
+	if ( '' !== fcc_license_server() && '' === fcc_github_token() ) {
 		fcc_license_check();
 	}
 }

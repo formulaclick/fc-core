@@ -7,7 +7,9 @@ sección es el de su release en GitHub.
 
 - Actualizaciones solo para las webs con el mantenimiento activo en Panel FC, sin hacer nada en cada web: FC Core
   crea su propia clave y el panel la enlaza con el dominio la primera vez. La web ya no necesita el token de GitHub.
-  Estado en FC Core > Inicio. (Falta la dirección del servidor de Panel FC; hasta entonces sigue el token.)
+  Estado en FC Core > Inicio. (Falta la dirección del servidor de Panel FC.)
+- Con `FC_GITHUB_TOKEN` en `wp-config.php` la web se actualiza desde GitHub sin pasar por el panel (webs de
+  desarrollo), con un aviso en FC Core > Inicio para quitarlo en producción.
 
 ## [1.6.0] - 2026-12-04
 

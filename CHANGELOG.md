@@ -3,11 +3,12 @@
 Formato: una sección `## [X.Y.Z] - AAAA-MM-DD` por versión, la más reciente arriba. El texto de cada
 sección es el de su release en GitHub.
 
-## [Sin publicar]
+## [1.6.0] - 2026-12-04
 
 - Módulo nuevo «Reset para importaciones» (apagado de serie): deja la web limpia para importar otro diseño, con los
   plugins, las páginas y los snippets de una receta y el tema FC Base recién instalado. Antes guarda un snapshot para
-  poder deshacerlo y solo funciona en webs que piden no ser indexadas. También `wp fcc reset --dominio=…`.
+  poder deshacerlo y solo funciona en webs que piden no ser indexadas. Se confirma escribiendo RESET. También `wp fcc reset --confirmar=RESET`.
+- Snapshots: para volver a uno se escribe RESTORE en vez del dominio (WP-CLI: `--confirmar=RESTORE`).
 - El tema FC Base viaja dentro de FC Core (`templates/fc-base/`).
 
 ## [1.5.0] - 2026-12-04

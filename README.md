@@ -73,17 +73,17 @@ se preparan aparte, y todo se cambia de golpe al final; si algo falla, avisa en 
 pueden seguir desde donde se quedaron. No toca FC Core, Novamira ni su conexión MCP, los usuarios ni los registros.
 Antes de clonar la web (Installatron), «Borrar todos»; si se olvida, en la web clonada salen como «De otra
 dirección» y se borran igual. También
-`wp fcc snapshots lista | guardar [--nombre=…] | volver --dominio=… [--snapshot=…] | borrar --snapshot=… | borrar --todas`,
-o `fcc_snapshot_save( $nombre )` y `fcc_snapshot_restore( 'dominio', $id )`.
+`wp fcc snapshots lista | guardar [--nombre=…] | volver --confirmar=RESTORE [--snapshot=…] | borrar --snapshot=… | borrar --todas`,
+o `fcc_snapshot_save( $nombre )` y `fcc_snapshot_restore( 'RESTORE', $id )`.
 
 **Reset para importaciones.** Módulo apagado de serie, solo para la web donde se importan los diseños; encendido,
 aparece FC Core > Reset. Se guarda una **receta** (plugins activos, páginas y snippets de WPCode que se conservan) y se
-lanza escribiendo el dominio. Primero guarda el snapshot «Antes del reset» (necesita Snapshots encendido y un hueco
+lanza escribiendo RESET. Primero guarda el snapshot «Antes del reset» (necesita Snapshots encendido y un hueco
 libre); después borra contenido, adjuntos y carpetas de año de uploads, términos, comentarios, formularios de Gravity
 Forms, grupos y opciones de ACF, snippets fuera de la receta y lo guardado con Pencilino (`pencil_values`, registro de
 campos, comentarios y actividad: un ID repetido enseñaría el texto de la web anterior); desactiva los plugins que no
 están en la receta, instala FC Base y borra los demás temas. Solo funciona si la web pide no ser indexada. No toca
-usuarios, ajustes, Novamira ni FC Core. También `wp fcc reset --dominio=…` o `fcc_reset_run( 'dominio' )`.
+usuarios, ajustes, Novamira ni FC Core. También `wp fcc reset --confirmar=RESET` o `fcc_reset_run( 'RESET' )`.
 
 **FC Base** (tema base del método FC Pencilino) viaja en `fc-core/templates/fc-base/` y es lo que instala el reset.
 Se cambia solo aquí: lo que se edite en el servidor se pierde en el siguiente reset. Un cambio llega a las webs con

@@ -33,9 +33,9 @@
  * Novamira (archivos, tablas y opciones) ni FC Core.
  *
  * Solo se puede lanzar si la web pide a los buscadores que no la indexen
- * (Ajustes > Lectura), escribiendo el dominio para confirmar.
+ * (Ajustes > Lectura), escribiendo RESET para confirmar.
  *
- * Se usa desde FC Core > Reset o con WP-CLI: wp fcc reset --dominio=<dominio>.
+ * Se usa desde FC Core > Reset o con WP-CLI: wp fcc reset --confirmar=RESET.
  *
  * @package FC_Core
  */
@@ -236,19 +236,18 @@ function fcc_reset_copy( $src, $dst ) {
 /**
  * Prepara el trabajo.
  *
- * @param string $confirm Dominio de la web, como confirmación.
+ * @param string $confirm La palabra RESET, como confirmación.
  * @return array|WP_Error
  */
 function fcc_reset_job_create( $confirm ) {
 	$blocker = fcc_reset_blocker();
-	$host    = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 
 	if ( '' !== $blocker ) {
 		return new WP_Error( 'fcc_reset_blocked', $blocker );
 	}
 
-	if ( strtolower( trim( (string) $confirm ) ) !== strtolower( $host ) ) {
-		return new WP_Error( 'fcc_reset_confirm', 'Para confirmar hay que escribir el dominio de la web: ' . $host );
+	if ( 'RESET' !== trim( (string) $confirm ) ) {
+		return new WP_Error( 'fcc_reset_confirm', 'Para confirmar hay que escribir RESET, en mayúsculas.' );
 	}
 
 	$snap = fcc_snapshot_job_create( 'save', array( 'name' => sprintf( 'Antes del reset (%s)', wp_date( 'd/m/Y H:i' ) ) ) );
@@ -670,7 +669,7 @@ function fcc_reset_job_run( &$job, $budget = 0 ) {
 /**
  * Hace el reset entero de una vez.
  *
- * @param string $confirm Dominio de la web, como confirmación.
+ * @param string $confirm La palabra RESET, como confirmación.
  * @return array|WP_Error Resumen.
  */
 function fcc_reset_run( $confirm ) {
@@ -850,7 +849,6 @@ function fcc_reset_screen() {
 	$saved   = fcc_reset_recipe();
 	$recipe  = $saved ? $saved : fcc_reset_default_recipe();
 	$blocker = fcc_reset_blocker();
-	$host    = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 	$notice  = get_transient( 'fcc_reset_notice_' . get_current_user_id() );
 	$pending = fcc_reset_pending_job();
 	$last    = get_option( 'fcc_reset_last' );
@@ -909,12 +907,9 @@ function fcc_reset_screen() {
 						<?php wp_nonce_field( 'fcc_reset_run' ); ?>
 						<label class="fcc-snap-field">
 							<span>
-								<?php
-								/* translators: %s: dominio. */
-								echo esc_html( sprintf( __( 'Escribe %s para confirmar', 'fc-core' ), $host ) );
-								?>
+								<?php esc_html_e( 'Escribe RESET para confirmar', 'fc-core' ); ?>
 							</span>
-							<input type="text" name="fcc_confirm" autocomplete="off" required>
+							<input type="text" name="fcc_confirm" autocomplete="off" required pattern="RESET" placeholder="RESET">
 						</label>
 						<?php submit_button( __( 'Resetear la web', 'fc-core' ), 'secondary fcc-snap-danger', 'submit', false ); ?>
 					</form>
@@ -1178,13 +1173,13 @@ function fcc_reset_status() {
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	/**
-	 * Comando de WP-CLI: wp fcc reset --dominio=<dominio>
+	 * Comando de WP-CLI: wp fcc reset --confirmar=RESET
 	 *
 	 * @param array $args       Argumentos.
 	 * @param array $assoc_args Opciones.
 	 */
 	function fcc_reset_cli( $args, $assoc_args ) {
-		$result = fcc_reset_run( isset( $assoc_args['dominio'] ) ? (string) $assoc_args['dominio'] : '' );
+		$result = fcc_reset_run( isset( $assoc_args['confirmar'] ) ? (string) $assoc_args['confirmar'] : '' );
 
 		if ( is_wp_error( $result ) ) {
 			WP_CLI::error( $result->get_error_message() );

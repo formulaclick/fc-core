@@ -27,7 +27,7 @@
  *
  * Se usa desde FC Core > Snapshots, con WP-CLI
  * (wp fcc snapshots guardar|volver|lista|borrar) o llamando a
- * fcc_snapshot_save( $nombre ) y fcc_snapshot_restore( $dominio, $id ).
+ * fcc_snapshot_save( $nombre ) y fcc_snapshot_restore( 'RESTORE', $id ).
  *
  * @package FC_Core
  */
@@ -773,7 +773,7 @@ function fcc_snapshot_units( $base, $key, $keep = array() ) {
  * Prepara un trabajo: comprueba que se puede hacer y apunta sus pasos.
  *
  * @param string $type    save o restore.
- * @param array  $args    name (al guardar); id y confirm (el dominio de la web, al volver).
+ * @param array  $args    name (al guardar); id y confirm (la palabra RESTORE, al volver).
  * @return array|WP_Error Trabajo.
  */
 function fcc_snapshot_job_create( $type, $args = array() ) {
@@ -842,7 +842,6 @@ function fcc_snapshot_job_create( $type, $args = array() ) {
 	} elseif ( 'restore' === $type ) {
 		$id       = (string) $args['id'];
 		$manifest = fcc_snapshot_manifest( $id );
-		$host     = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 
 		if ( ! $manifest ) {
 			return new WP_Error( 'fcc_snapshot_none', 'Ese snapshot no existe.' );
@@ -852,8 +851,8 @@ function fcc_snapshot_job_create( $type, $args = array() ) {
 			return new WP_Error( 'fcc_snapshot_partial', 'Ese snapshot no se terminó de guardar. Bórralo y crea otro.' );
 		}
 
-		if ( strtolower( trim( (string) $args['confirm'] ) ) !== strtolower( $host ) ) {
-			return new WP_Error( 'fcc_snapshot_confirm', 'Para confirmar hay que escribir el dominio de la web: ' . $host );
+		if ( 'RESTORE' !== trim( (string) $args['confirm'] ) ) {
+			return new WP_Error( 'fcc_snapshot_confirm', 'Para confirmar hay que escribir RESTORE, en mayúsculas.' );
 		}
 
 		if ( ! fcc_snapshot_usable( $manifest ) ) {
@@ -1342,7 +1341,7 @@ function fcc_snapshot_save( $name = '' ) {
 /**
  * Vuelve a un snapshot.
  *
- * @param string $confirm Dominio de la web, como confirmación.
+ * @param string $confirm La palabra RESTORE, como confirmación.
  * @param string $id      Snapshot; si no se dice, el más nuevo que sirva.
  * @return array|WP_Error Resumen.
  */
@@ -1551,7 +1550,6 @@ function fcc_snapshot_screen() {
 	$list    = fcc_snapshot_list();
 	$usable  = array_values( array_filter( $list, 'fcc_snapshot_usable' ) );
 	$full    = count( $list ) >= fcc_snapshot_max();
-	$host    = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 	$notice  = get_transient( 'fcc_snapshot_notice_' . get_current_user_id() );
 	$pending = fcc_snapshot_pending_job();
 	$post    = admin_url( 'admin-post.php' );
@@ -1627,12 +1625,9 @@ function fcc_snapshot_screen() {
 						</label>
 						<label class="fcc-snap-field">
 							<span>
-								<?php
-								/* translators: %s: dominio. */
-								echo esc_html( sprintf( __( 'Escribe %s para confirmar', 'fc-core' ), $host ) );
-								?>
+								<?php esc_html_e( 'Escribe RESTORE para confirmar', 'fc-core' ); ?>
 							</span>
-							<input type="text" name="fcc_confirm" autocomplete="off" required data-fcc-snap-confirm>
+							<input type="text" name="fcc_confirm" autocomplete="off" required pattern="RESTORE" placeholder="RESTORE" data-fcc-snap-confirm>
 						</label>
 						<?php submit_button( __( 'Volver a este snapshot', 'fc-core' ), 'secondary fcc-snap-danger', 'submit', false ); ?>
 						<p class="fcc-muted fcc-snap-note"><?php esc_html_e( 'Se pierde lo hecho después: contenido, temas, plugins, ajustes y archivos. Los demás snapshots se conservan.', 'fc-core' ); ?></p>
@@ -2000,7 +1995,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	 * Comando de WP-CLI:
 	 * wp fcc snapshots lista
 	 * wp fcc snapshots guardar [--nombre=<nombre>]
-	 * wp fcc snapshots volver --dominio=<dominio> [--snapshot=<id>]
+	 * wp fcc snapshots volver --confirmar=RESTORE [--snapshot=<id>]
 	 * wp fcc snapshots borrar --snapshot=<id> | --todas
 	 *
 	 * @param array $args       Argumentos.
@@ -2030,7 +2025,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		if ( 'guardar' === $what ) {
 			$result = fcc_snapshot_save( isset( $assoc_args['nombre'] ) ? (string) $assoc_args['nombre'] : '' );
 		} elseif ( 'volver' === $what ) {
-			$result = fcc_snapshot_restore( isset( $assoc_args['dominio'] ) ? (string) $assoc_args['dominio'] : '', $id );
+			$result = fcc_snapshot_restore( isset( $assoc_args['confirmar'] ) ? (string) $assoc_args['confirmar'] : '', $id );
 		} elseif ( 'borrar' === $what && ! empty( $assoc_args['todas'] ) ) {
 			$result = true;
 
@@ -2040,7 +2035,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		} elseif ( 'borrar' === $what ) {
 			$result = fcc_snapshot_delete( $id );
 		} else {
-			WP_CLI::error( 'Uso: wp fcc snapshots lista | guardar [--nombre=…] | volver --dominio=… [--snapshot=…] | borrar --snapshot=… | borrar --todas' );
+			WP_CLI::error( 'Uso: wp fcc snapshots lista | guardar [--nombre=…] | volver --confirmar=RESTORE [--snapshot=…] | borrar --snapshot=… | borrar --todas' );
 			return;
 		}
 

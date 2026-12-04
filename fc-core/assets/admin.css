@@ -112,3 +112,9 @@ body.js .fcc-savebar:not(.is-dirty){display:none}
 .fcc-table .fcc-c{text-align:center}
 .fcc-access td .fcc-muted{display:block;font-size:12px;margin-top:2px;max-width:520px}
 .fcc-access-group th{background:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--fcc-muted);padding-top:16px}
+.fcc-job{max-width:760px;margin:16px 0}
+.fcc-job-head{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+.fcc-job .spinner{float:none;margin:0}
+.fcc-job .fcc-meter{height:8px}
+.fcc-job .fcc-meter i{transition:width .3s}
+.fcc-job.is-error strong{color:#b32d2e}

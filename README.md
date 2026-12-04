@@ -64,7 +64,8 @@ la clave de una pestaña o de un módulo, que se traduce a su área.
 
 **Punto de partida (webs de pruebas).** Con `define( 'FC_CORE_DEV_TOOLS', true )` en wp-config aparece
 FC Core > Punto de partida: guarda una foto de la web (tablas, temas, plugins y uploads, en
-`wp-content/fcc-snapshot/` y tablas `fcsnap_*`) y vuelve a ella. No toca FC Core, Novamira ni su conexión MCP,
+`wp-content/fcc-snapshot/` y tablas `fcsnap_*`) y vuelve a ella. Los dos procesos van por pasos, con barra de
+progreso y el paso en curso, y si se cortan se pueden seguir desde donde se quedaron. No toca FC Core, Novamira ni su conexión MCP,
 los usuarios ni los registros. También `wp fcc punto-de-partida guardar|volver --dominio=…` o
 `fcc_snapshot_restore( 'dominio' )`.
 

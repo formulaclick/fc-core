@@ -31,7 +31,8 @@ Los snippets comunes de WPCode pasan a ser módulos de FC Core.
 - Registros > Accesos: IP con contraseñas fallidas en las últimas 24 horas, con desbloqueo de una o de todas.
 - Módulos de usuarios: Cambiar el nombre de usuario (perfil, solo administradores) y Último acceso en la lista de
   usuarios.
-- «Punto de partida» para webs de pruebas (con `FC_CORE_DEV_TOOLS`): guarda una foto de la web y vuelve a ella.
+- «Punto de partida» para webs de pruebas (con `FC_CORE_DEV_TOOLS`): guarda una foto de la web y vuelve a ella,
+  por pasos y con barra de progreso.
 - El área Seguridad se ordena en «Entrada a la web», «Protección de la instalación» y «Registros».
 - Para el tema y los módulos futuros: `fcc_log_tabs`, `fcc_dashboard_cards`, `fcc_dashboard_alerts`,
   `fcc_dashboard_panels`, `fcc_module_detail_side` y los campos `alert`, `screen`, `menu` y `link` de cada módulo.

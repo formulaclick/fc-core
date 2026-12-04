@@ -5,7 +5,8 @@
  *
  * Cada módulo es una carpeta de modules/ con un archivo principal. Un módulo
  * apagado no carga ningún archivo. Los activos se guardan en la opción
- * fcc_modules (lista de claves). En una instalación nueva todos vienen apagados.
+ * fcc_modules (lista de claves). En una instalación nueva vienen encendidos los
+ * de fcc_default_modules(), y «Restablecer los de serie» vuelve a esa lista.
  *
  * @package FC_Core
  */
@@ -552,12 +553,44 @@ function fcc_enabled_modules() {
 }
 
 /**
- * Módulos que vienen encendidos en una instalación nueva: ninguno, todos se encienden a mano.
+ * Módulos que vienen encendidos en una instalación nueva (los «de serie»).
  *
  * @return string[]
  */
 function fcc_default_modules() {
-	return array();
+	$defaults = array(
+		'login-limit',
+		'security-headers',
+		'no-file-edit',
+		'hardening',
+		'uploads-no-php',
+		'activity-log',
+		'email-template',
+		'login-logo',
+		'login-language',
+		'footer-credit',
+		'hide-wp-logo',
+		'hide-wp-news',
+		'hide-admin-bar',
+		'last-login',
+		'duplicate',
+		'no-bundled-themes',
+		'no-link-manager',
+		'disable-comments',
+		'disable-blog',
+		'clean-filenames',
+		'images',
+	);
+
+	/**
+	 * Módulos que vienen encendidos en una instalación nueva y los que deja
+	 * encendidos «Restablecer los de serie».
+	 *
+	 * @param string[] $defaults Claves de módulo.
+	 */
+	$defaults = (array) apply_filters( 'fcc_default_modules', $defaults );
+
+	return array_values( array_intersect( $defaults, array_keys( fcc_modules() ) ) );
 }
 
 /**

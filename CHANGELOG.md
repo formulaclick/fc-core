@@ -5,7 +5,9 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
-- Todos los módulos vienen apagados en una instalación nueva: cada web enciende los que necesita.
+- Nueva lista de módulos de serie (21: seguridad básica, escritorio limpio, emails, imágenes, sin blog ni
+  comentarios…); el resto viene apagado.
+- Botón «Restablecer los de serie» en FC Core > Módulos.
 
 ## [1.1.0] - 2026-12-04
 

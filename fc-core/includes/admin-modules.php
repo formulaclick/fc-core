@@ -111,7 +111,19 @@ function fcc_modules_catalog_render() {
 		$on
 	);
 
-	fcc_admin_header( __( 'Módulos', 'fc-core' ), '', array(), '<span class="fcc-count">' . esc_html( $count ) . '</span>' );
+	$reset = '';
+
+	if ( current_user_can( fcc_settings_capability() ) ) {
+		$reset = sprintf(
+			'<form method="post" action="%1$s" class="fcc-reset" onsubmit="return confirm(\'%2$s\');"><input type="hidden" name="action" value="fcc_modules_reset">%3$s<button type="submit" class="button">%4$s</button></form>',
+			esc_url( admin_url( 'admin-post.php' ) ),
+			esc_js( __( '¿Dejar encendidos solo los módulos de serie? Se apagan los demás; sus ajustes se conservan.', 'fc-core' ) ),
+			wp_nonce_field( 'fcc_modules_reset', '_wpnonce', true, false ),
+			esc_html__( 'Restablecer los de serie', 'fc-core' )
+		);
+	}
+
+	fcc_admin_header( __( 'Módulos', 'fc-core' ), '', array(), '<span class="fcc-count">' . esc_html( $count ) . '</span>' . $reset );
 	?>
 	<div class="fcc-toolbar">
 		<label class="screen-reader-text" for="fcc-search"><?php esc_html_e( 'Buscar módulos', 'fc-core' ); ?></label>
@@ -446,3 +458,24 @@ function fcc_settings_detail_render( $tab ) {
 	echo '</div>';
 	fcc_admin_footer();
 }
+
+/**
+ * «Restablecer los de serie»: deja encendidos solo los módulos de fcc_default_modules().
+ * Los ajustes de cada módulo no se tocan.
+ */
+function fcc_modules_reset() {
+	if ( ! current_user_can( fcc_settings_capability() ) ) {
+		wp_die( esc_html__( 'No tienes permiso para hacer esto.', 'fc-core' ), 403 );
+	}
+
+	check_admin_referer( 'fcc_modules_reset' );
+
+	update_option( 'fcc_modules', fcc_default_modules() );
+
+	add_settings_error( 'fcc_modules', 'fcc_modules_reset', __( 'Módulos restablecidos: están encendidos solo los de serie.', 'fc-core' ), 'success' );
+	set_transient( 'settings_errors', get_settings_errors(), 30 );
+
+	wp_safe_redirect( add_query_arg( 'settings-updated', 'true', fcc_admin_url( 'modulos' ) ) );
+	exit;
+}
+add_action( 'admin_post_fcc_modules_reset', 'fcc_modules_reset' );

@@ -118,3 +118,4 @@ body.js .fcc-savebar:not(.is-dirty){display:none}
 .fcc-job .fcc-meter{height:8px}
 .fcc-job .fcc-meter i{transition:width .3s}
 .fcc-job.is-error strong{color:#b32d2e}
+.fcc-reset{margin:0 0 0 auto}

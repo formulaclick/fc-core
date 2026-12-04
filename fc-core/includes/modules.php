@@ -5,8 +5,8 @@
  *
  * Cada módulo es una carpeta de modules/ con un archivo principal. Un módulo
  * apagado no carga ningún archivo. Los activos se guardan en la opción
- * fcc_modules (lista de claves); si la opción no existe (instalación nueva),
- * están encendidos los que tienen 'default' => true.
+ * fcc_modules (lista de claves). En una instalación nueva vienen encendidos los
+ * de fcc_default_modules(), y «Restablecer los de serie» vuelve a esa lista.
  *
  * @package FC_Core
  */
@@ -76,7 +76,6 @@ function fcc_category_groups( $category ) {
  * - file: archivo principal.
  * - category: área, clave de fcc_module_categories().
  * - group: clave de fcc_module_groups(); agrupa los módulos dentro de su área.
- * - default: si viene encendido en una instalación nueva (por defecto, sí).
  * - snippet: funciones, clases o constantes del snippet de WPCode al que sustituye.
  *   Si alguna existe, el módulo no se carga y se avisa para desactivar el snippet.
  * - always: siempre cargado; su tarjeta no tiene interruptor (se maneja desde
@@ -145,7 +144,6 @@ function fcc_modules() {
 			'file'        => $dir . 'two-factor/two-factor.php',
 			'category'    => 'seguridad',
 			'group'       => 'entrada',
-			'default'     => false,
 		),
 		'login-session'    => array(
 			'label'       => __( 'Sesión de un año con «Recuérdame»', 'fc-core' ),
@@ -158,7 +156,6 @@ function fcc_modules() {
 			'file'        => $dir . 'login-session/login-session.php',
 			'category'    => 'seguridad',
 			'group'       => 'entrada',
-			'default'     => false,
 		),
 		'login-limit'      => array(
 			'label'       => __( 'Límite de intentos de acceso', 'fc-core' ),
@@ -333,7 +330,6 @@ function fcc_modules() {
 			'file'        => $dir . 'users/users.php',
 			'category'    => 'escritorio',
 			'group'       => 'usuarios',
-			'default'     => false,
 		),
 		'last-login'       => array(
 			'label'       => __( 'Último acceso en la lista de usuarios', 'fc-core' ),
@@ -409,7 +405,6 @@ function fcc_modules() {
 			),
 			'file'        => $dir . 'disable-blog/disable-blog.php',
 			'category'    => 'contenido',
-			'default'     => false,
 			'snippet'     => array( 'fc_is_protected_system_request' ),
 		),
 		'disable-comments' => array(
@@ -422,7 +417,6 @@ function fcc_modules() {
 			),
 			'file'        => $dir . 'disable-comments/disable-comments.php',
 			'category'    => 'contenido',
-			'default'     => false,
 		),
 		// Medios.
 		'images'           => array(
@@ -455,7 +449,6 @@ function fcc_modules() {
 			'description' => __( 'Con «Nombres de archivo limpios», delante del nombre va dónde se ha subido: «post-mi-entrada-foto.jpg», la categoría si se sube desde su pantalla o el campo de ACF. Las páginas no lo ponen.', 'fc-core' ),
 			'file'        => $dir . 'clean-filenames/clean-filenames.php',
 			'category'    => 'medios',
-			'default'     => false,
 			'snippet'     => array( 'fc_upload_rename_prefilter' ),
 		),
 		'image-sizes'      => array(
@@ -479,14 +472,12 @@ function fcc_modules() {
 			'file'        => $dir . 'email-template/email-template.php',
 			'category'    => 'emails',
 			'settings'    => 'emails',
-			'default'     => false,
 		),
 		'decode-subject'   => array(
 			'label'       => __( 'Asunto de los emails sin caracteres raros', 'fc-core' ),
 			'description' => __( 'Quita del asunto de los emails que manda la web códigos como «&#8211;» o «&amp;», que salen en lugar de «–» o «&».', 'fc-core' ),
 			'file'        => $dir . 'emails/emails.php',
 			'category'    => 'emails',
-			'default'     => false,
 		),
 		'mail-log'         => array(
 			'label'       => __( 'Registro de emails', 'fc-core' ),
@@ -513,7 +504,6 @@ function fcc_modules() {
 			),
 			'file'        => $dir . 'host-probe/host-probe.php',
 			'category'    => 'herramientas',
-			'default'     => false,
 			'screen'      => 'fcc_host_probe_render',
 			'menu'        => __( 'Diagnóstico hosting', 'fc-core' ),
 		),
@@ -563,19 +553,44 @@ function fcc_enabled_modules() {
 }
 
 /**
- * Módulos que vienen encendidos en una instalación nueva.
+ * Módulos que vienen encendidos en una instalación nueva (los «de serie»).
  *
  * @return string[]
  */
 function fcc_default_modules() {
-	return array_keys(
-		array_filter(
-			fcc_modules(),
-			function ( $module ) {
-				return ! isset( $module['default'] ) || $module['default'];
-			}
-		)
+	$defaults = array(
+		'login-limit',
+		'security-headers',
+		'no-file-edit',
+		'hardening',
+		'uploads-no-php',
+		'activity-log',
+		'email-template',
+		'login-logo',
+		'login-language',
+		'footer-credit',
+		'hide-wp-logo',
+		'hide-wp-news',
+		'hide-admin-bar',
+		'last-login',
+		'duplicate',
+		'no-bundled-themes',
+		'no-link-manager',
+		'disable-comments',
+		'disable-blog',
+		'clean-filenames',
+		'images',
 	);
+
+	/**
+	 * Módulos que vienen encendidos en una instalación nueva y los que deja
+	 * encendidos «Restablecer los de serie».
+	 *
+	 * @param string[] $defaults Claves de módulo.
+	 */
+	$defaults = (array) apply_filters( 'fcc_default_modules', $defaults );
+
+	return array_values( array_intersect( $defaults, array_keys( fcc_modules() ) ) );
 }
 
 /**

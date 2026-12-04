@@ -61,20 +61,41 @@ function fcc_license_server() {
  * @return array key, status (valid, unknown, inactive, mismatch, error o ''), message, client, checked.
  */
 function fcc_license() {
-	return wp_parse_args(
-		(array) get_option( 'fcc_license', array() ),
-		array(
-			'key'     => '',
-			'status'  => '',
-			'message' => '',
-			'client'  => '',
-			'checked' => 0,
-		)
+	$defaults = array(
+		'key'     => '',
+		'site'    => '',
+		'status'  => '',
+		'message' => '',
+		'client'  => '',
+		'checked' => 0,
 	);
+	$license  = wp_parse_args( (array) get_option( 'fcc_license', array() ), $defaults );
+	$site     = fcc_license_site();
+
+	if ( '' !== (string) $license['key'] && $site !== $license['site'] ) {
+		if ( '' === (string) $license['site'] ) {
+			// Instalación de antes de guardar el dominio: se queda con su clave, que ya puede estar enlazada.
+			$license['site'] = $site;
+		} else {
+			// La web ha cambiado de dominio (un clon, por ejemplo): clave nueva y estado en blanco, para que
+			// cada web tenga la suya y el panel la enlace con su dominio.
+			$license = array_merge(
+				$defaults,
+				array(
+					'key'  => wp_generate_password( 40, false, false ),
+					'site' => $site,
+				)
+			);
+		}
+
+		update_option( 'fcc_license', $license, false );
+	}
+
+	return $license;
 }
 
 /**
- * Clave secreta de la web. Se crea la primera vez que hace falta.
+ * Clave secreta de la web. Se crea la primera vez que hace falta, y de nuevo si la web cambia de dominio.
  *
  * @return string
  */
@@ -82,7 +103,8 @@ function fcc_license_key() {
 	$license = fcc_license();
 
 	if ( '' === (string) $license['key'] ) {
-		$license['key'] = wp_generate_password( 40, false, false );
+		$license['key']  = wp_generate_password( 40, false, false );
+		$license['site'] = fcc_license_site();
 		update_option( 'fcc_license', $license, false );
 	}
 

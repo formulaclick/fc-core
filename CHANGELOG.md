@@ -5,6 +5,9 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+- Cada web tiene su propia clave aunque sea un clon: FC Core apunta el dominio junto a la clave y, si la web
+  cambia de dominio, crea una clave nueva y vuelve a preguntar al panel. Las webs ya instaladas conservan la suya.
+
 ## [1.8.0] - 2026-12-04
 
 - Actualizaciones desde Panel FC activadas: FC Core ya conoce la dirección del panel

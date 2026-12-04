@@ -63,11 +63,15 @@ código, cada sección es el permiso `fcc_section_{clave}` (`fcc_section_capabil
 la clave de una pestaña o de un módulo, que se traduce a su área.
 
 **Punto de partida (webs de pruebas).** Con `define( 'FC_CORE_DEV_TOOLS', true )` en wp-config aparece
-FC Core > Punto de partida: guarda una foto de la web (tablas, temas, plugins y uploads, en
-`wp-content/fcc-snapshot/` y tablas `fcsnap_*`) y vuelve a ella. Los dos procesos van por pasos, con barra de
-progreso y el paso en curso, y si se cortan se pueden seguir desde donde se quedaron. No toca FC Core, Novamira ni su conexión MCP,
-los usuarios ni los registros. También `wp fcc punto-de-partida guardar|volver --dominio=…` o
-`fcc_snapshot_restore( 'dominio' )`.
+FC Core > Punto de partida: guarda hasta 5 fotos con nombre de la web (filtro `fcc_snapshot_max`) y vuelve a la
+que se elija. Cada foto está en `wp-content/fcc-snapshot/<id>/`: copia comprimida de cada tabla (`db/*.sql.gz`) y de
+temas, plugins y uploads (`files/`); lo que no cambia desde la foto anterior se enlaza y no ocupa más. La base de
+datos de la web no lleva nada de las fotos. Al volver, las tablas se cargan en tablas temporales y se cambian todas
+de golpe al final. Los dos procesos van por pasos, con barra de progreso y el paso en curso, y si se cortan se
+pueden seguir desde donde se quedaron. No toca FC Core, Novamira ni su conexión MCP, los usuarios ni los registros.
+Antes de clonar la web (Installatron) hay que borrar las fotos con «Borrar todas las fotos». También
+`wp fcc punto-de-partida lista | guardar [--nombre=…] | volver --dominio=… [--foto=…] | borrar --foto=… | borrar --todas`,
+o `fcc_snapshot_save( $nombre )` y `fcc_snapshot_restore( 'dominio', $id )`.
 
 «De serie» son los que vienen encendidos en una instalación nueva; «Restablecer los de serie» (FC Core >
 Módulos, solo administradores) vuelve a dejar encendidos solo esos, sin tocar sus ajustes. La lista está en

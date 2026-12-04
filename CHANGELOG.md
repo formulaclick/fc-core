@@ -3,7 +3,7 @@
 Formato: una sección `## [X.Y.Z] - AAAA-MM-DD` por versión, la más reciente arriba. El texto de cada
 sección es el de su release en GitHub.
 
-## [Sin publicar]
+## [1.4.0] - 2026-12-04
 
 - Punto de partida: varios snapshots (hasta 5, con nombre) y se elige a cuál volver. La base de datos se guarda en
   archivos comprimidos dentro de cada snapshot, no en tablas copiadas, así que la base de datos queda limpia para

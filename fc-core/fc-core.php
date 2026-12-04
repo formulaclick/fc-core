@@ -3,7 +3,7 @@
  * Plugin Name:       FC Core by Formula Click
  * Plugin URI:        https://github.com/formulaclick/fc-core
  * Description:       Funcionalidad común de las webs de Formula Click: modo mantenimiento, páginas legales y más, en módulos que se activan por web.
- * Version:           1.3.0
+ * Version:           1.4.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Formula Click
@@ -22,7 +22,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FC_CORE_VERSION', '1.3.0' );
+define( 'FC_CORE_VERSION', '1.4.0' );
 define( 'FC_CORE_FILE', __FILE__ );
 define( 'FC_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FC_CORE_URL', plugin_dir_url( __FILE__ ) );

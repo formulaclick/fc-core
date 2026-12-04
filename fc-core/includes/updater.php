@@ -6,17 +6,16 @@
  * Cuando hay versión nueva, la web muestra «Actualización disponible» en Plugins
  * y en Escritorio > Actualizaciones, como cualquier plugin del repositorio oficial.
  *
- * Hay dos caminos, por este orden:
+ * Hay dos caminos:
  *
- * 1. Licencia (lo normal): la web tiene su clave en FC Core > Inicio y pregunta
- *    a Panel FC (ver includes/license.php). El panel solo contesta a las webs
- *    con el mantenimiento activo y les da un enlace de descarga temporal. La
- *    web no guarda ningún token de GitHub. Si la última comprobación dijo que
- *    la licencia no vale, no se pregunta hasta que se vuelva a comprobar.
- * 2. Token de GitHub (lo anterior, para la transición): solo sin clave de licencia, si
- *    wp-config.php define FC_GITHUB_TOKEN se baja de las releases de GitHub.
- *    Se quitará cuando todas las webs tengan licencia.
- *
+ * 1. Panel FC (lo normal, en cuanto FC Core tiene la dirección del servidor):
+ *    la web pregunta al panel con su dominio y su clave secreta, que crea ella
+ *    sola (ver includes/license.php). El panel solo contesta a las webs con el
+ *    mantenimiento activo y les da un enlace de descarga temporal. La web no
+ *    guarda ningún token de GitHub ni hay que hacer nada en ella.
+ * 2. Token de GitHub (lo anterior): solo mientras FC Core no tenga la dirección
+ *    del servidor, si wp-config.php define FC_GITHUB_TOKEN.
+
  * En la web de ensayo, que se actualiza desde la rama develop, se puede apagar con:
  *
  *     define( 'FC_CORE_DISABLE_UPDATER', true );
@@ -43,25 +42,25 @@ function fcc_updater() {
 		return;
 	}
 
-	$license = fcc_license();
-	$server  = fcc_license_server();
-	$token   = fcc_github_token();
+	$server = fcc_license_server();
+	$token  = '' === $server ? fcc_github_token() : '';
 
-	// Con la licencia rechazada (sin mantenimiento, de otra web…) no se pregunta al panel.
-	$key = in_array( $license['status'], array( 'invalid', 'inactive', 'domain' ), true ) ? '' : (string) $license['key'];
-
-	// Con licencia puesta, el token de GitHub ya no se usa nunca (aunque siga en wp-config.php).
-	if ( '' !== (string) $license['key'] ) {
-		$token = '';
+	// Con el servidor de Panel FC, el token de GitHub ya no se usa nunca (aunque siga en wp-config.php).
+	if ( '' === $server && '' === $token ) {
+		return;
 	}
 
-	if ( ( '' === $key || '' === $server ) && '' === $token ) {
+	// Si el panel ya dijo que esta web no tiene mantenimiento (o no la conoce), no se le pregunta hasta la
+	// siguiente comprobación diaria.
+	if ( '' !== $server && in_array( fcc_license()['status'], array( 'unknown', 'inactive', 'mismatch' ), true ) ) {
 		return;
 	}
 
 	require_once FC_CORE_DIR . 'vendor/plugin-update-checker/load-v5p7.php';
 
-	if ( '' !== $key && '' !== $server ) {
+	if ( '' !== $server ) {
+		$key = fcc_license_key();
+
 		$checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker( $server, FC_CORE_FILE, 'fc-core' );
 
 		$checker->addQueryArgFilter(
@@ -73,8 +72,8 @@ function fcc_updater() {
 
 		$checker->addHttpRequestArgFilter(
 			function ( $options ) use ( $key ) {
-				$options['headers']                 = isset( $options['headers'] ) ? (array) $options['headers'] : array();
-				$options['headers']['X-FC-License'] = $key;
+				$options['headers']             = isset( $options['headers'] ) ? (array) $options['headers'] : array();
+				$options['headers']['X-FC-Key'] = $key;
 				return $options;
 			}
 		);

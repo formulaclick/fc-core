@@ -5,9 +5,9 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
-- Licencia por web: se pega en FC Core > Inicio y la valida Panel FC. Solo se actualizan las webs con el
-  mantenimiento activo, y sin guardar el token de GitHub en la web. Con licencia puesta, el token ya no se usa.
-  (Falta la dirección del servidor de licencias, que pondrá Panel FC.)
+- Actualizaciones solo para las webs con el mantenimiento activo en Panel FC, sin hacer nada en cada web: FC Core
+  crea su propia clave y el panel la enlaza con el dominio la primera vez. La web ya no necesita el token de GitHub.
+  Estado en FC Core > Inicio. (Falta la dirección del servidor de Panel FC; hasta entonces sigue el token.)
 
 ## [1.6.0] - 2026-12-04
 

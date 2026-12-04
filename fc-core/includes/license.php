@@ -1,26 +1,33 @@
 <?php
 /**
- * Licencia de FC Core: cada web tiene su clave, que valida Panel FC.
+ * Licencia de FC Core: solo reciben actualizaciones las webs con el
+ * mantenimiento activo en Panel FC. No hay que hacer nada en cada web.
  *
- * Solo reciben actualizaciones las webs con licencia válida, es decir, con el
- * mantenimiento activo en Panel FC. La clave se pega en FC Core > Inicio
- * (panel «Licencia», solo administradores) y se guarda en la opción
- * fcc_license; no hace falta tocar wp-config.php.
+ * Cómo funciona:
+ * - Al instalarse, FC Core crea su propia clave secreta (opción fcc_license).
+ *   Nadie la ve ni la copia.
+ * - Cuando pregunta al panel, manda su dominio y esa clave. La primera vez que
+ *   el panel ve ese dominio con el mantenimiento activo, apunta la clave; desde
+ *   entonces, para ese dominio solo acepta esa clave. Así nadie puede hacerse
+ *   pasar por la web para bajarse el plugin.
+ * - Si una web se reinstala o se clona y su clave cambia, en Panel FC se pulsa
+ *   «Olvidar la clave» de ese dominio y se vuelve a enlazar sola.
  *
- * Cómo habla FC Core con el panel (una sola dirección, la del servidor de
- * licencias):
+ * Petición (una sola dirección, la del servidor de licencias):
  *
  *     GET <servidor>?site=<dominio>&installed_version=<versión>
- *     Cabecera: X-FC-License: <clave>
+ *     Cabecera: X-FC-Key: <clave de la web>
  *
- * - Licencia válida: 200 con el JSON de Plugin Update Checker (name, slug,
- *   version, download_url, requires, requires_php, tested, last_updated,
- *   sections) y además license: { status: "valid", site, client }.
- * - Licencia no válida: 403 con license: { status, message }. status puede
- *   ser invalid (no existe), inactive (sin mantenimiento) o domain (otra web).
+ * - Válida: 200 con el JSON de Plugin Update Checker (name, slug, version,
+ *   download_url, requires, requires_php, tested, last_updated, sections) y
+ *   además license: { status: "valid", site, client }.
+ * - No válida: 403 con license: { status, message }. status: unknown (el
+ *   dominio no está en el panel), inactive (sin mantenimiento activo) o
+ *   mismatch (el dominio está enlazado con otra clave).
  *
  * El servidor se puede cambiar con la constante FC_CORE_LICENSE_SERVER o el
- * filtro fcc_license_server.
+ * filtro fcc_license_server. Mientras esté vacío, las actualizaciones siguen
+ * con el token de GitHub de antes (ver includes/updater.php).
  *
  * @package FC_Core
  */
@@ -49,9 +56,9 @@ function fcc_license_server() {
 }
 
 /**
- * Licencia guardada.
+ * Estado guardado de la licencia.
  *
- * @return array key, status (valid, invalid, inactive, domain, error o ''), message, client, checked.
+ * @return array key, status (valid, unknown, inactive, mismatch, error o ''), message, client, checked.
  */
 function fcc_license() {
 	return wp_parse_args(
@@ -67,12 +74,19 @@ function fcc_license() {
 }
 
 /**
- * Clave de la licencia.
+ * Clave secreta de la web. Se crea la primera vez que hace falta.
  *
  * @return string
  */
 function fcc_license_key() {
-	return (string) fcc_license()['key'];
+	$license = fcc_license();
+
+	if ( '' === (string) $license['key'] ) {
+		$license['key'] = wp_generate_password( 40, false, false );
+		update_option( 'fcc_license', $license, false );
+	}
+
+	return (string) $license['key'];
 }
 
 /**
@@ -100,35 +114,28 @@ function fcc_license_request_url() {
 }
 
 /**
- * Comprueba la licencia con el panel y guarda el resultado.
+ * Pregunta al panel y guarda el resultado.
  *
- * @param string|null $key Clave nueva; null, la guardada.
  * @return array Licencia, como fcc_license().
  */
-function fcc_license_check( $key = null ) {
+function fcc_license_check() {
+	$key     = fcc_license_key();
 	$license = fcc_license();
-
-	if ( null !== $key ) {
-		$license['key'] = trim( sanitize_text_field( (string) $key ) );
-	}
 
 	$license['checked'] = time();
 	$license['client']  = '';
+	$license['message'] = '';
 
-	if ( '' === $license['key'] ) {
-		$license['status']  = '';
-		$license['message'] = '';
-	} elseif ( '' === fcc_license_server() ) {
-		$license['status']  = 'error';
-		$license['message'] = __( 'Esta versión de FC Core aún no tiene la dirección del servidor de licencias. La clave queda guardada y se comprobará cuando la tenga.', 'fc-core' );
+	if ( '' === fcc_license_server() ) {
+		$license['status'] = '';
 	} else {
 		$response = wp_remote_get(
 			fcc_license_request_url(),
 			array(
 				'timeout' => 15,
 				'headers' => array(
-					'X-FC-License' => $license['key'],
-					'Accept'       => 'application/json',
+					'X-FC-Key' => $key,
+					'Accept'   => 'application/json',
 				),
 			)
 		);
@@ -147,8 +154,8 @@ function fcc_license_check( $key = null ) {
 				$license['message'] = isset( $info['message'] ) ? sanitize_text_field( (string) $info['message'] ) : '';
 				$license['client']  = isset( $info['client'] ) ? sanitize_text_field( (string) $info['client'] ) : '';
 			} elseif ( in_array( $code, array( 401, 403 ), true ) ) {
-				$status             = isset( $info['status'] ) ? sanitize_key( (string) $info['status'] ) : 'invalid';
-				$license['status']  = in_array( $status, array( 'invalid', 'inactive', 'domain' ), true ) ? $status : 'invalid';
+				$status             = isset( $info['status'] ) ? sanitize_key( (string) $info['status'] ) : 'unknown';
+				$license['status']  = in_array( $status, array( 'unknown', 'inactive', 'mismatch' ), true ) ? $status : 'unknown';
 				$license['message'] = isset( $info['message'] ) ? sanitize_text_field( (string) $info['message'] ) : '';
 			} else {
 				$license['status'] = 'error';
@@ -160,7 +167,7 @@ function fcc_license_check( $key = null ) {
 
 	update_option( 'fcc_license', $license, false );
 
-	// Que la búsqueda de actualizaciones use ya la licencia nueva.
+	// Que la búsqueda de actualizaciones tenga en cuenta el estado nuevo.
 	delete_site_transient( 'update_plugins' );
 
 	return $license;
@@ -173,20 +180,24 @@ function fcc_license_check( $key = null ) {
  * @return string
  */
 function fcc_license_status_text( $license ) {
+	if ( '' === fcc_license_server() ) {
+		return __( 'Las actualizaciones aún llegan por el método anterior (token de GitHub): esta versión de FC Core todavía no conoce el servidor de Panel FC.', 'fc-core' );
+	}
+
 	$texts = array(
-		''         => __( 'Sin licencia: esta web no recibe actualizaciones de FC Core.', 'fc-core' ),
-		'valid'    => __( 'Licencia válida: esta web recibe las actualizaciones de FC Core.', 'fc-core' ),
-		'invalid'  => __( 'La clave no existe en Panel FC.', 'fc-core' ),
-		'inactive' => __( 'La licencia no está activa (sin mantenimiento): esta web no recibe actualizaciones.', 'fc-core' ),
-		'domain'   => __( 'La licencia es de otra web.', 'fc-core' ),
-		'error'    => __( 'No se pudo comprobar la licencia.', 'fc-core' ),
+		''         => __( 'Aún no se ha comprobado con Panel FC.', 'fc-core' ),
+		'valid'    => __( 'Mantenimiento activo en Panel FC: esta web recibe las actualizaciones de FC Core.', 'fc-core' ),
+		'unknown'  => __( 'Esta web no está en Panel FC: no recibe actualizaciones de FC Core.', 'fc-core' ),
+		'inactive' => __( 'Esta web no tiene el mantenimiento activo en Panel FC: no recibe actualizaciones de FC Core.', 'fc-core' ),
+		'mismatch' => __( 'Panel FC tiene esta web enlazada con otra instalación. Pulsa «Olvidar la clave» en Panel FC y vuelve a comprobar.', 'fc-core' ),
+		'error'    => __( 'No se pudo comprobar con Panel FC.', 'fc-core' ),
 	);
 
 	return isset( $texts[ $license['status'] ] ) ? $texts[ $license['status'] ] : $texts['error'];
 }
 
 /**
- * Panel «Licencia» en FC Core > Inicio (solo administradores).
+ * Panel «Actualizaciones» en FC Core > Inicio (solo administradores).
  */
 function fcc_license_panel() {
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -194,57 +205,57 @@ function fcc_license_panel() {
 	}
 
 	$license = fcc_license();
-	$state   = 'valid' === $license['status'] ? 'ok' : ( '' === $license['status'] || 'error' === $license['status'] ? 'warn' : 'error' );
-	$post    = admin_url( 'admin-post.php' );
+	$server  = '' !== fcc_license_server();
+	$state   = ! $server || 'valid' === $license['status'] ? 'ok' : ( '' === $license['status'] || 'error' === $license['status'] ? 'warn' : 'error' );
 	?>
 	<div class="fcc-panel fcc-license">
-		<h2><?php esc_html_e( 'Licencia', 'fc-core' ); ?></h2>
+		<h2><?php esc_html_e( 'Actualizaciones de FC Core', 'fc-core' ); ?></h2>
 		<p><?php echo fcc_admin_state( $state, esc_html( fcc_license_status_text( $license ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado. ?></p>
 		<?php if ( '' !== $license['message'] || '' !== $license['client'] ) : ?>
 			<p class="fcc-muted"><?php echo esc_html( trim( $license['client'] . ( '' !== $license['client'] && '' !== $license['message'] ? ' · ' : '' ) . $license['message'] ) ); ?></p>
 		<?php endif; ?>
-		<form method="post" action="<?php echo esc_url( $post ); ?>">
-			<input type="hidden" name="action" value="fcc_license_save">
-			<?php wp_nonce_field( 'fcc_license_save' ); ?>
-			<label class="screen-reader-text" for="fcc-license-key"><?php esc_html_e( 'Clave de la licencia', 'fc-core' ); ?></label>
-			<input type="text" id="fcc-license-key" name="fcc_license_key" class="regular-text code" autocomplete="off" spellcheck="false" placeholder="<?php esc_attr_e( 'Clave de Panel FC', 'fc-core' ); ?>" value="<?php echo esc_attr( $license['key'] ); ?>">
-			<p>
-				<?php submit_button( '' !== $license['key'] ? __( 'Guardar y comprobar', 'fc-core' ) : __( 'Activar', 'fc-core' ), 'secondary', 'submit', false ); ?>
-				<?php if ( $license['checked'] ) : ?>
-					<span class="fcc-muted">
-						<?php
-						/* translators: %s: fecha. */
-						echo esc_html( sprintf( __( 'Comprobada el %s.', 'fc-core' ), wp_date( 'd/m/Y H:i', (int) $license['checked'] ) ) );
-						?>
-					</span>
-				<?php endif; ?>
-			</p>
-		</form>
-		<p class="fcc-muted"><?php esc_html_e( 'La clave de cada web se saca de Panel FC. Si la web deja de tener mantenimiento, la licencia se desactiva allí y FC Core deja de actualizarse; el plugin sigue funcionando con la versión que tenga.', 'fc-core' ); ?></p>
+		<?php if ( $server ) : ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="fcc_license_check">
+				<?php wp_nonce_field( 'fcc_license_check' ); ?>
+				<p>
+					<?php submit_button( __( 'Comprobar ahora', 'fc-core' ), 'secondary', 'submit', false ); ?>
+					<?php if ( $license['checked'] ) : ?>
+						<span class="fcc-muted">
+							<?php
+							/* translators: %s: fecha. */
+							echo esc_html( sprintf( __( 'Última comprobación: %s.', 'fc-core' ), wp_date( 'd/m/Y H:i', (int) $license['checked'] ) ) );
+							?>
+						</span>
+					<?php endif; ?>
+				</p>
+			</form>
+		<?php endif; ?>
+		<p class="fcc-muted"><?php esc_html_e( 'Solo se actualizan las webs con el mantenimiento activo en Panel FC. Si deja de tenerlo, FC Core sigue funcionando con la versión que tenga.', 'fc-core' ); ?></p>
 	</div>
 	<?php
 }
 add_action( 'fcc_dashboard_panels', 'fcc_license_panel', 5 );
 
 /**
- * Guarda y comprueba la licencia.
+ * «Comprobar ahora».
  */
-function fcc_license_handle_save() {
+function fcc_license_handle_check() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( esc_html__( 'No tienes permiso para hacer esto.', 'fc-core' ), 403 );
 	}
 
-	check_admin_referer( 'fcc_license_save' );
+	check_admin_referer( 'fcc_license_check' );
 
-	fcc_license_check( isset( $_POST['fcc_license_key'] ) ? sanitize_text_field( wp_unslash( $_POST['fcc_license_key'] ) ) : '' );
+	fcc_license_check();
 
 	wp_safe_redirect( fcc_admin_url( 'inicio' ) );
 	exit;
 }
-add_action( 'admin_post_fcc_license_save', 'fcc_license_handle_save' );
+add_action( 'admin_post_fcc_license_check', 'fcc_license_handle_check' );
 
 /**
- * Aviso en «Revisar» si la web no tiene licencia válida.
+ * Aviso en «Revisar» si Panel FC no da las actualizaciones a esta web.
  *
  * @param array $alerts Avisos.
  * @return array
@@ -252,10 +263,10 @@ add_action( 'admin_post_fcc_license_save', 'fcc_license_handle_save' );
 function fcc_license_alert( $alerts ) {
 	$license = fcc_license();
 
-	if ( 'valid' !== $license['status'] && ! ( defined( 'FC_CORE_DISABLE_UPDATER' ) && FC_CORE_DISABLE_UPDATER ) ) {
+	if ( '' !== fcc_license_server() && in_array( $license['status'], array( 'unknown', 'inactive', 'mismatch', 'error' ), true ) && ! ( defined( 'FC_CORE_DISABLE_UPDATER' ) && FC_CORE_DISABLE_UPDATER ) ) {
 		$alerts[] = array(
-			'text'  => '<strong>' . esc_html__( 'Licencia:', 'fc-core' ) . '</strong> ' . esc_html( fcc_license_status_text( $license ) ),
-			'level' => '' === $license['status'] || 'error' === $license['status'] ? 'warn' : 'error',
+			'text'  => '<strong>' . esc_html__( 'Actualizaciones:', 'fc-core' ) . '</strong> ' . esc_html( fcc_license_status_text( $license ) ),
+			'level' => 'error' === $license['status'] ? 'warn' : 'error',
 			'cap'   => 'manage_options',
 		);
 	}
@@ -265,11 +276,11 @@ function fcc_license_alert( $alerts ) {
 add_filter( 'fcc_dashboard_alerts', 'fcc_license_alert' );
 
 /**
- * Vuelve a comprobar la licencia una vez al día, para que el estado de la
- * pantalla esté al día (la búsqueda de actualizaciones va por su cuenta).
+ * Vuelve a comprobar una vez al día, para que el estado esté al día y para
+ * que una web que vuelve a tener mantenimiento se reenganche sola.
  */
 function fcc_license_daily() {
-	if ( '' !== fcc_license_key() ) {
+	if ( '' !== fcc_license_server() ) {
 		fcc_license_check();
 	}
 }

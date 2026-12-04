@@ -2,8 +2,10 @@
 /**
  * Menú de FC Core en el escritorio: Inicio, Módulos, Registros y Permisos.
  *
- * El menú tiene siempre esas cuatro entradas. Una función nueva no añade
- * entradas: es una tarjeta más en el catálogo de módulos (con su ficha), una
+ * El menú tiene siempre esas cuatro entradas, más una por cada herramienta
+ * encendida que tenga pantalla propia (campo menu del módulo, como el
+ * diagnóstico del hosting o el punto de partida). El resto de funciones no
+ * añaden entradas: son una tarjeta más en el catálogo de módulos (con su ficha), una
  * pestaña más en Registros (filtro fcc_log_tabs) o una cifra o un aviso más
  * en Inicio (filtros fcc_dashboard_cards y fcc_dashboard_alerts).
  *
@@ -62,7 +64,53 @@ function fcc_logs_url( $tab = '', $args = array() ) {
 }
 
 /**
- * Pantalla de FC Core en la que se está (clave de fcc_admin_pages()), o ''.
+ * Herramientas con entrada propia en el menú: módulos activos con menu y screen.
+ *
+ * @return array Clave del módulo => campos.
+ */
+function fcc_tools() {
+	$out = array();
+
+	foreach ( fcc_modules() as $key => $module ) {
+		if ( ! empty( $module['menu'] ) && ! empty( $module['screen'] ) && fcc_module_active( $key ) && function_exists( $module['screen'] ) ) {
+			$out[ $key ] = $module;
+		}
+	}
+
+	return $out;
+}
+
+/**
+ * URL de la pantalla de una herramienta.
+ *
+ * @param string $key Clave del módulo.
+ * @return string
+ */
+function fcc_tool_url( $key ) {
+	return add_query_arg( 'page', FC_CORE_SETTINGS_SLUG . '-' . $key, admin_url( 'admin.php' ) );
+}
+
+/**
+ * Herramienta en cuya pantalla se está, o ''.
+ *
+ * @return string
+ */
+function fcc_tool_current() {
+	$page   = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$prefix = FC_CORE_SETTINGS_SLUG . '-';
+
+	if ( 0 !== strpos( $page, $prefix ) ) {
+		return '';
+	}
+
+	$key = substr( $page, strlen( $prefix ) );
+
+	return isset( fcc_tools()[ $key ] ) ? $key : '';
+}
+
+/**
+ * Pantalla de FC Core en la que se está (clave de fcc_admin_pages(), o
+ * «herramienta» en la de una herramienta), o ''.
  *
  * @return string
  */
@@ -70,7 +118,29 @@ function fcc_admin_current_screen() {
 	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$key  = array_search( $page, fcc_admin_pages(), true );
 
-	return false === $key ? '' : (string) $key;
+	if ( false === $key ) {
+		return '' !== fcc_tool_current() ? 'herramienta' : '';
+	}
+
+	return (string) $key;
+}
+
+/**
+ * Pinta la pantalla de una herramienta.
+ */
+function fcc_tool_render() {
+	$key   = fcc_tool_current();
+	$tools = fcc_tools();
+
+	if ( '' === $key || ! current_user_can( fcc_section_capability( $key ) ) ) {
+		return;
+	}
+
+	$link = '<a class="page-title-action" href="' . esc_url( fcc_module_url( $key ) ) . '">' . esc_html__( 'Qué hace', 'fc-core' ) . '</a>';
+
+	fcc_admin_header( $tools[ $key ]['menu'], '', array(), $link );
+	call_user_func( $tools[ $key ]['screen'] );
+	fcc_admin_footer();
 }
 
 /**
@@ -129,6 +199,10 @@ function fcc_admin_menu() {
 		add_submenu_page( $pages['inicio'], __( 'Registros', 'fc-core' ), $title, 'fcc_logs_any', $pages['registros'], 'fcc_logs_render' );
 	}
 
+	foreach ( fcc_tools() as $key => $tool ) {
+		add_submenu_page( $pages['inicio'], $tool['menu'], $tool['menu'], fcc_section_capability( $key ), FC_CORE_SETTINGS_SLUG . '-' . $key, 'fcc_tool_render' );
+	}
+
 	add_submenu_page( $pages['inicio'], __( 'Permisos', 'fc-core' ), __( 'Permisos', 'fc-core' ), fcc_settings_capability(), $pages['permisos'], 'fcc_access_render' );
 }
 add_action( 'admin_menu', 'fcc_admin_menu' );
@@ -157,7 +231,9 @@ function fcc_admin_legacy_redirect() {
 	} elseif ( 'fcc-mail-log' === $page ) {
 		$to = fcc_logs_url( 'registro-emails' );
 	} elseif ( 'fcc-snapshot' === $page ) {
-		$to = fcc_module_url( 'dev-snapshot' );
+		$to = fcc_tool_url( 'dev-snapshot' );
+	} elseif ( 'fc-host-probe' === $page ) {
+		$to = fcc_tool_url( 'host-probe' );
 	}
 
 	if ( '' !== $to ) {
@@ -176,7 +252,6 @@ function fcc_admin_assets() {
 	}
 
 	wp_enqueue_style( 'fcc-admin', FC_CORE_URL . 'assets/admin.css', array(), FC_CORE_VERSION );
-	wp_enqueue_script( 'fcc-admin', FC_CORE_URL . 'assets/admin.js', array(), FC_CORE_VERSION, true );
 }
 add_action( 'admin_enqueue_scripts', 'fcc_admin_assets' );
 

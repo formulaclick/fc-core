@@ -86,8 +86,9 @@
 
 /* Barra de guardar: con JavaScript solo sale al cambiar algo. */
 .fcc-savebar{position:sticky;bottom:0;display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:10px 14px;margin-top:16px;background:#fff;border:1px solid var(--fcc-line);box-shadow:0 -2px 8px rgba(0,0,0,.06);z-index:6}
-.fcc-js .fcc-savebar span{font-weight:600}
-.fcc-js .fcc-savebar:not(.is-dirty){display:none}
+/* «js» lo pone WordPress en el body nada más empezar, así que no hay parpadeo. */
+.fcc-savebar span{font-weight:600}
+body.js .fcc-savebar:not(.is-dirty){display:none}
 
 /* Ficha. */
 .fcc-detail{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start;margin-top:14px}

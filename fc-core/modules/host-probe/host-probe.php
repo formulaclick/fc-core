@@ -212,31 +212,10 @@ function fcc_host_probe_ajax() {
 }
 
 /**
- * Entrada en Herramientas.
+ * Estilos y script de su pantalla (FC Core > Diagnóstico hosting).
  */
-function fcc_host_probe_menu() {
-	$hook = add_submenu_page(
-		'tools.php',
-		__( 'Diagnóstico hosting', 'fc-core' ),
-		__( 'Diagnóstico hosting', 'fc-core' ),
-		'manage_options',
-		'fc-host-probe',
-		'fcc_host_probe_render'
-	);
-
-	if ( $hook ) {
-		$GLOBALS['fcc_host_probe_hook'] = $hook;
-		add_action( 'admin_enqueue_scripts', 'fcc_host_probe_assets' );
-	}
-}
-
-/**
- * Estilos y script de la página (solo en ella).
- *
- * @param string $hook_suffix Pantalla actual.
- */
-function fcc_host_probe_assets( $hook_suffix ) {
-	if ( empty( $GLOBALS['fcc_host_probe_hook'] ) || $hook_suffix !== $GLOBALS['fcc_host_probe_hook'] ) {
+function fcc_host_probe_assets() {
+	if ( 'host-probe' !== fcc_tool_current() ) {
 		return;
 	}
 
@@ -271,7 +250,7 @@ function fcc_host_probe_admin_bar( $bar ) {
 		array(
 			'id'    => 'fc-host-probe',
 			'title' => __( 'Diagnóstico hosting', 'fc-core' ),
-			'href'  => admin_url( 'tools.php?page=fc-host-probe' ),
+			'href'  => fcc_tool_url( 'host-probe' ),
 			'meta'  => array(
 				'target' => '_blank',
 				'title'  => __( 'Medir servidor frente a WordPress', 'fc-core' ),
@@ -288,8 +267,7 @@ function fcc_host_probe_render() {
 		return;
 	}
 	?>
-	<div class="wrap fcc-hp">
-		<h1><?php esc_html_e( 'Diagnóstico hosting frente a WordPress', 'fc-core' ); ?></h1>
+	<div class="fcc-hp">
 		<p class="sub"><?php esc_html_e( 'Pruebas internas (CPU, disco, MySQL y load) y tiempos de respuesta desde el navegador (estático, REST y portada). No crea archivos en el servidor.', 'fc-core' ); ?></p>
 		<div class="verdict wait" id="fcc-hp-verdict"><strong><?php esc_html_e( 'Ejecutando pruebas…', 'fc-core' ); ?></strong><span><?php esc_html_e( 'No cierres esta pestaña.', 'fc-core' ); ?></span></div>
 		<div class="row">
@@ -331,7 +309,7 @@ function fcc_host_probe_init() {
 		return;
 	}
 
-	add_action( 'admin_menu', 'fcc_host_probe_menu' );
+	add_action( 'admin_enqueue_scripts', 'fcc_host_probe_assets' );
 	add_action( 'admin_bar_menu', 'fcc_host_probe_admin_bar', 100 );
 	add_action( 'wp_ajax_fcc_host_probe_run', 'fcc_host_probe_ajax' );
 }

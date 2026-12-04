@@ -94,11 +94,13 @@ function fcc_modules_catalog_render() {
 	$theme  = fcc_settings_theme_tabs();
 	$total  = 0;
 	$on     = 0;
+	$warn   = false;
 
 	foreach ( $areas as $area ) {
 		foreach ( $area['modules'] as $key => $module ) {
 			++$total;
-			$on += ( ! empty( $module['always'] ) || fcc_module_enabled( $key ) ) ? 1 : 0;
+			$on  += ( ! empty( $module['always'] ) || fcc_module_enabled( $key ) ) ? 1 : 0;
+			$warn = $warn || (bool) fcc_module_alerts( $key );
 		}
 	}
 
@@ -113,13 +115,15 @@ function fcc_modules_catalog_render() {
 	?>
 	<div class="fcc-toolbar">
 		<label class="screen-reader-text" for="fcc-search"><?php esc_html_e( 'Buscar módulos', 'fc-core' ); ?></label>
-		<input type="search" id="fcc-search" class="fcc-search" placeholder="<?php esc_attr_e( 'Buscar: «email», «acceso», «imagen»…', 'fc-core' ); ?>" hidden>
+		<input type="search" id="fcc-search" class="fcc-search" placeholder="<?php esc_attr_e( 'Buscar: «email», «acceso», «imagen»…', 'fc-core' ); ?>">
 		<div class="fcc-chips" role="group" aria-label="<?php esc_attr_e( 'Filtrar por área', 'fc-core' ); ?>">
 			<a href="#" class="fcc-chip" data-filter="" aria-pressed="true"><?php esc_html_e( 'Todos', 'fc-core' ); ?></a>
 			<?php foreach ( $areas as $area => $data ) : ?>
 				<a href="#area-<?php echo esc_attr( $area ); ?>" class="fcc-chip" data-filter="<?php echo esc_attr( $area ); ?>" aria-pressed="false"><?php echo esc_html( $data['label'] ); ?></a>
 			<?php endforeach; ?>
-			<a href="#" class="fcc-chip" data-filter="avisos" aria-pressed="false" hidden><?php esc_html_e( 'Con avisos', 'fc-core' ); ?></a>
+			<?php if ( $warn ) : ?>
+				<a href="#" class="fcc-chip" data-filter="avisos" aria-pressed="false"><?php esc_html_e( 'Con avisos', 'fc-core' ); ?></a>
+			<?php endif; ?>
 		</div>
 	</div>
 
@@ -197,6 +201,8 @@ function fcc_modules_catalog_render() {
 		</div>
 	</form>
 	<?php
+	// El buscador y los filtros se ponen en marcha aquí mismo, sin esperar al pie: así no hay saltos al cargar.
+	echo '<script>' . file_get_contents( FC_CORE_DIR . 'assets/admin.js' ) . '</script>'; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPress.Security.EscapeOutput.OutputNotEscaped -- archivo del plugin.
 	fcc_admin_footer();
 }
 
@@ -274,6 +280,10 @@ function fcc_module_card( $key, $module, $area ) {
 function fcc_module_card_link( $key, $module ) {
 	$active = fcc_module_active( $key );
 
+	if ( $active && ! empty( $module['menu'] ) && isset( fcc_tools()[ $key ] ) ) {
+		return array( fcc_tool_url( $key ), __( 'Abrir', 'fc-core' ) );
+	}
+
 	if ( $active && ! empty( $module['link'] ) && is_array( $module['link'] ) ) {
 		return array( $module['link'][0], $module['link'][1] );
 	}
@@ -348,7 +358,17 @@ function fcc_module_detail_render( $key ) {
 				<div class="fcc-panel"><p class="fcc-muted"><?php esc_html_e( 'Enciende el módulo para ver sus ajustes. Si lo tenías antes, se conservan.', 'fc-core' ); ?></p></div>
 			<?php endif; ?>
 
-			<?php if ( $active && ! empty( $module['screen'] ) && function_exists( $module['screen'] ) ) : ?>
+			<?php if ( isset( fcc_tools()[ $key ] ) ) : ?>
+				<div class="fcc-panel">
+					<p>
+						<?php
+						/* translators: %s: nombre de la herramienta. */
+						echo esc_html( sprintf( __( 'Mientras está encendido, tiene su propia entrada en el menú FC Core: «%s».', 'fc-core' ), $module['menu'] ) );
+						?>
+					</p>
+					<a class="button button-primary" href="<?php echo esc_url( fcc_tool_url( $key ) ); ?>"><?php esc_html_e( 'Abrir', 'fc-core' ); ?></a>
+				</div>
+			<?php elseif ( $active && ! empty( $module['screen'] ) && function_exists( $module['screen'] ) ) : ?>
 				<div class="fcc-panel">
 					<?php call_user_func( $module['screen'] ); ?>
 				</div>

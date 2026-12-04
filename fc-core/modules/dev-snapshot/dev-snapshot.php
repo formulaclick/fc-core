@@ -530,7 +530,7 @@ function fcc_snapshot_notice( $result, $ok ) {
 		5 * MINUTE_IN_SECONDS
 	);
 
-	wp_safe_redirect( fcc_module_url( 'dev-snapshot' ) );
+	wp_safe_redirect( fcc_tool_url( 'dev-snapshot' ) );
 	exit;
 }
 

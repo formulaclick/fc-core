@@ -93,7 +93,10 @@ function fcc_category_groups( $category ) {
  * - alert: función opcional que devuelve un aviso ('' si no hay): marca la
  *   tarjeta «Con avisos» y sale en «Revisar» de la portada.
  * - settings: pestaña con sus opciones, si la tiene (se ve en su ficha).
- * - screen: función opcional que pinta una pantalla propia dentro de su ficha.
+ * - screen: función opcional que pinta una pantalla propia: dentro de su ficha
+ *   o, si tiene menu, en su propia entrada del menú FC Core.
+ * - menu: nombre corto para una entrada propia en el menú FC Core mientras
+ *   está encendido (herramientas con pantalla, como el diagnóstico).
  * - link: array( url, texto ) si tiene una pantalla fuera de FC Core.
  *
  * @return array Clave => campos.
@@ -509,9 +512,9 @@ function fcc_modules() {
 		// Herramientas.
 		'host-probe'       => array(
 			'label'       => __( 'Diagnóstico hosting', 'fc-core' ),
-			'description' => __( 'Herramientas > Diagnóstico hosting: mide CPU, disco, MySQL, load y tiempos de respuesta para saber si la lentitud es del servidor o de WordPress.', 'fc-core' ),
+			'description' => __( 'FC Core > Diagnóstico hosting: mide CPU, disco, MySQL, load y tiempos de respuesta para saber si la lentitud es del servidor o de WordPress.', 'fc-core' ),
 			'details'     => array(
-				__( 'Herramientas > Diagnóstico hosting y enlace en la barra, solo para administradores.', 'fc-core' ),
+				__( 'Entrada propia en el menú FC Core y enlace en la barra, solo para administradores.', 'fc-core' ),
 				__( 'Mide load y CPUs del servidor, CPU de PHP, disco, MySQL (y tamaño del autoload), un archivo estático, la API REST y la portada.', 'fc-core' ),
 				__( 'Da un veredicto (servidor, WordPress, red o mixto) y prepara un texto para el ticket del hosting.', 'fc-core' ),
 				__( 'No crea archivos en el servidor.', 'fc-core' ),
@@ -519,7 +522,8 @@ function fcc_modules() {
 			'file'        => $dir . 'host-probe/host-probe.php',
 			'category'    => 'herramientas',
 			'default'     => false,
-			'link'        => array( admin_url( 'tools.php?page=fc-host-probe' ), __( 'Abrir', 'fc-core' ) ),
+			'screen'      => 'fcc_host_probe_render',
+			'menu'        => __( 'Diagnóstico hosting', 'fc-core' ),
 		),
 	);
 
@@ -529,7 +533,7 @@ function fcc_modules() {
 			'label'       => __( 'Punto de partida (webs de pruebas)', 'fc-core' ),
 			'description' => __( 'Guarda una foto de la web (base de datos, temas, plugins y archivos subidos) y vuelve a ella cuando quieras, por ejemplo entre dos pruebas de importación de diseño. Solo sale con FC_CORE_DEV_TOOLS en wp-config.php.', 'fc-core' ),
 			'details'     => array(
-				__( 'En su ficha: «Guardar punto de partida» y «Volver al punto de partida» (hay que escribir el dominio para confirmar).', 'fc-core' ),
+				__( 'FC Core > Punto de partida: «Guardar punto de partida» y «Volver al punto de partida» (hay que escribir el dominio para confirmar).', 'fc-core' ),
 				__( 'Al volver se borra lo creado después: tablas, temas (el tema de la importación), plugins instalados y archivos; y se restaura lo que había, con el tema y los plugins activos de la foto.', 'fc-core' ),
 				__( 'No toca FC Core, Novamira ni su conexión MCP, los usuarios ni los registros de actividad y de emails.', 'fc-core' ),
 				__( 'También con WP-CLI: wp fcc punto-de-partida guardar | volver --dominio=…', 'fc-core' ),
@@ -539,6 +543,7 @@ function fcc_modules() {
 			'category'    => 'herramientas',
 			'status'      => 'fcc_snapshot_status',
 			'screen'      => 'fcc_snapshot_screen',
+			'menu'        => __( 'Punto de partida', 'fc-core' ),
 		);
 	}
 

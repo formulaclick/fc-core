@@ -10,7 +10,8 @@ Los snippets comunes de WPCode pasan a ser módulos de FC Core.
 - El menú «Ajustes de la web» pasa a llamarse «FC Core», con icono propio y cuatro entradas fijas: Inicio (estado de
   la web, cifras, avisos para revisar y última actividad), Módulos (catálogo con buscador y filtros por área, y una
   ficha por módulo con sus ajustes, estado, «Qué hace» y actividad), Registros (actividad, emails y accesos) y
-  Permisos. Las áreas son Web, Seguridad, Emails, Escritorio, Contenido, Medios y Herramientas. Los módulos pueden
+  Permisos, más una entrada por cada herramienta encendida con pantalla propia (Diagnóstico hosting, que deja
+  Herramientas, y Punto de partida). Las áreas son Web, Seguridad, Emails, Escritorio, Contenido, Medios y Herramientas. Los módulos pueden
   venir apagados de serie. El modo mantenimiento siempre está cargado y se activa en su ficha. Las direcciones de
   las pestañas anteriores llevan a su ficha.
 - Un módulo que sustituye a un snippet de WPCode no se carga mientras el snippet siga activo, y avisa.
@@ -33,7 +34,7 @@ Los snippets comunes de WPCode pasan a ser módulos de FC Core.
 - «Punto de partida» para webs de pruebas (con `FC_CORE_DEV_TOOLS`): guarda una foto de la web y vuelve a ella.
 - El área Seguridad se ordena en «Entrada a la web», «Protección de la instalación» y «Registros».
 - Para el tema y los módulos futuros: `fcc_log_tabs`, `fcc_dashboard_cards`, `fcc_dashboard_alerts`,
-  `fcc_dashboard_panels`, `fcc_module_detail_side` y los campos `alert`, `screen` y `link` de cada módulo.
+  `fcc_dashboard_panels`, `fcc_module_detail_side` y los campos `alert`, `screen`, `menu` y `link` de cada módulo.
 - Arreglos respecto a los snippets: el feed del blog y la «Página de entradas» de «Deshabilitar blog» no se
   desactivaban; el mismo snippet registraba taxonomías falsas; «Duplicar» perdía barras invertidas en campos
   con JSON y dejaba duplicar contenido que el usuario no podía editar; «Tamaños de imagen» no escapaba

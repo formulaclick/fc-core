@@ -13,7 +13,8 @@ El menú «FC Core» del escritorio tiene siempre cuatro entradas:
 - **Registros**: actividad, emails y accesos, una pestaña por registro encendido.
 - **Permisos**: qué áreas y registros puede abrir cada rol.
 
-Una función nueva no añade entradas al menú: es una tarjeta más. Los módulos que sustituyen a un snippet de WPCode no se cargan mientras el snippet siga activo,
+Además, cada **herramienta** encendida con pantalla propia (Diagnóstico hosting, Punto de partida) tiene su entrada
+en el menú; se enciende y apaga desde su tarjeta. El resto de funciones no añaden entradas al menú: son una tarjeta más. Los módulos que sustituyen a un snippet de WPCode no se cargan mientras el snippet siga activo,
 y el escritorio avisa para desactivarlo.
 
 | Área | Módulo | Qué hace | De serie |
@@ -50,7 +51,7 @@ y el escritorio avisa para desactivarlo.
 | Medios | Nombres de archivo limpios | Al subir: minúsculas, sin tildes ni símbolos, con guiones. Conserva el nombre y no añade marca de tiempo. | Sí |
 | Medios | Nombre del contenido delante del archivo | «post-mi-entrada-foto.jpg», la taxonomía o el campo de ACF delante del nombre. | No |
 | Medios | Tamaños de imagen a la vista | Tamaños registrados en el escritorio y miniaturas generadas en la ficha de cada imagen. | Sí |
-| Herramientas | Diagnóstico hosting | Herramientas > Diagnóstico hosting: mide load, CPU, disco, MySQL, estático, REST y portada, y dice si la lentitud es del servidor o de WordPress. | No |
+| Herramientas | Diagnóstico hosting | FC Core > Diagnóstico hosting: mide load, CPU, disco, MySQL, estático, REST y portada, y dice si la lentitud es del servidor o de WordPress. | No |
 | Emails | Plantilla para los emails de la web | Logo, tarjeta y pie en todos los emails (los de texto pasan a HTML). Ficha con vista previa y email de prueba. Los logos WebP o AVIF se mandan como PNG. | No |
 | Emails | Registro de emails | FC Core > Registros > Emails: destinatario, asunto, contenido y estado (enviado, error o sin confirmar). 30 días. | Sí |
 | Emails | Asunto de los emails sin caracteres raros | Quita entidades HTML («&#8211;», «&amp;») del asunto de los emails. | No |
@@ -62,7 +63,7 @@ código, cada sección es el permiso `fcc_section_{clave}` (`fcc_section_capabil
 la clave de una pestaña o de un módulo, que se traduce a su área.
 
 **Punto de partida (webs de pruebas).** Con `define( 'FC_CORE_DEV_TOOLS', true )` en wp-config aparece
-su ficha en FC Core > Módulos > Herramientas: guarda una foto de la web (tablas, temas, plugins y uploads, en
+FC Core > Punto de partida: guarda una foto de la web (tablas, temas, plugins y uploads, en
 `wp-content/fcc-snapshot/` y tablas `fcsnap_*`) y vuelve a ella. No toca FC Core, Novamira ni su conexión MCP,
 los usuarios ni los registros. También `wp fcc punto-de-partida guardar|volver --dominio=…` o
 `fcc_snapshot_restore( 'dominio' )`.
@@ -154,7 +155,7 @@ deja apagados el mantenimiento y los legales y avisa en el escritorio.
 
 Para crecer sin tocar el menú, cada módulo puede declarar en `fcc_modules()` su `status` (línea de estado), `alert`
 (aviso para «Con avisos» y para Inicio), `settings` (pestaña de ajustes de su ficha), `screen` (pantalla propia en su
-ficha) o `link` (pantalla fuera de FC Core). Además: `fcc_log_tabs` (una pestaña en Registros),
+ficha), `menu` (con `screen`: entrada propia en el menú mientras está encendido) o `link` (pantalla fuera de FC Core). Además: `fcc_log_tabs` (una pestaña en Registros),
 `fcc_dashboard_cards` y `fcc_dashboard_alerts` (cifras y avisos de Inicio), y las acciones `fcc_dashboard_panels`
 y `fcc_module_detail_side` (paneles en Inicio y en las fichas).
 

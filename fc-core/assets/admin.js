@@ -2,14 +2,6 @@
 ( function () {
 	'use strict';
 
-	var wrap = document.querySelector( '.fcc-wrap' );
-
-	if ( ! wrap ) {
-		return;
-	}
-
-	wrap.classList.add( 'fcc-js' );
-
 	var form = document.querySelector( '[data-fcc-catalog]' );
 
 	if ( ! form ) {
@@ -23,16 +15,6 @@
 	var empty = form.querySelector( '.fcc-empty' );
 	var bar = form.querySelector( '[data-fcc-savebar]' );
 	var filter = '';
-
-	search.hidden = false;
-
-	if ( form.querySelector( '.fcc-card[data-warn]' ) ) {
-		chips.forEach( function ( chip ) {
-			if ( 'avisos' === chip.getAttribute( 'data-filter' ) ) {
-				chip.hidden = false;
-			}
-		} );
-	}
 
 	function norm( text ) {
 		return text.toLowerCase().normalize( 'NFD' ).replace( /[̀-ͯ]/g, '' );

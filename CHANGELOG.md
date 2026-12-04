@@ -3,7 +3,7 @@
 Formato: una sección `## [X.Y.Z] - AAAA-MM-DD` por versión, la más reciente arriba. El texto de cada
 sección es el de su release en GitHub.
 
-## [Sin publicar]
+## [1.2.0] - 2026-12-04
 
 - Nueva lista de módulos de serie (21: seguridad básica, escritorio limpio, emails, imágenes, sin blog ni
   comentarios…); el resto viene apagado.

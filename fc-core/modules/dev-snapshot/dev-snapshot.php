@@ -1444,6 +1444,7 @@ function fcc_snapshot_screen() {
 							<input type="text" name="fcc_name" maxlength="80" placeholder="<?php esc_attr_e( 'Ej.: Antes de importar la portada', 'fc-core' ); ?>">
 						</label>
 						<?php submit_button( __( 'Crear snapshot', 'fc-core' ), 'primary', 'submit', false ); ?>
+						<p class="fcc-muted fcc-snap-note"><?php esc_html_e( 'Guarda la base de datos, los temas, los plugins y los archivos subidos tal como están ahora. Tarda unos segundos; puedes seguir el progreso aquí.', 'fc-core' ); ?></p>
 					</form>
 				<?php endif; ?>
 			</div>

@@ -868,7 +868,8 @@ function fcc_snapshot_job_create( $type, $args = array() ) {
 			}
 		}
 
-		$steps[] = array( 'prepare' );
+		$steps[]     = array( 'prepare' );
+		$job['keys'] = array();
 
 		foreach ( $saved as $table ) {
 			$steps[] = array( 'load_table', $table );
@@ -881,10 +882,12 @@ function fcc_snapshot_job_create( $type, $args = array() ) {
 				continue;
 			}
 
-			$steps[] = array( 'prune', $key, '' );
+			$job['keys'][] = $key;
 
 			foreach ( fcc_snapshot_units( $copy, $key, isset( $keep[ $key ] ) ? (array) $keep[ $key ] : array() ) as $unit ) {
-				$steps[] = $unit['parent'] ? array( 'prune', $key, $unit['rel'] ) : array( 'sync', $key, $unit['rel'] );
+				if ( ! $unit['parent'] ) {
+					$steps[] = array( 'stage', $key, $unit['rel'] );
+				}
 			}
 		}
 
@@ -905,6 +908,114 @@ function fcc_snapshot_job_create( $type, $args = array() ) {
 	$job['steps'] = $steps;
 
 	return $job;
+}
+
+/**
+ * Carpeta de trabajo al volver a un snapshot: restore (archivos preparados) u
+ * old (los que había en la web). Se borran al acabar.
+ *
+ * @param string $kind restore u old.
+ * @return string Sin barra final.
+ */
+function fcc_snapshot_work_dir( $kind ) {
+	return fcc_snapshot_dir() . '_' . $kind;
+}
+
+/**
+ * Mueve un archivo o carpeta (cambiando el nombre; si está en otro disco, copiándolo).
+ *
+ * @param string $from Origen.
+ * @param string $to   Destino.
+ * @return bool
+ */
+function fcc_snapshot_move( $from, $to ) {
+	if ( file_exists( $to ) || is_link( $to ) ) {
+		fcc_snapshot_rmdir( $to );
+	}
+
+	wp_mkdir_p( dirname( $to ) );
+
+	return @rename( $from, $to ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename -- el fallo se avisa.
+}
+
+/**
+ * Cambia los archivos de la web por los preparados del snapshot. Se puede
+ * repetir: lo que ya se cambió se salta.
+ *
+ * @param array $job Trabajo.
+ * @return int|WP_Error Elementos cambiados.
+ */
+function fcc_snapshot_swap_files( $job ) {
+	$folders = fcc_snapshot_folders();
+	$keep    = fcc_snapshot_keep_files();
+	$restore = fcc_snapshot_work_dir( 'restore' );
+	$old     = fcc_snapshot_work_dir( 'old' );
+	$failed  = array();
+	$moved   = 0;
+
+	foreach ( (array) $job['keys'] as $key ) {
+		$keepk = isset( $keep[ $key ] ) ? (array) $keep[ $key ] : array();
+		$base  = untrailingslashit( $folders[ $key ] );
+		$snap  = array();
+		$rels  = array();
+
+		foreach ( fcc_snapshot_units( fcc_snapshot_path( $job['id'] ) . 'files/' . $key, $key, $keepk ) as $unit ) {
+			if ( ! $unit['parent'] ) {
+				$snap[ $unit['rel'] ] = true;
+			}
+		}
+
+		foreach ( fcc_snapshot_units( $base, $key, $keepk ) as $unit ) {
+			if ( ! $unit['parent'] ) {
+				$rels[ $unit['rel'] ] = true;
+			}
+		}
+
+		foreach ( array_keys( $rels + $snap ) as $rel ) {
+			$live   = $base . '/' . $rel;
+			$staged = $restore . '/' . $key . '/' . $rel;
+			$ready  = file_exists( $staged ) || is_link( $staged );
+
+			if ( isset( $snap[ $rel ] ) && ! $ready ) {
+				continue; // Ya cambiado.
+			}
+
+			if ( ( file_exists( $live ) || is_link( $live ) ) && ! fcc_snapshot_move( $live, $old . '/' . $key . '/' . $rel ) ) {
+				$failed[] = $key . '/' . $rel;
+				continue;
+			}
+
+			if ( isset( $snap[ $rel ] ) ) {
+				if ( fcc_snapshot_move( $staged, $live ) ) {
+					++$moved;
+				} else {
+					$failed[] = $key . '/' . $rel;
+				}
+			}
+		}
+
+		// Carpetas de año de uploads que se han quedado vacías y no están en el snapshot.
+		if ( 'uploads' === $key ) {
+			foreach ( (array) glob( $base . '/[0-9][0-9][0-9][0-9]', GLOB_ONLYDIR ) as $year ) {
+				if ( ! isset( $snap[ basename( $year ) ] ) && ! is_dir( fcc_snapshot_path( $job['id'] ) . 'files/uploads/' . basename( $year ) ) && 2 === count( (array) scandir( $year ) ) ) {
+					rmdir( $year ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+				}
+			}
+		}
+	}
+
+	if ( $failed ) {
+		return new WP_Error(
+			'fcc_snapshot_files',
+			sprintf(
+				'No se han podido cambiar %d archivos o carpetas (por ejemplo, %s). Puede ser un problema de permisos. La web puede tener esos archivos a medias y la base de datos sigue sin cambiar: pulsa «Seguir» para reintentarlo.',
+				count( $failed ),
+				implode( ', ', array_slice( $failed, 0, 3 ) )
+			)
+		);
+	}
+
+	return $moved;
 }
 
 /**
@@ -942,16 +1053,13 @@ function fcc_snapshot_step_label( $step, $job = array() ) {
 		case 'load_table':
 			/* translators: 1: tabla, 2: tamaño cargado. */
 			return $cursor ? sprintf( __( 'Cargando la tabla %1$s (%2$s)', 'fc-core' ), $step[1], size_format( $cursor ) ) : sprintf( __( 'Cargando la tabla %s', 'fc-core' ), $step[1] );
-		case 'prune':
-			/* translators: 1: carpeta, 2: subcarpeta. */
-			return '' === $step[2] ? sprintf( __( 'Quitando lo nuevo de %s', 'fc-core' ), $folder ) : sprintf( __( 'Quitando lo nuevo de %1$s: %2$s', 'fc-core' ), $folder, $step[2] );
-		case 'sync':
+		case 'stage':
 			/* translators: 1: carpeta, 2: nombre. */
-			return sprintf( __( 'Restaurando %1$s: %2$s', 'fc-core' ), $folder, $step[2] );
+			return sprintf( __( 'Preparando %1$s: %2$s', 'fc-core' ), $folder, $step[2] );
 		case 'swap':
-			return __( 'Cambiando las tablas de la web por las del snapshot', 'fc-core' );
+			return __( 'Cambiando de golpe los archivos y las tablas de la web por los del snapshot', 'fc-core' );
 		case 'finish':
-			return __( 'Reactivando FC Core y Novamira y vaciando cachés', 'fc-core' );
+			return __( 'Borrando lo que ya no hace falta y vaciando cachés', 'fc-core' );
 	}
 
 	return '';
@@ -1043,6 +1151,132 @@ function fcc_snapshot_step_run( &$job, $step ) {
 			foreach ( array_merge( fcc_snapshot_tables_like( 'fcctmp_' ), fcc_snapshot_tables_like( 'fccold_' ) ) as $table ) {
 				fcc_snapshot_sql( "DROP TABLE IF EXISTS `{$table}`" );
 			}
+
+			fcc_snapshot_rmdir( fcc_snapshot_work_dir( 'restore' ) );
+			fcc_snapshot_rmdir( fcc_snapshot_work_dir( 'old' ) );
+			break;
+
+		case 'load_table':
+			$done = fcc_snapshot_load_chunk( $dir . 'db/' . $step[1] . '.sql.gz', fcc_snapshot_side_table( $step[1], 'tmp' ), (int) $job['cursor'] );
+
+			if ( is_wp_error( $done ) ) {
+				return $done;
+			}
+
+			if ( ! $done[1] ) {
+				$job['cursor'] = $done[0];
+				return 'more';
+			}
+			break;
+
+		case 'stage':
+			// Copia aparte: la web no cambia hasta el paso final.
+			$copy   = $dir . 'files/' . $step[1] . '/' . $step[2];
+			$staged = fcc_snapshot_work_dir( 'restore' ) . '/' . $step[1] . '/' . $step[2];
+
+			if ( file_exists( $copy ) ) {
+				$job['files'] += fcc_snapshot_copy( $copy, $staged );
+			}
+			break;
+
+		case 'swap':
+			return __( 'Cambiando de golpe los archivos y las tablas de la web por los del snapshot', 'fc-core' );
+		case 'finish':
+			return __( 'Borrando lo que ya no hace falta y vaciando cachés', 'fc-core' );
+	}
+
+	return '';
+}
+
+/**
+ * Hace un paso (o un trozo de un paso largo).
+ *
+ * @param array $job  Trabajo (se actualiza).
+ * @param array $step Paso.
+ * @return true|string|WP_Error True, 'more' si el paso no ha acabado, o el error.
+ */
+function fcc_snapshot_step_run( &$job, $step ) {
+	global $wpdb;
+
+	$folders = fcc_snapshot_folders();
+	$dir     = fcc_snapshot_path( $job['id'] );
+
+	switch ( $step[0] ) {
+		case 'begin':
+			fcc_snapshot_protect();
+			wp_mkdir_p( $dir . 'db' );
+			wp_mkdir_p( $dir . 'files' );
+			file_put_contents( $dir . 'index.php', "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+
+			fcc_snapshot_write_manifest(
+				$job['id'],
+				array(
+					'name'    => $job['name'],
+					'created' => time(),
+					'user'    => $job['user'],
+					'home'    => home_url(),
+					'status'  => 'partial',
+				)
+			);
+			break;
+
+		case 'dump_table':
+			$file = $dir . 'db/' . $step[1] . '.sql.gz';
+			$rows = fcc_snapshot_dump_chunk( $step[1], $file, (int) $job['cursor'] );
+
+			if ( is_wp_error( $rows ) ) {
+				return $rows;
+			}
+
+			if ( $rows >= 1000 ) {
+				$job['cursor'] += $rows;
+				return 'more';
+			}
+
+			$job['bytes'] += (int) filesize( $file );
+			break;
+
+		case 'mkdir':
+			wp_mkdir_p( $dir . 'files/' . $step[1] );
+			break;
+
+		case 'copy_files':
+			$prev = '' !== $job['prev'] ? fcc_snapshot_path( $job['prev'] ) . 'files/' . $step[1] . '/' . $step[2] : '';
+			$done = fcc_snapshot_store( $folders[ $step[1] ] . '/' . $step[2], $dir . 'files/' . $step[1] . '/' . $step[2], $prev );
+
+			$job['files'] += $done[0];
+			$job['bytes'] += $done[1];
+			break;
+
+		case 'manifest':
+			$manifest = array(
+				'name'    => $job['name'],
+				'created' => time(),
+				'user'    => $job['user'],
+				'home'    => home_url(),
+				'theme'   => get_stylesheet(),
+				'plugins' => (array) get_option( 'active_plugins', array() ),
+				'tables'  => $job['tables'],
+				'files'   => $job['files'],
+				'size'    => $job['bytes'],
+				'size_v'  => 2,
+				'seconds' => round( microtime( true ) - $job['started'], 1 ),
+				'status'  => 'ok',
+			);
+
+			fcc_snapshot_write_manifest( $job['id'], $manifest );
+
+			$job['result'] = array_merge( array( 'id' => $job['id'] ), $manifest );
+			break;
+
+		case 'prepare':
+			// Restos de una vuelta que se cortó.
+			foreach ( array_merge( fcc_snapshot_tables_like( 'fcctmp_' ), fcc_snapshot_tables_like( 'fccold_' ) ) as $table ) {
+				fcc_snapshot_sql( "DROP TABLE IF EXISTS `{$table}`" );
+			}
+
+			fcc_snapshot_rmdir( fcc_snapshot_work_dir( 'restore' ) );
+			fcc_snapshot_rmdir( fcc_snapshot_work_dir( 'old' ) );
 			break;
 
 		case 'load_table':
@@ -1089,7 +1323,14 @@ function fcc_snapshot_step_run( &$job, $step ) {
 			break;
 
 		case 'swap':
-			// Todas las tablas de golpe: la web pasa de golpe al estado de el snapshot.
+			// Primero los archivos, preparados aparte: se cambian por nombre, uno tras otro, sin copiar nada.
+			$moved = fcc_snapshot_swap_files( $job );
+
+			if ( is_wp_error( $moved ) ) {
+				return $moved;
+			}
+
+			// Después todas las tablas de golpe.
 			$saved  = (array) $job['saved'];
 			$live   = fcc_snapshot_tables();
 			$rename = array();
@@ -1112,7 +1353,7 @@ function fcc_snapshot_step_run( &$job, $step ) {
 			$done = $rename ? fcc_snapshot_sql( 'RENAME TABLE ' . implode( ', ', $rename ) ) : true;
 
 			if ( true !== $done ) {
-				return new WP_Error( 'fcc_snapshot_db', 'No se han podido cambiar las tablas: ' . $done );
+				return new WP_Error( 'fcc_snapshot_db', 'Los archivos ya son los del snapshot, pero no se han podido cambiar las tablas: ' . $done . '. Pulsa «Seguir» para reintentarlo.' );
 			}
 
 			foreach ( fcc_snapshot_tables_like( 'fccold_' ) as $table ) {
@@ -1153,6 +1394,9 @@ function fcc_snapshot_step_run( &$job, $step ) {
 			break;
 
 		case 'finish':
+			fcc_snapshot_rmdir( fcc_snapshot_work_dir( 'restore' ) );
+			fcc_snapshot_rmdir( fcc_snapshot_work_dir( 'old' ) );
+
 			if ( function_exists( 'opcache_reset' ) ) {
 				opcache_reset();
 			}
@@ -1349,9 +1593,12 @@ function fcc_snapshot_ajax_step() {
 	$done = fcc_snapshot_job_run( $job, 5 );
 
 	if ( is_wp_error( $done ) ) {
+		$job['error'] = $done->get_error_message();
 		update_user_meta( get_current_user_id(), 'fcc_snapshot_job', $job );
-		wp_send_json_error( array( 'text' => $done->get_error_message() ) );
+		wp_send_json_error( array( 'text' => $job['error'] ) );
 	}
+
+	unset( $job['error'] );
 
 	fcc_snapshot_ajax_reply( $job );
 }
@@ -1367,6 +1614,36 @@ function fcc_snapshot_pending_job() {
 
 	return is_array( $job ) && ! empty( $job['steps'] ) && isset( $job['id'] ) && $job['pos'] < count( $job['steps'] ) ? $job : null;
 }
+
+/**
+ * Aviso en todo el escritorio si hay un proceso a medias (por ejemplo, si
+ * volver a un snapshot falló o se cortó).
+ */
+function fcc_snapshot_pending_notice() {
+	$job = current_user_can( 'manage_options' ) ? fcc_snapshot_pending_job() : null;
+
+	if ( ! $job || ( function_exists( 'fcc_tool_current' ) && 'dev-snapshot' === fcc_tool_current() ) ) {
+		return;
+	}
+
+	$text = 'restore' === $job['type']
+		/* translators: %s: nombre del snapshot. */
+		? sprintf( __( 'Snapshots: la vuelta a «%s» se ha quedado a medias.', 'fc-core' ), $job['name'] )
+		/* translators: %s: nombre del snapshot. */
+		: sprintf( __( 'Snapshots: el snapshot «%s» se ha quedado a medias.', 'fc-core' ), $job['name'] );
+	?>
+	<div class="notice notice-<?php echo 'restore' === $job['type'] ? 'error' : 'warning'; ?>">
+		<p>
+			<strong><?php echo esc_html( $text ); ?></strong>
+			<?php if ( ! empty( $job['error'] ) ) : ?>
+				<?php echo esc_html( $job['error'] ); ?>
+			<?php endif; ?>
+			<a href="<?php echo esc_url( fcc_tool_url( 'dev-snapshot' ) ); ?>"><?php esc_html_e( 'Ir a Snapshots para seguir', 'fc-core' ); ?></a>
+		</p>
+	</div>
+	<?php
+}
+add_action( 'admin_notices', 'fcc_snapshot_pending_notice' );
 
 /**
  * Restos de la versión anterior (una soel snapshot, con las tablas copiadas en la base de datos).
@@ -1431,8 +1708,8 @@ function fcc_snapshot_screen() {
 			<div class="notice notice-<?php echo esc_attr( $notice['type'] ); ?>"><p><?php echo esc_html( $notice['text'] ); ?></p></div>
 		<?php endif; ?>
 
-		<div class="fcc-panel fcc-job" data-fcc-job<?php echo $pending ? '' : ' hidden'; ?>>
-			<p class="fcc-job-head"><span class="spinner" data-fcc-job-spinner></span> <strong data-fcc-job-title><?php echo $pending ? esc_html__( 'Hay un proceso a medias', 'fc-core' ) : ''; ?></strong></p>
+		<div class="fcc-panel fcc-job<?php echo $pending && ! empty( $pending['error'] ) ? ' is-error' : ''; ?>" data-fcc-job<?php echo $pending ? '' : ' hidden'; ?>>
+			<p class="fcc-job-head"><span class="spinner" data-fcc-job-spinner></span> <strong data-fcc-job-title><?php echo $pending ? esc_html( ! empty( $pending['error'] ) ? $pending['error'] : __( 'Hay un proceso a medias', 'fc-core' ) ) : ''; ?></strong></p>
 			<span class="fcc-meter" aria-hidden="true"><i data-fcc-job-bar style="width:<?php echo $pending ? esc_attr( (string) round( 100 * $pending['pos'] / count( $pending['steps'] ) ) ) : '0'; ?>%"></i></span>
 			<p class="fcc-muted" data-fcc-job-step aria-live="polite">
 				<?php

@@ -10,7 +10,7 @@ Los snippets comunes de WPCode pasan a ser módulos de FC Core.
 - El menú «Ajustes de la web» pasa a llamarse «FC Core», con icono propio y cuatro entradas fijas: Inicio (estado de
   la web, cifras, avisos para revisar y última actividad), Módulos (catálogo con buscador y filtros por área, y una
   ficha por módulo con sus ajustes, estado, «Qué hace» y actividad), Registros (actividad, emails y accesos) y
-  Permisos, más una entrada por cada herramienta encendida con pantalla propia (Diagnóstico hosting, que deja
+  Permisos, más una entrada (justo después de Módulos) por cada herramienta encendida con pantalla propia (Diagnóstico hosting, que deja
   Herramientas, y Punto de partida). Las áreas son Web, Seguridad, Emails, Escritorio, Contenido, Medios y Herramientas. Los módulos pueden
   venir apagados de serie. El modo mantenimiento siempre está cargado y se activa en su ficha. Las direcciones de
   las pestañas anteriores llevan a su ficha.

@@ -81,6 +81,7 @@
 			}
 
 			bar.classList.add( 'is-dirty' );
+			bar.querySelector( '[data-fcc-dirty]' ).hidden = false;
 		}
 	} );
 } )();

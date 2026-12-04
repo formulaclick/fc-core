@@ -3,7 +3,7 @@
  * Menú de FC Core en el escritorio: Inicio, Módulos, Registros y Permisos.
  *
  * El menú tiene siempre esas cuatro entradas, más una por cada herramienta
- * encendida que tenga pantalla propia (campo menu del módulo, como el
+ * encendida que tenga pantalla propia, justo después de Módulos (campo menu del módulo, como el
  * diagnóstico del hosting o el punto de partida). El resto de funciones no
  * añaden entradas: son una tarjeta más en el catálogo de módulos (con su ficha), una
  * pestaña más en Registros (filtro fcc_log_tabs) o una cifra o un aviso más
@@ -188,6 +188,10 @@ function fcc_admin_menu() {
 	add_submenu_page( $pages['inicio'], __( 'FC Core', 'fc-core' ), __( 'Inicio', 'fc-core' ), 'fcc_menu', $pages['inicio'], 'fcc_home_render' );
 	add_submenu_page( $pages['inicio'], __( 'Módulos', 'fc-core' ), __( 'Módulos', 'fc-core' ), 'fcc_areas_any', $pages['modulos'], 'fcc_modules_render' );
 
+	foreach ( fcc_tools() as $key => $tool ) {
+		add_submenu_page( $pages['inicio'], $tool['menu'], $tool['menu'], fcc_section_capability( $key ), FC_CORE_SETTINGS_SLUG . '-' . $key, 'fcc_tool_render' );
+	}
+
 	if ( fcc_log_tabs() ) {
 		$badge = fcc_logs_badge_total();
 		$title = __( 'Registros', 'fc-core' );
@@ -197,10 +201,6 @@ function fcc_admin_menu() {
 		}
 
 		add_submenu_page( $pages['inicio'], __( 'Registros', 'fc-core' ), $title, 'fcc_logs_any', $pages['registros'], 'fcc_logs_render' );
-	}
-
-	foreach ( fcc_tools() as $key => $tool ) {
-		add_submenu_page( $pages['inicio'], $tool['menu'], $tool['menu'], fcc_section_capability( $key ), FC_CORE_SETTINGS_SLUG . '-' . $key, 'fcc_tool_render' );
 	}
 
 	add_submenu_page( $pages['inicio'], __( 'Permisos', 'fc-core' ), __( 'Permisos', 'fc-core' ), fcc_settings_capability(), $pages['permisos'], 'fcc_access_render' );
@@ -252,7 +252,7 @@ function fcc_admin_assets() {
 		return;
 	}
 
-	wp_enqueue_style( 'fcc-admin', FC_CORE_URL . 'assets/admin.css', array(), FC_CORE_VERSION );
+	wp_enqueue_style( 'fcc-admin', FC_CORE_URL . 'assets/admin.css', array(), FC_CORE_VERSION . '.' . filemtime( FC_CORE_DIR . 'assets/admin.css' ) );
 }
 add_action( 'admin_enqueue_scripts', 'fcc_admin_assets' );
 

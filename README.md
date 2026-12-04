@@ -14,7 +14,7 @@ El menú «FC Core» del escritorio tiene siempre cuatro entradas:
 - **Permisos**: qué áreas y registros puede abrir cada rol.
 
 Además, cada **herramienta** encendida con pantalla propia (Diagnóstico hosting, Punto de partida) tiene su entrada
-en el menú; se enciende y apaga desde su tarjeta. El resto de funciones no añaden entradas al menú: son una tarjeta más. Los módulos que sustituyen a un snippet de WPCode no se cargan mientras el snippet siga activo,
+en el menú, justo después de Módulos; se enciende y apaga desde su tarjeta. El resto de funciones no añaden entradas al menú: son una tarjeta más. Los módulos que sustituyen a un snippet de WPCode no se cargan mientras el snippet siga activo,
 y el escritorio avisa para desactivarlo.
 
 | Área | Módulo | Qué hace | De serie |

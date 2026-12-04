@@ -196,7 +196,7 @@ function fcc_modules_catalog_render() {
 		<?php endforeach; ?>
 
 		<div class="fcc-savebar" data-fcc-savebar>
-			<span><?php esc_html_e( 'Hay cambios sin guardar.', 'fc-core' ); ?></span>
+			<span data-fcc-dirty hidden><?php esc_html_e( 'Hay cambios sin guardar.', 'fc-core' ); ?></span>
 			<?php submit_button( __( 'Guardar cambios', 'fc-core' ), 'primary', 'submit', false ); ?>
 		</div>
 	</form>

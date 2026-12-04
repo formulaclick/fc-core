@@ -52,6 +52,7 @@ y el escritorio avisa para desactivarlo.
 | Medios | Nombre del contenido delante del archivo | «post-mi-entrada-foto.jpg», la taxonomía o el campo de ACF delante del nombre. | No |
 | Medios | Tamaños de imagen a la vista | Tamaños registrados en el escritorio y miniaturas generadas en la ficha de cada imagen. | No |
 | Herramientas | Diagnóstico hosting | FC Core > Diagnóstico hosting: mide load, CPU, disco, MySQL, estático, REST y portada, y dice si la lentitud es del servidor o de WordPress. | No |
+| Herramientas | Punto de partida (webs de pruebas) | FC Core > Punto de partida: snapshots de la web para volver a ellos entre pruebas de importación (ver abajo). | No |
 | Emails | Plantilla para los emails de la web | Logo, tarjeta y pie en todos los emails (los de texto pasan a HTML). Ficha con vista previa y email de prueba. Los logos WebP o AVIF se mandan como PNG. | Sí |
 | Emails | Registro de emails | FC Core > Registros > Emails: destinatario, asunto, contenido y estado (enviado, error o sin confirmar). 30 días. | No |
 | Emails | Asunto de los emails sin caracteres raros | Quita entidades HTML («&#8211;», «&amp;») del asunto de los emails. | No |
@@ -62,14 +63,15 @@ abre un área ve sus módulos, los enciende y apaga y cambia sus ajustes; en Ini
 código, cada sección es el permiso `fcc_section_{clave}` (`fcc_section_capability( 'emails' )`); vale también con
 la clave de una pestaña o de un módulo, que se traduce a su área.
 
-**Punto de partida (webs de pruebas).** Con `define( 'FC_CORE_DEV_TOOLS', true )` en wp-config aparece
+**Punto de partida (webs de pruebas).** Módulo apagado de serie; encendido, aparece
 FC Core > Punto de partida: crea hasta 5 snapshots con nombre de la web (filtro `fcc_snapshot_max`) y vuelve al
 que se elija. Cada snapshot está en `wp-content/fcc-snapshot/<id>/`: copia comprimida de cada tabla (`db/*.sql.gz`) y
 de temas, plugins y uploads (`files/`); lo que no cambia desde el snapshot anterior se enlaza y no ocupa más. La base
 de datos de la web no lleva nada de los snapshots. Al volver, las tablas se cargan en tablas temporales y se cambian
 todas de golpe al final. Los dos procesos van por pasos, con barra de progreso y el paso en curso, y si se cortan se
 pueden seguir desde donde se quedaron. No toca FC Core, Novamira ni su conexión MCP, los usuarios ni los registros.
-Antes de clonar la web (Installatron), «Borrar todos». También
+Antes de clonar la web (Installatron), «Borrar todos»; si se olvida, en la web clonada salen como «De otra
+dirección» y se borran igual. También
 `wp fcc punto-de-partida lista | guardar [--nombre=…] | volver --dominio=… [--snapshot=…] | borrar --snapshot=… | borrar --todas`,
 o `fcc_snapshot_save( $nombre )` y `fcc_snapshot_restore( 'dominio', $id )`.
 

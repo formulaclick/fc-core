@@ -513,25 +513,23 @@ function fcc_modules() {
 		),
 	);
 
-	// Herramientas solo para webs de pruebas.
-	if ( defined( 'FC_CORE_DEV_TOOLS' ) && FC_CORE_DEV_TOOLS ) {
-		$modules['dev-snapshot'] = array(
-			'label'       => __( 'Punto de partida (webs de pruebas)', 'fc-core' ),
-			'description' => __( 'Crea snapshots de la web (base de datos, temas, plugins y archivos subidos) y vuelve al que elijas, por ejemplo entre dos pruebas de importación de diseño. Solo sale con FC_CORE_DEV_TOOLS en wp-config.php.', 'fc-core' ),
-			'details'     => array(
-				__( 'FC Core > Punto de partida: hasta 5 snapshots con nombre; para volver, se elige el snapshot y se escribe el dominio para confirmar.', 'fc-core' ),
-				__( 'Al volver se borra lo creado después: tablas, temas (el tema de la importación), plugins instalados y archivos; y se restaura lo que había, con el tema y los plugins activos del snapshot. Los demás snapshots se conservan.', 'fc-core' ),
-				__( 'La base de datos se guarda en archivos dentro del snapshot (wp-content/fcc-snapshot/), no en la base de datos. Antes de clonar la web, borra todos los snapshots.', 'fc-core' ),
-				__( 'No toca FC Core, Novamira ni su conexión MCP, los usuarios ni los registros de actividad y de emails.', 'fc-core' ),
-				__( 'También con WP-CLI: wp fcc punto-de-partida lista | guardar | volver | borrar', 'fc-core' ),
-			),
-			'file'        => $dir . 'dev-snapshot/dev-snapshot.php',
-			'category'    => 'herramientas',
-			'status'      => 'fcc_snapshot_status',
-			'screen'      => 'fcc_snapshot_screen',
-			'menu'        => __( 'Punto de partida', 'fc-core' ),
-		);
-	}
+	// Herramienta para webs de pruebas (apagada de serie).
+	$modules['dev-snapshot'] = array(
+		'label'       => __( 'Punto de partida (webs de pruebas)', 'fc-core' ),
+		'description' => __( 'Crea snapshots de la web (base de datos, temas, plugins y archivos subidos) y vuelve al que elijas, por ejemplo entre dos pruebas de importación de diseño. Pensado para webs de pruebas: viene apagado.', 'fc-core' ),
+		'details'     => array(
+			__( 'FC Core > Punto de partida: hasta 5 snapshots con nombre; para volver, se elige el snapshot y se escribe el dominio para confirmar.', 'fc-core' ),
+			__( 'Al volver se borra lo creado después: tablas, temas (el tema de la importación), plugins instalados y archivos; y se restaura lo que había, con el tema y los plugins activos del snapshot. Los demás snapshots se conservan.', 'fc-core' ),
+			__( 'La base de datos se guarda en archivos dentro del snapshot (wp-content/fcc-snapshot/), no en la base de datos. Antes de clonar la web, borra todos los snapshots.', 'fc-core' ),
+			__( 'No toca FC Core, Novamira ni su conexión MCP, los usuarios ni los registros de actividad y de emails.', 'fc-core' ),
+			__( 'También con WP-CLI: wp fcc punto-de-partida lista | guardar | volver | borrar', 'fc-core' ),
+		),
+		'file'        => $dir . 'dev-snapshot/dev-snapshot.php',
+		'category'    => 'herramientas',
+		'status'      => 'fcc_snapshot_status',
+		'screen'      => 'fcc_snapshot_screen',
+		'menu'        => __( 'Punto de partida', 'fc-core' ),
+	);
 
 	/**
 	 * Módulos de FC Core.

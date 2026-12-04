@@ -4,7 +4,8 @@
  * web y la deja igual que en el snapshot que se elija, por ejemplo entre dos
  * pruebas de importación de diseño con Pencilino.
  *
- * Solo existe con define( 'FC_CORE_DEV_TOOLS', true ) en wp-config.php.
+ * Viene apagado; se enciende en FC Core > Módulos. En una web clonada, los
+ * snapshots de la dirección anterior salen marcados y se pueden borrar.
  *
  * Cada snapshot vive en su carpeta, wp-content/fcc-snapshot/<id>/ (sin acceso desde fuera):
  * - manifest.json: nombre, fecha, tema, plugins activos, tablas y estado.
@@ -1816,7 +1817,14 @@ add_action( 'admin_post_fcc_snapshot_legacy', 'fcc_snapshot_handle_legacy' );
  * @return string HTML.
  */
 function fcc_snapshot_status() {
-	$list = fcc_snapshot_list();
+	$list  = fcc_snapshot_list();
+	$other = count( $list ) - count( array_filter( $list, 'fcc_snapshot_usable' ) );
+
+	if ( $other > 0 ) {
+		/* translators: %d: snapshots que no sirven en esta web. */
+		return esc_html( sprintf( _n( '%d snapshot que no sirve aquí (de otra dirección o a medias): bórralo.', '%d snapshots que no sirven aquí (de otra dirección o a medias): bórralos.', $other, 'fc-core' ), $other ) );
+	}
+
 	$text = $list
 		/* translators: 1: número de snapshots, 2: fecha. */
 		? sprintf( _n( '%1$d snapshot, el último del %2$s.', '%1$d snapshots, el último del %2$s.', count( $list ), 'fc-core' ), count( $list ), wp_date( 'd/m/Y H:i', (int) $list[0]['created'] ) )

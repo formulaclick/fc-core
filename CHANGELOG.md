@@ -9,6 +9,8 @@ sección es el de su release en GitHub.
   archivos comprimidos dentro de cada snapshot, no en tablas copiadas, así que la base de datos queda limpia para
   clonar la web. Lo que no cambia entre snapshots no ocupa más. Al volver, las tablas se cambian todas de golpe al
   final. Pantalla nueva, con botones para borrar un snapshot, todos (antes de clonar) y el de la versión anterior.
+- Punto de partida ya no necesita `FC_CORE_DEV_TOOLS` en wp-config: es un módulo más, apagado de serie. En una web
+  clonada, su tarjeta avisa si quedan snapshots de la dirección anterior.
 
 ## [1.3.0] - 2026-12-04
 

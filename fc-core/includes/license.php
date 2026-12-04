@@ -268,13 +268,8 @@ add_action( 'admin_post_fcc_license_check', 'fcc_license_handle_check' );
 function fcc_license_alert( $alerts ) {
 	$license = fcc_license();
 
+	// Con FC_GITHUB_TOKEN el aviso ya sale en la tarjeta «Actualizaciones de FC Core»; no se repite aquí.
 	if ( '' !== fcc_github_token() ) {
-		$alerts[] = array(
-			'text'  => '<strong>' . esc_html__( 'FC_GITHUB_TOKEN en wp-config.php:', 'fc-core' ) . '</strong> ' . esc_html__( 'esta web se actualiza desde GitHub sin pasar por Panel FC. Quítalo si la web ya está en producción.', 'fc-core' ),
-			'level' => 'warn',
-			'cap'   => 'manage_options',
-		);
-
 		return $alerts;
 	}
 

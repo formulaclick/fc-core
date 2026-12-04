@@ -5,6 +5,8 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+## [1.8.1] - 2026-12-04
+
 - Cada web tiene su propia clave aunque sea un clon: FC Core apunta el dominio junto a la clave y, si la web
   cambia de dominio, crea una clave nueva y vuelve a preguntar al panel. Las webs ya instaladas conservan la suya.
 

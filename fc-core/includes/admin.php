@@ -4,7 +4,7 @@
  *
  * El menú tiene siempre esas cuatro entradas, más una por cada herramienta
  * encendida que tenga pantalla propia, justo después de Módulos (campo menu del módulo, como el
- * diagnóstico del hosting o el punto de partida). El resto de funciones no
+ * diagnóstico del hosting o los snapshots). El resto de funciones no
  * añaden entradas: son una tarjeta más en el catálogo de módulos (con su ficha), una
  * pestaña más en Registros (filtro fcc_log_tabs) o una cifra o un aviso más
  * en Inicio (filtros fcc_dashboard_cards y fcc_dashboard_alerts).

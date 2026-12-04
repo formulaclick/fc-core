@@ -1,6 +1,6 @@
 <?php
 /**
- * Módulo «Punto de partida» (solo para webs de pruebas): guarda snapshots de la
+ * Módulo «Snapshots» (solo para webs de pruebas): guarda snapshots de la
  * web y la deja igual que en el snapshot que se elija, por ejemplo entre dos
  * pruebas de importación de diseño con Pencilino.
  *
@@ -25,8 +25,8 @@
  * Guardar y volver van por pasos (una tabla, una carpeta…): la pantalla los pide
  * uno tras otro y enseña el progreso, y si se corta se puede seguir donde se quedó.
  *
- * Se usa desde FC Core > Punto de partida, con WP-CLI
- * (wp fcc punto-de-partida guardar|volver|lista|borrar) o llamando a
+ * Se usa desde FC Core > Snapshots, con WP-CLI
+ * (wp fcc snapshots guardar|volver|lista|borrar) o llamando a
  * fcc_snapshot_save( $nombre ) y fcc_snapshot_restore( $dominio, $id ).
  *
  * @package FC_Core
@@ -104,7 +104,7 @@ function fcc_snapshot_folders() {
  */
 function fcc_snapshot_keep_files() {
 	/**
-	 * Carpetas o archivos de primer nivel que el punto de partida no toca.
+	 * Carpetas o archivos de primer nivel que los snapshots no tocan.
 	 *
 	 * @param array $keep themes, plugins y uploads => nombres.
 	 */
@@ -119,7 +119,7 @@ function fcc_snapshot_keep_files() {
 }
 
 /**
- * ¿Es una tabla que el punto de partida no toca?
+ * ¿Es una tabla que los snapshots no tocan?
  *
  * @param string $table Nombre completo.
  * @return bool
@@ -1365,7 +1365,7 @@ function fcc_snapshot_legacy_delete() {
 }
 
 /*
- * Pantalla, dentro de la ficha del módulo (FC Core > Punto de partida).
+ * Pantalla, dentro de la ficha del módulo (FC Core > Snapshots).
  */
 
 /**
@@ -1836,10 +1836,10 @@ function fcc_snapshot_status() {
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	/**
 	 * Comando de WP-CLI:
-	 * wp fcc punto-de-partida lista
-	 * wp fcc punto-de-partida guardar [--nombre=<nombre>]
-	 * wp fcc punto-de-partida volver --dominio=<dominio> [--snapshot=<id>]
-	 * wp fcc punto-de-partida borrar --snapshot=<id> | --todas
+	 * wp fcc snapshots lista
+	 * wp fcc snapshots guardar [--nombre=<nombre>]
+	 * wp fcc snapshots volver --dominio=<dominio> [--snapshot=<id>]
+	 * wp fcc snapshots borrar --snapshot=<id> | --todas
 	 *
 	 * @param array $args       Argumentos.
 	 * @param array $assoc_args Opciones.
@@ -1878,7 +1878,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		} elseif ( 'borrar' === $what ) {
 			$result = fcc_snapshot_delete( $id );
 		} else {
-			WP_CLI::error( 'Uso: wp fcc punto-de-partida lista | guardar [--nombre=…] | volver --dominio=… [--snapshot=…] | borrar --snapshot=… | borrar --todas' );
+			WP_CLI::error( 'Uso: wp fcc snapshots lista | guardar [--nombre=…] | volver --dominio=… [--snapshot=…] | borrar --snapshot=… | borrar --todas' );
 			return;
 		}
 
@@ -1889,5 +1889,6 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		WP_CLI::success( true === $result ? 'Hecho.' : (string) wp_json_encode( $result, JSON_UNESCAPED_UNICODE ) );
 	}
 
-	WP_CLI::add_command( 'fcc punto-de-partida', 'fcc_snapshot_cli' );
+	WP_CLI::add_command( 'fcc snapshots', 'fcc_snapshot_cli' );
+	WP_CLI::add_command( 'fcc punto-de-partida', 'fcc_snapshot_cli' ); // Nombre anterior.
 }

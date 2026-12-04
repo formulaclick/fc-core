@@ -13,6 +13,13 @@ y el escritorio avisa para desactivarlo.
 | Seguridad | Endurecimiento básico | Sin versión de WordPress, sin enlaces sobrantes en la cabecera, sin forma de sacar nombres de usuario (autor, REST, sitemap, oEmbed, Rank Math), mismo error de acceso y XML-RPC apagado. | Sí |
 | Seguridad | URL de acceso propia | El acceso pasa a `/{FC_CORE_LOGIN_SLUG}/` (constante en wp-config). wp-login.php y /wp-admin/ sin sesión dan 404. Respeta Installatron, REST, AJAX y cron. | Sí (sin la constante no hace nada) |
 | Seguridad | Doble autenticación | Cada usuario elige en su perfil: app de autenticación (QR y 8 códigos de recuperación) o código por email. 5 fallos y vuelve a la contraseña. No afecta a REST, MCP ni contraseñas de aplicación. | No |
+| Seguridad | Límite de intentos de acceso | 5 fallos en 15 min desde una IP: bloqueo de 15 min, que se dobla si insiste (máximo un día). IP real tras Cloudflare; otro proxy, con `FC_CORE_IP_HEADER`. No afecta a REST ni MCP. | Sí |
+| Seguridad | Sin editor de archivos | Sin los editores de temas y plugins del escritorio. | Sí |
+| Seguridad | Cabeceras de seguridad | nosniff, SAMEORIGIN, Referrer-Policy y Permissions-Policy (filtro `fcc_security_headers`). | Sí |
+| Seguridad | HTTPS obligatorio en el navegador (HSTS) | `Strict-Transport-Security` de un año. Solo con el certificado bien puesto. | No |
+| Seguridad | Archivos sensibles bloqueados | Reglas en el .htaccess de la raíz (marcas «FC Core»): debug.log, readme.html, copias de wp-config, .sql, .bak, .git, .env… Solo Apache y LiteSpeed. | Sí |
+| Seguridad | Sin PHP en la carpeta de subidas | Regla en uploads/.htaccess. Solo Apache y LiteSpeed. | Sí |
+| Seguridad | Registro de actividad | FC Core > Registro de actividad: accesos, contenido, usuarios, plugins, temas, actualizaciones y ajustes, con usuario, IP y origen (API, cron). 90 días. | Sí |
 | Seguridad | Sesión de un año con «Recuérdame» | Con «Recuérdame» (marcado de serie) la sesión dura un año. Solo para webs en las que entra Formula Click. | No |
 | Escritorio | Mensaje de mantenimiento Formula Click en el pie | Aviso y enlace a mantenimiento técnico en el pie del escritorio. | Sí |
 | Escritorio | Quitar el logo de WordPress de la barra | Sin el logo ni su menú en la barra de administración. | Sí |
@@ -31,9 +38,12 @@ y el escritorio avisa para desactivarlo.
 | Contenido | Desactivar blog | Quita Entradas, lleva los archivos del blog a la portada y apaga su feed, sin tocar robots.txt, llms.txt, sitemaps ni REST. | No |
 | Contenido | Desactivar comentarios | Cierra y oculta comentarios y pingbacks y quita Comentarios del escritorio. | No |
 | Medios | Imágenes optimizadas al subir | JPG y PNG a WebP, máximo 1920 px, calidad 82. | Sí |
+| Medios | Nombres de archivo limpios | Al subir: minúsculas, sin tildes ni símbolos, con guiones. Conserva el nombre y no añade marca de tiempo. | Sí |
+| Medios | Nombre del contenido delante del archivo | «post-mi-entrada-foto.jpg», la taxonomía o el campo de ACF delante del nombre. | No |
 | Medios | Tamaños de imagen a la vista | Tamaños registrados en el escritorio y miniaturas generadas en la ficha de cada imagen. | Sí |
 | Herramientas | Diagnóstico hosting | Herramientas > Diagnóstico hosting: mide load, CPU, disco, MySQL, estático, REST y portada, y dice si la lentitud es del servidor o de WordPress. | No |
 | Herramientas | Plantilla para los emails de la web | Logo, tarjeta y pie en todos los emails (los de texto pasan a HTML). Pestaña «Emails» con vista previa y email de prueba. Los logos WebP o AVIF se mandan como PNG. | No |
+| Herramientas | Registro de emails | FC Core > Registro de emails: destinatario, asunto, contenido y estado (enviado, error o sin confirmar). 30 días. | Sí |
 | Herramientas | Asunto de los emails sin caracteres raros | Quita entidades HTML («&#8211;», «&amp;») del asunto de los emails. | No |
 
 «De serie» es solo para instalaciones nuevas: en una web que ya ha guardado sus módulos, los nuevos llegan
@@ -48,7 +58,7 @@ Especificación: «FC Core: especificación v1» (Claude Doc del proyecto WP Fac
 ```
 fc-core/                    El plugin (lo que se instala en las webs)
   fc-core.php               Cabecera, constantes y arranque
-  includes/                 Menú «FC Core» (ajustes), registro de módulos y actualizaciones
+  includes/                 Menú «FC Core» (ajustes), módulos, actualizaciones, IP del visitante y .htaccess
   modules/maintenance/      Modo mantenimiento (lógica, plantilla y CSS)
   modules/legal/            Páginas legales (lógica y textos de la casa)
   modules/<clave>/          Un módulo por carpeta (seguridad, escritorio, medios, herramientas…)

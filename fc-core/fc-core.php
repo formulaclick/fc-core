@@ -27,8 +27,20 @@ define( 'FC_CORE_FILE', __FILE__ );
 define( 'FC_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FC_CORE_URL', plugin_dir_url( __FILE__ ) );
 
+require FC_CORE_DIR . 'includes/functions.php';
 require FC_CORE_DIR . 'includes/settings.php';
 require FC_CORE_DIR . 'includes/modules.php';
 require FC_CORE_DIR . 'includes/updater.php';
+require FC_CORE_DIR . 'includes/htaccess.php';
 
 add_action( 'plugins_loaded', 'fcc_load_modules', 5 );
+
+/**
+ * Al desactivar el plugin: fuera las reglas de .htaccess y las tareas programadas.
+ */
+function fcc_deactivate() {
+	fcc_htaccess_remove();
+	wp_clear_scheduled_hook( 'fcc_activity_prune' );
+	wp_clear_scheduled_hook( 'fcc_mail_log_prune' );
+}
+register_deactivation_hook( __FILE__, 'fcc_deactivate' );

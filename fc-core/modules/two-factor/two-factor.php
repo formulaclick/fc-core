@@ -426,6 +426,13 @@ function fcc_2fa_handle_code() {
 	wp_set_auth_cookie( $user_id, $remember );
 	wp_set_current_user( $user_id );
 
+	/**
+	 * El usuario ha pasado el segundo paso y ya tiene sesión.
+	 *
+	 * @param WP_User $user Usuario.
+	 */
+	do_action( 'fcc_2fa_verified', $user );
+
 	$redirect = apply_filters( 'login_redirect', $redirect, $redirect, $user ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- filtro de WordPress.
 
 	if ( ! $redirect || admin_url() === $redirect ) {

@@ -150,6 +150,16 @@ function fcc_settings_menu() {
 		fcc_settings_menu_icon(),
 		81
 	);
+
+	// Primera entrada del submenú (cuando hay registros debajo): «Ajustes».
+	add_submenu_page(
+		FC_CORE_SETTINGS_SLUG,
+		__( 'FC Core', 'fc-core' ),
+		__( 'Ajustes', 'fc-core' ),
+		fcc_settings_capability(),
+		FC_CORE_SETTINGS_SLUG,
+		'fcc_settings_render'
+	);
 }
 add_action( 'admin_menu', 'fcc_settings_menu' );
 

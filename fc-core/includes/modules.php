@@ -41,6 +41,9 @@ function fcc_module_categories() {
  */
 function fcc_module_groups() {
 	return array(
+		'entrada'    => __( 'Entrada a la web', 'fc-core' ),
+		'proteccion' => __( 'Protección de la instalación', 'fc-core' ),
+		'registros'  => __( 'Registros', 'fc-core' ),
 		'acceso'    => __( 'Pantalla de acceso', 'fc-core' ),
 		'cliente'   => __( 'Escritorio del cliente', 'fc-core' ),
 		'edicion'   => __( 'Edición de contenido', 'fc-core' ),
@@ -81,7 +84,8 @@ function fcc_category_groups( $category ) {
  * - always: siempre cargado; no sale en las pestañas de módulos (se maneja desde
  *   su propia pestaña, como el modo mantenimiento).
  * - details: lista de frases con lo que hace, en un desplegable «Qué hace».
- * - status: función opcional que devuelve una línea de estado para su pestaña.
+ * - status: función opcional que devuelve una línea de estado para su pestaña
+ *   (HTML sencillo: puede llevar un enlace).
  * - settings: pestaña con sus opciones, si la tiene.
  *
  * @return array Clave => campos.
@@ -103,6 +107,7 @@ function fcc_modules() {
 			),
 			'file'        => $dir . 'hardening/hardening.php',
 			'category'    => 'seguridad',
+			'group'       => 'proteccion',
 			'snippet'     => array( 'fc_hardening_asset_version' ),
 		),
 		'login-url'        => array(
@@ -117,6 +122,7 @@ function fcc_modules() {
 			),
 			'file'        => $dir . 'login-url/login-url.php',
 			'category'    => 'seguridad',
+			'group'       => 'entrada',
 			'snippet'     => array( 'fc_login_slug' ),
 			'status'      => 'fcc_login_url_status',
 		),
@@ -133,6 +139,7 @@ function fcc_modules() {
 			),
 			'file'        => $dir . 'two-factor/two-factor.php',
 			'category'    => 'seguridad',
+			'group'       => 'entrada',
 			'default'     => false,
 		),
 		'login-session'    => array(
@@ -145,7 +152,97 @@ function fcc_modules() {
 			),
 			'file'        => $dir . 'login-session/login-session.php',
 			'category'    => 'seguridad',
+			'group'       => 'entrada',
 			'default'     => false,
+		),
+		'login-limit'      => array(
+			'label'       => __( 'Límite de intentos de acceso', 'fc-core' ),
+			'description' => __( 'Tras 5 contraseñas fallidas en 15 minutos desde una IP, esa IP no puede entrar durante 15 minutos. Si insiste, cada bloqueo dura el doble, hasta un día.', 'fc-core' ),
+			'details'     => array(
+				__( 'Cuenta los fallos de la pantalla de acceso y de cualquier formulario de acceso que use WordPress.', 'fc-core' ),
+				__( 'Mientras dura el bloqueo no se puede entrar desde esa IP aunque la contraseña sea buena; el mensaje dice cuánto falta.', 'fc-core' ),
+				__( 'Un acceso correcto borra los fallos de esa IP.', 'fc-core' ),
+				__( 'Detrás de Cloudflare usa la IP real del visitante. Con otro proxy delante, se indica la cabecera con FC_CORE_IP_HEADER en wp-config.php.', 'fc-core' ),
+				__( 'No afecta a la API REST, al MCP ni a las contraseñas de aplicación.', 'fc-core' ),
+				__( 'Desde esta pestaña se ve cuántas IP hay bloqueadas y se pueden desbloquear todas.', 'fc-core' ),
+			),
+			'file'        => $dir . 'login-limit/login-limit.php',
+			'category'    => 'seguridad',
+			'group'       => 'entrada',
+			'status'      => 'fcc_login_limit_status',
+		),
+		'no-file-edit'     => array(
+			'label'       => __( 'Sin editor de archivos', 'fc-core' ),
+			'description' => __( 'Quita «Editor de archivos de temas» y «Editor de archivos de plugins» del escritorio, la vía típica para meter código si alguien consigue una contraseña.', 'fc-core' ),
+			'file'        => $dir . 'protection/protection.php',
+			'category'    => 'seguridad',
+			'group'       => 'proteccion',
+		),
+		'security-headers' => array(
+			'label'       => __( 'Cabeceras de seguridad', 'fc-core' ),
+			'description' => __( 'Indica al navegador que no deje meter la web dentro de otra, que no adivine tipos de archivo, qué datos manda a otras webs y que no pida cámara ni micrófono.', 'fc-core' ),
+			'details'     => array(
+				__( 'X-Frame-Options: SAMEORIGIN (la web no se puede cargar dentro de otra; el editor y el personalizador siguen funcionando).', 'fc-core' ),
+				__( 'X-Content-Type-Options: nosniff.', 'fc-core' ),
+				__( 'Referrer-Policy: strict-origin-when-cross-origin (a otras webs solo llega el dominio, no la página).', 'fc-core' ),
+				__( 'Permissions-Policy: sin cámara ni micrófono; la ubicación, solo la propia web.', 'fc-core' ),
+				__( 'Una web que necesite otra cosa la cambia con el filtro fcc_security_headers.', 'fc-core' ),
+			),
+			'file'        => $dir . 'protection/protection.php',
+			'category'    => 'seguridad',
+			'group'       => 'proteccion',
+		),
+		'hsts'             => array(
+			'label'       => __( 'HTTPS obligatorio en el navegador (HSTS)', 'fc-core' ),
+			'description' => __( 'El navegador recuerda durante un año que la web solo va por HTTPS. Enciéndelo solo cuando el certificado esté bien puesto: si caduca, la web no se podrá abrir hasta renovarlo.', 'fc-core' ),
+			'file'        => $dir . 'protection/protection.php',
+			'category'    => 'seguridad',
+			'group'       => 'proteccion',
+			'default'     => false,
+		),
+		'block-files'      => array(
+			'label'       => __( 'Archivos sensibles bloqueados', 'fc-core' ),
+			'description' => __( 'Nadie puede descargar debug.log, readme.html, license.txt, copias de wp-config, archivos .sql, .bak o .log, ni carpetas ocultas como .git o .env.', 'fc-core' ),
+			'details'     => array(
+				__( 'Escribe las reglas en el .htaccess de la raíz, entre las marcas «BEGIN FC Core» y «END FC Core», sin tocar el resto.', 'fc-core' ),
+				__( 'Al apagar el módulo o desactivar el plugin, las reglas se quitan solas.', 'fc-core' ),
+				__( 'Deja pasar /.well-known/ (certificados y verificaciones).', 'fc-core' ),
+				__( 'Solo en Apache o LiteSpeed. En Nginx avisa de que no aplica.', 'fc-core' ),
+			),
+			'file'        => $dir . 'protection/protection.php',
+			'category'    => 'seguridad',
+			'group'       => 'proteccion',
+			'status'      => 'fcc_htaccess_status',
+		),
+		'uploads-no-php'   => array(
+			'label'       => __( 'Sin PHP en la carpeta de subidas', 'fc-core' ),
+			'description' => __( 'Aunque alguien consiga subir un archivo .php disfrazado, no se puede ejecutar desde la carpeta de subidas.', 'fc-core' ),
+			'details'     => array(
+				__( 'Escribe la regla en wp-content/uploads/.htaccess, entre las marcas de FC Core.', 'fc-core' ),
+				__( 'Al apagar el módulo o desactivar el plugin, la regla se quita sola.', 'fc-core' ),
+				__( 'Solo en Apache o LiteSpeed. En Nginx avisa de que no aplica.', 'fc-core' ),
+			),
+			'file'        => $dir . 'protection/protection.php',
+			'category'    => 'seguridad',
+			'group'       => 'proteccion',
+			'status'      => 'fcc_htaccess_status',
+		),
+		'activity-log'     => array(
+			'label'       => __( 'Registro de actividad', 'fc-core' ),
+			'description' => __( 'Quién ha hecho qué y cuándo: accesos, contenido, usuarios, plugins, temas, actualizaciones y ajustes principales. Se ve en FC Core > Registro de actividad.', 'fc-core' ),
+			'details'     => array(
+				__( 'Accesos correctos y fallidos, salidas e IP bloqueadas.', 'fc-core' ),
+				__( 'Crear, publicar, modificar, despublicar, enviar a la papelera y borrar contenido; subir y borrar archivos; guardar menús.', 'fc-core' ),
+				__( 'Altas y bajas de usuarios, cambios de rol y de contraseña.', 'fc-core' ),
+				__( 'Instalar, actualizar, activar, desactivar y borrar plugins y temas, y actualizar WordPress.', 'fc-core' ),
+				__( 'Cambios en los ajustes principales (título, direcciones, email, registro, enlaces permanentes, visibilidad…) y en los módulos de FC Core.', 'fc-core' ),
+				__( 'Cada línea dice el usuario, la IP y si llegó por la API (MCP, Modular), de forma automática o por WP-CLI.', 'fc-core' ),
+				__( 'Se guardan los últimos 90 días. Solo lo ven los administradores.', 'fc-core' ),
+			),
+			'file'        => $dir . 'activity-log/activity-log.php',
+			'category'    => 'seguridad',
+			'group'       => 'registros',
+			'status'      => 'fcc_activity_status',
 		),
 		// Escritorio.
 		'footer-credit'    => array(
@@ -308,6 +405,26 @@ function fcc_modules() {
 			'category'    => 'medios',
 			'snippet'     => array( 'fc_images_output_format' ),
 		),
+		'clean-filenames'  => array(
+			'label'       => __( 'Nombres de archivo limpios', 'fc-core' ),
+			'description' => __( 'Al subir un archivo, su nombre pasa a minúsculas, sin tildes ni símbolos y con guiones: «Foto Terraza_Ñandú (1).JPG» queda «foto-terraza-nandu-1.jpg».', 'fc-core' ),
+			'details'     => array(
+				__( 'Vale para todo lo que se sube: biblioteca, campos de ACF, API REST, MCP e importadores.', 'fc-core' ),
+				__( 'Conserva el nombre original (mejor para el SEO de imágenes) y no añade marca de tiempo: si el nombre ya existe, WordPress añade -1, -2…', 'fc-core' ),
+				__( 'No cambia los títulos ni los archivos que ya están subidos.', 'fc-core' ),
+			),
+			'file'        => $dir . 'clean-filenames/clean-filenames.php',
+			'category'    => 'medios',
+			'snippet'     => array( 'fc_upload_rename_prefilter' ),
+		),
+		'clean-filenames-context' => array(
+			'label'       => __( 'Nombre del contenido delante del archivo', 'fc-core' ),
+			'description' => __( 'Con «Nombres de archivo limpios», delante del nombre va dónde se ha subido: «post-mi-entrada-foto.jpg», la categoría si se sube desde su pantalla o el campo de ACF. Las páginas no lo ponen.', 'fc-core' ),
+			'file'        => $dir . 'clean-filenames/clean-filenames.php',
+			'category'    => 'medios',
+			'default'     => false,
+			'snippet'     => array( 'fc_upload_rename_prefilter' ),
+		),
 		'image-sizes'      => array(
 			'label'       => __( 'Tamaños de imagen a la vista', 'fc-core' ),
 			'description' => __( 'Lista de tamaños registrados en el escritorio (solo administradores) y miniaturas generadas, con su peso, en la ficha de cada imagen.', 'fc-core' ),
@@ -337,6 +454,18 @@ function fcc_modules() {
 			'file'        => $dir . 'emails/emails.php',
 			'category'    => 'herramientas',
 			'default'     => false,
+		),
+		'mail-log'         => array(
+			'label'       => __( 'Registro de emails', 'fc-core' ),
+			'description' => __( 'Cada email que manda la web, con destinatario, asunto, contenido y si salió bien o dio error. Se ve en FC Core > Registro de emails.', 'fc-core' ),
+			'details'     => array(
+				__( 'Apunta el email tal como sale, con la plantilla si está encendida, y sus adjuntos (solo el nombre).', 'fc-core' ),
+				__( 'Estado: Enviado, Error (con el motivo) o Sin confirmar, si otro plugin se encarga del envío y no avisa.', 'fc-core' ),
+				__( 'Se guardan 30 días: el contenido puede llevar datos personales de los formularios. Solo lo ven los administradores.', 'fc-core' ),
+			),
+			'file'        => $dir . 'mail-log/mail-log.php',
+			'category'    => 'herramientas',
+			'status'      => 'fcc_mail_log_status',
 		),
 		'host-probe'       => array(
 			'label'       => __( 'Diagnóstico hosting', 'fc-core' ),
@@ -725,7 +854,8 @@ function fcc_modules_field( $args ) {
 		}
 
 		if ( $on && fcc_module_active( $key ) && ! empty( $module['status'] ) && function_exists( $module['status'] ) ) {
-			$notes[] = esc_html( (string) call_user_func( $module['status'] ) );
+			// La línea de estado puede traer un enlace (desbloquear, ver el registro…).
+			$notes[] = wp_kses_post( (string) call_user_func( $module['status'] ) );
 		}
 
 		if ( $on && ! empty( $module['settings'] ) && isset( fcc_settings_tabs()[ $module['settings'] ] ) ) {

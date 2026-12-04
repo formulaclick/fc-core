@@ -67,8 +67,8 @@ la clave de una pestaña o de un módulo, que se traduce a su área.
 FC Core > Snapshots: crea hasta 5 snapshots con nombre de la web (filtro `fcc_snapshot_max`) y vuelve al
 que se elija. Cada snapshot está en `wp-content/fcc-snapshot/<id>/`: copia comprimida de cada tabla (`db/*.sql.gz`) y
 de temas, plugins y uploads (`files/`); lo que no cambia desde el snapshot anterior se enlaza y no ocupa más. La base
-de datos de la web no lleva nada de los snapshots. Al volver, las tablas se cargan en tablas temporales y se cambian
-todas de golpe al final. Los dos procesos van por pasos, con barra de progreso y el paso en curso, y si se cortan se
+de datos de la web no lleva nada de los snapshots. Al volver, las tablas se cargan en tablas temporales y los archivos
+se preparan aparte, y todo se cambia de golpe al final; si algo falla, avisa en todo el escritorio. Los dos procesos van por pasos, con barra de progreso y el paso en curso, y si se cortan se
 pueden seguir desde donde se quedaron. No toca FC Core, Novamira ni su conexión MCP, los usuarios ni los registros.
 Antes de clonar la web (Installatron), «Borrar todos»; si se olvida, en la web clonada salen como «De otra
 dirección» y se borran igual. También

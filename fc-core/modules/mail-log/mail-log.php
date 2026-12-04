@@ -204,19 +204,108 @@ function fcc_mail_log_failed( $error ) {
 add_action( 'wp_mail_failed', 'fcc_mail_log_failed' );
 
 /**
- * Entrada en el menú de FC Core.
+ * Pestaña «Emails» en FC Core > Registros.
+ *
+ * @param array $tabs Registros.
+ * @return array
  */
-function fcc_mail_log_menu() {
-	add_submenu_page(
-		FC_CORE_SETTINGS_SLUG,
-		__( 'Registro de emails', 'fc-core' ),
-		__( 'Registro de emails', 'fc-core' ),
-		fcc_section_capability( 'mail-log' ),
-		'fcc-mail-log',
-		'fcc_mail_log_render'
+function fcc_mail_log_tab( $tabs ) {
+	$tabs['registro-emails'] = array(
+		'label'  => __( 'Emails', 'fc-core' ),
+		'render' => 'fcc_mail_log_render',
+		'badge'  => 'fcc_mail_log_failed_count',
 	);
+
+	return $tabs;
 }
-add_action( 'admin_menu', 'fcc_mail_log_menu', 21 );
+add_filter( 'fcc_log_tabs', 'fcc_mail_log_tab', 20 );
+
+/**
+ * Emails de los últimos días: cuántos y cuántos con error.
+ *
+ * @param int $days Días.
+ * @return array array( total, failed ).
+ */
+function fcc_mail_log_counts( $days = 7 ) {
+	global $wpdb;
+
+	static $cache = array();
+
+	if ( isset( $cache[ $days ] ) ) {
+		return $cache[ $days ];
+	}
+
+	if ( ! get_option( 'fcc_mail_log_db' ) ) {
+		$cache[ $days ] = array( 0, 0 );
+		return $cache[ $days ];
+	}
+
+	$table = fcc_mail_log_table();
+	$since = gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- tabla propia.
+	$row = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) AS total, SUM( status = 'failed' ) AS failed FROM {$table} WHERE created >= %s", $since ) );
+
+	$cache[ $days ] = array( $row ? (int) $row->total : 0, $row ? (int) $row->failed : 0 );
+
+	return $cache[ $days ];
+}
+
+/**
+ * Emails con error en los últimos 7 días (globo del menú).
+ *
+ * @return int
+ */
+function fcc_mail_log_failed_count() {
+	$counts = fcc_mail_log_counts( 7 );
+
+	return $counts[1];
+}
+
+/**
+ * Aviso del módulo: emails con error esta semana.
+ *
+ * @return string
+ */
+function fcc_mail_log_alert() {
+	$failed = fcc_mail_log_failed_count();
+
+	if ( ! $failed ) {
+		return '';
+	}
+
+	return esc_html(
+		sprintf(
+			/* translators: %d: número de emails. */
+			_n( '%d email no se ha podido mandar en los últimos 7 días.', '%d emails no se han podido mandar en los últimos 7 días.', $failed, 'fc-core' ),
+			$failed
+		)
+	) . ' <a href="' . esc_url( fcc_logs_url( 'registro-emails', array( 'estado' => 'failed' ) ) ) . '">' . esc_html__( 'Ver cuáles', 'fc-core' ) . '</a>';
+}
+
+/**
+ * Cifra de la portada.
+ *
+ * @param array $cards Cifras.
+ * @return array
+ */
+function fcc_mail_log_dashboard_card( $cards ) {
+	list( $total, $failed ) = fcc_mail_log_counts( 7 );
+
+	$cards['emails'] = array(
+		'label' => __( 'Emails con error · 7 días', 'fc-core' ),
+		/* translators: 1: con error, 2: total. */
+		'value' => sprintf( __( '%1$d de %2$d', 'fc-core' ), $failed, $total ),
+		'note'  => $failed ? __( 'Revisa el envío (SMTP).', 'fc-core' ) : __( 'Todos han salido bien.', 'fc-core' ),
+		'url'   => fcc_logs_url( 'registro-emails', $failed ? array( 'estado' => 'failed' ) : array() ),
+		'link'  => $failed ? __( 'Ver cuáles', 'fc-core' ) : __( 'Ver el registro', 'fc-core' ),
+		'level' => $failed ? 'error' : 'ok',
+		'cap'   => fcc_section_capability( 'registro-emails' ),
+	);
+
+	return $cards;
+}
+add_filter( 'fcc_dashboard_cards', 'fcc_mail_log_dashboard_card', 20 );
 
 /**
  * Estados.
@@ -237,7 +326,7 @@ function fcc_mail_log_statuses() {
 function fcc_mail_log_render() {
 	global $wpdb;
 
-	if ( ! current_user_can( fcc_section_capability( 'mail-log' ) ) ) {
+	if ( ! current_user_can( fcc_section_capability( 'registro-emails' ) ) ) {
 		return;
 	}
 
@@ -281,8 +370,6 @@ function fcc_mail_log_render() {
 		'pending' => '#996800',
 	);
 	?>
-	<div class="wrap">
-		<h1><?php esc_html_e( 'Registro de emails', 'fc-core' ); ?></h1>
 		<p class="description">
 			<?php
 			/* translators: %d: días. */
@@ -291,7 +378,7 @@ function fcc_mail_log_render() {
 		</p>
 
 		<form method="get" style="margin:12px 0">
-			<input type="hidden" name="page" value="fcc-mail-log">
+			<?php fcc_logs_filter_fields( 'registro-emails' ); ?>
 			<select name="estado">
 				<option value=""><?php esc_html_e( 'Todos', 'fc-core' ); ?></option>
 				<?php foreach ( $statuses as $key => $label ) : ?>
@@ -366,15 +453,19 @@ function fcc_mail_log_render() {
 			echo '<div class="tablenav"><div class="tablenav-pages" style="margin:12px 0">' . wp_kses_post( $links ) . '</div></div>';
 		}
 		?>
-	</div>
 	<?php
 }
 
 /**
- * Línea de estado en su pestaña.
+ * Línea de estado en su tarjeta.
  *
  * @return string HTML.
  */
 function fcc_mail_log_status() {
-	return '<a href="' . esc_url( admin_url( 'admin.php?page=fcc-mail-log' ) ) . '">' . esc_html__( 'Ver el registro', 'fc-core' ) . '</a>';
+	list( $total ) = fcc_mail_log_counts( 7 );
+
+	/* translators: %d: número de emails. */
+	$text = sprintf( _n( '%d email esta semana.', '%d emails esta semana.', $total, 'fc-core' ), $total );
+
+	return esc_html( $text ) . ' <a href="' . esc_url( fcc_logs_url( 'registro-emails' ) ) . '">' . esc_html__( 'Ver el registro', 'fc-core' ) . '</a>';
 }

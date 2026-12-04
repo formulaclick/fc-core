@@ -1,0 +1,231 @@
+<?php
+/**
+ * Menú de FC Core en el escritorio: Inicio, Módulos, Registros y Permisos.
+ *
+ * El menú tiene siempre esas cuatro entradas. Una función nueva no añade
+ * entradas: es una tarjeta más en el catálogo de módulos (con su ficha), una
+ * pestaña más en Registros (filtro fcc_log_tabs) o una cifra o un aviso más
+ * en Inicio (filtros fcc_dashboard_cards y fcc_dashboard_alerts).
+ *
+ * @package FC_Core
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Pantallas del menú.
+ *
+ * @return array Clave => slug de la página.
+ */
+function fcc_admin_pages() {
+	return array(
+		'inicio'    => FC_CORE_SETTINGS_SLUG,
+		'modulos'   => FC_CORE_SETTINGS_SLUG . '-modulos',
+		'registros' => FC_CORE_SETTINGS_SLUG . '-registros',
+		'permisos'  => FC_CORE_SETTINGS_SLUG . '-permisos',
+	);
+}
+
+/**
+ * URL de una pantalla de FC Core.
+ *
+ * @param string $screen Clave de fcc_admin_pages().
+ * @param array  $args   Parámetros de la URL.
+ * @return string
+ */
+function fcc_admin_url( $screen = 'inicio', $args = array() ) {
+	$pages = fcc_admin_pages();
+	$page  = isset( $pages[ $screen ] ) ? $pages[ $screen ] : $pages['inicio'];
+
+	return add_query_arg( array_merge( array( 'page' => $page ), $args ), admin_url( 'admin.php' ) );
+}
+
+/**
+ * URL de la ficha de un módulo.
+ *
+ * @param string $key Clave del módulo.
+ * @return string
+ */
+function fcc_module_url( $key ) {
+	return fcc_admin_url( 'modulos', array( 'modulo' => $key ) );
+}
+
+/**
+ * URL de un registro.
+ *
+ * @param string $tab  Clave del registro (registro-actividad, registro-emails…).
+ * @param array  $args Parámetros de la URL (filtros).
+ * @return string
+ */
+function fcc_logs_url( $tab = '', $args = array() ) {
+	return fcc_admin_url( 'registros', array_merge( '' !== $tab ? array( 'registro' => $tab ) : array(), $args ) );
+}
+
+/**
+ * Pantalla de FC Core en la que se está (clave de fcc_admin_pages()), o ''.
+ *
+ * @return string
+ */
+function fcc_admin_current_screen() {
+	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$key  = array_search( $page, fcc_admin_pages(), true );
+
+	return false === $key ? '' : (string) $key;
+}
+
+/**
+ * ¿Se está viendo la ficha con los ajustes de esta pestaña?
+ *
+ * @param string $tab Clave de la pestaña.
+ * @return bool
+ */
+function fcc_admin_is_settings_screen( $tab ) {
+	if ( 'modulos' !== fcc_admin_current_screen() ) {
+		return false;
+	}
+
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
+	$module = isset( $_GET['modulo'] ) ? sanitize_key( wp_unslash( $_GET['modulo'] ) ) : '';
+	$ajuste = isset( $_GET['ajustes'] ) ? sanitize_key( wp_unslash( $_GET['ajustes'] ) ) : '';
+	// phpcs:enable
+
+	if ( '' !== $ajuste ) {
+		return $ajuste === $tab;
+	}
+
+	$modules = fcc_modules();
+
+	return '' !== $module && isset( $modules[ $module ]['settings'] ) && $modules[ $module ]['settings'] === $tab;
+}
+
+/**
+ * Icono del menú: el favicon de Formula Click (fc en un círculo) en SVG (WordPress lo pinta con los colores del
+ * esquema del escritorio).
+ *
+ * @return string
+ */
+function fcc_settings_menu_icon() {
+	return 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMCAyMCI+PHBhdGggZmlsbD0iYmxhY2siIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTEwLDBBMTAsMTAgMCAxLDEgMTAsMjBBMTAsMTAgMCAxLDEgMTAsMFogTSAzLjY5LDUuNTUgTCAzLjY5LDcuMjYgTCAyLjE3LDcuNjQgTCAyLjE3LDguNTEgTCAzLjY5LDguNTEgTCAzLjY5LDE2LjQxIEwgNS4xOSwxNi40MSBMIDUuMTksOC41MCBMIDcuODMsOC41MCBMIDcuODMsNy4zMSBMIDUuMDgsNy4zMSBMIDUuMDgsNC44NSBMIDguMzQsNC44NSBMIDguMzQsMy43IEwgNi4wMSwzLjcgQyA0LjM2LDMuNyAzLjY5LDQuMjMgMy42OSw1LjU1IE0gMTYuMzgsMTIuOTIgQyAxNi4xOSwxNC41NiAxNS4xNiwxNS40NiAxMy40NywxNS40NiBDIDExLjQzLDE1LjQ2IDEwLjQ0LDE0LjI4IDEwLjQ0LDExLjg2IEMgMTAuNDQsMTAuNjIgMTAuNzIsOS42OCAxMS4yNyw5LjA5IEMgMTEuNzgsOC41NCAxMi41NCw4LjI1IDEzLjUyLDguMjUgQyAxNS4xMCw4LjI1IDE2LjA2LDkuMDggMTYuMjksMTAuNjUgTCAxNi4zMCwxMC42NyBMIDE3LjcxLDEwLjY3IEwgMTcuNzEsMTAuNjUgQyAxNy41NSw4LjM0IDE2LjAwLDcuMDIgMTMuNDcsNy4wMiBDIDEyLjA2LDcuMDIgMTAuODksNy41MCAxMC4wOSw4LjQwIEMgOS4zMyw5LjI2IDguOTIsMTAuNDYgOC45MiwxMS44NiBDIDguOTIsMTQuODQgMTAuNjYsMTYuNyAxMy40NywxNi43MCBDIDE0Ljc4LDE2LjcwIDE1Ljg3LDE2LjMyIDE2LjY0LDE1LjU5IEMgMTcuMzYsMTQuOTMgMTcuNzcsMTQuMDAgMTcuODIsMTIuOTMgTCAxNy44MiwxMi45MCBMIDE2LjM5LDEyLjkwIEwgMTYuMzgsMTIuOTIiLz48L3N2Zz4=';
+}
+
+/**
+ * Entradas del menú.
+ */
+function fcc_admin_menu() {
+	$pages = fcc_admin_pages();
+
+	add_menu_page( __( 'FC Core', 'fc-core' ), __( 'FC Core', 'fc-core' ), 'fcc_menu', $pages['inicio'], 'fcc_home_render', fcc_settings_menu_icon(), 81 );
+	add_submenu_page( $pages['inicio'], __( 'FC Core', 'fc-core' ), __( 'Inicio', 'fc-core' ), 'fcc_menu', $pages['inicio'], 'fcc_home_render' );
+	add_submenu_page( $pages['inicio'], __( 'Módulos', 'fc-core' ), __( 'Módulos', 'fc-core' ), 'fcc_areas_any', $pages['modulos'], 'fcc_modules_render' );
+
+	if ( fcc_log_tabs() ) {
+		$badge = fcc_logs_badge_total();
+		$title = __( 'Registros', 'fc-core' );
+
+		if ( $badge > 0 ) {
+			$title .= ' <span class="awaiting-mod"><span class="pending-count">' . number_format_i18n( $badge ) . '</span></span>';
+		}
+
+		add_submenu_page( $pages['inicio'], __( 'Registros', 'fc-core' ), $title, 'fcc_logs_any', $pages['registros'], 'fcc_logs_render' );
+	}
+
+	add_submenu_page( $pages['inicio'], __( 'Permisos', 'fc-core' ), __( 'Permisos', 'fc-core' ), fcc_settings_capability(), $pages['permisos'], 'fcc_access_render' );
+}
+add_action( 'admin_menu', 'fcc_admin_menu' );
+
+/**
+ * Lleva las direcciones de antes (pestañas y pantallas sueltas) a las nuevas.
+ */
+function fcc_admin_legacy_redirect() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
+	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+	$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+	// phpcs:enable
+
+	$to = '';
+
+	if ( FC_CORE_SETTINGS_SLUG === $page && '' !== $tab ) {
+		if ( 0 === strpos( $tab, 'modulos-' ) ) {
+			$to = fcc_admin_url( 'modulos' ) . '#area-' . substr( $tab, 8 );
+		} elseif ( FC_CORE_ACCESS_TAB === $tab ) {
+			$to = fcc_admin_url( 'permisos' );
+		} else {
+			$to = fcc_settings_url( '', $tab );
+		}
+	} elseif ( 'fcc-activity' === $page ) {
+		$to = fcc_logs_url( 'registro-actividad' );
+	} elseif ( 'fcc-mail-log' === $page ) {
+		$to = fcc_logs_url( 'registro-emails' );
+	} elseif ( 'fcc-snapshot' === $page ) {
+		$to = fcc_module_url( 'dev-snapshot' );
+	}
+
+	if ( '' !== $to ) {
+		wp_safe_redirect( $to );
+		exit;
+	}
+}
+add_action( 'admin_init', 'fcc_admin_legacy_redirect', 1 );
+
+/**
+ * Estilos y script de las pantallas de FC Core.
+ */
+function fcc_admin_assets() {
+	if ( '' === fcc_admin_current_screen() ) {
+		return;
+	}
+
+	wp_enqueue_style( 'fcc-admin', FC_CORE_URL . 'assets/admin.css', array(), FC_CORE_VERSION );
+	wp_enqueue_script( 'fcc-admin', FC_CORE_URL . 'assets/admin.js', array(), FC_CORE_VERSION, true );
+}
+add_action( 'admin_enqueue_scripts', 'fcc_admin_assets' );
+
+/**
+ * Cabecera de una pantalla.
+ *
+ * @param string $title Título.
+ * @param string $intro Texto de debajo (opcional).
+ * @param array  $crumb Migas: texto => URL, antes del título (opcional).
+ * @param string $after HTML junto al título (opcional, ya escapado).
+ */
+function fcc_admin_header( $title, $intro = '', $crumb = array(), $after = '' ) {
+	echo '<div class="wrap fcc-wrap">';
+
+	if ( $crumb ) {
+		echo '<p class="fcc-crumb">';
+
+		foreach ( $crumb as $label => $url ) {
+			echo '<a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a> <span aria-hidden="true">›</span> ';
+		}
+
+		echo '</p>';
+	}
+
+	echo '<div class="fcc-head"><h1>' . esc_html( $title ) . '</h1>' . $after . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $after viene escapado.
+
+	if ( '' !== $intro ) {
+		echo '<p class="fcc-intro">' . esc_html( $intro ) . '</p>';
+	}
+
+	// Los avisos de WordPress se colocan tras el primer h1 o h2 de .wrap; este hueco los recoge.
+	echo '<hr class="wp-header-end">';
+	settings_errors();
+}
+
+/**
+ * Cierre de una pantalla.
+ */
+function fcc_admin_footer() {
+	echo '</div>';
+}
+
+/**
+ * Punto de color con texto, para estados.
+ *
+ * @param string $level ok, warn, error u off.
+ * @param string $html  Texto (HTML ya escapado).
+ * @return string
+ */
+function fcc_admin_state( $level, $html ) {
+	return '<span class="fcc-state fcc-state-' . esc_attr( $level ) . '">' . $html . '</span>';
+}

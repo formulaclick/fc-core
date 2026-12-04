@@ -701,19 +701,20 @@ add_action( 'updated_option', 'fcc_activity_option_updated', 10, 3 );
  */
 
 /**
- * Entrada en el menú de FC Core.
+ * Pestaña «Actividad» en FC Core > Registros.
+ *
+ * @param array $tabs Registros.
+ * @return array
  */
-function fcc_activity_menu() {
-	add_submenu_page(
-		FC_CORE_SETTINGS_SLUG,
-		__( 'Registro de actividad', 'fc-core' ),
-		__( 'Registro de actividad', 'fc-core' ),
-		fcc_section_capability( 'activity-log' ),
-		'fcc-activity',
-		'fcc_activity_render'
+function fcc_activity_log_tab( $tabs ) {
+	$tabs['registro-actividad'] = array(
+		'label'  => __( 'Actividad', 'fc-core' ),
+		'render' => 'fcc_activity_render',
 	);
+
+	return $tabs;
 }
-add_action( 'admin_menu', 'fcc_activity_menu', 20 );
+add_filter( 'fcc_log_tabs', 'fcc_activity_log_tab', 10 );
 
 /**
  * Texto de dónde llegó la acción.
@@ -737,7 +738,7 @@ function fcc_activity_context_label( $context ) {
 function fcc_activity_render() {
 	global $wpdb;
 
-	if ( ! current_user_can( fcc_section_capability( 'activity-log' ) ) ) {
+	if ( ! current_user_can( fcc_section_capability( 'registro-actividad' ) ) ) {
 		return;
 	}
 
@@ -778,8 +779,6 @@ function fcc_activity_render() {
 
 	$days = max( 1, (int) apply_filters( 'fcc_activity_days', 90 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- filtro documentado en fcc_activity_prune().
 	?>
-	<div class="wrap">
-		<h1><?php esc_html_e( 'Registro de actividad', 'fc-core' ); ?></h1>
 		<p class="description">
 			<?php
 			/* translators: %d: días. */
@@ -788,7 +787,7 @@ function fcc_activity_render() {
 		</p>
 
 		<form method="get" style="margin:12px 0">
-			<input type="hidden" name="page" value="fcc-activity">
+			<?php fcc_logs_filter_fields( 'registro-actividad' ); ?>
 			<select name="grupo">
 				<option value=""><?php esc_html_e( 'Todo', 'fc-core' ); ?></option>
 				<?php foreach ( $groups as $key => $data ) : ?>
@@ -851,15 +850,129 @@ function fcc_activity_render() {
 			echo '<div class="tablenav"><div class="tablenav-pages" style="margin:12px 0">' . wp_kses_post( $links ) . '</div></div>';
 		}
 		?>
-	</div>
 	<?php
 }
 
 /**
- * Línea de estado en la pestaña Seguridad.
+ * Línea de estado en su tarjeta.
  *
  * @return string HTML.
  */
 function fcc_activity_status() {
-	return '<a href="' . esc_url( admin_url( 'admin.php?page=fcc-activity' ) ) . '">' . esc_html__( 'Ver el registro', 'fc-core' ) . '</a>';
+	return '<a href="' . esc_url( fcc_logs_url( 'registro-actividad' ) ) . '">' . esc_html__( 'Ver el registro', 'fc-core' ) . '</a>';
 }
+
+/**
+ * Últimas entradas del registro.
+ *
+ * @param int    $limit  Cuántas.
+ * @param string $search Texto que tiene que llevar el título (opcional).
+ * @return array Filas.
+ */
+function fcc_activity_latest( $limit = 6, $search = '' ) {
+	global $wpdb;
+
+	if ( ! get_option( 'fcc_activity_db' ) ) {
+		return array();
+	}
+
+	$table = fcc_activity_table();
+
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- tabla propia.
+	if ( '' !== $search ) {
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE title LIKE %s ORDER BY id DESC LIMIT %d", '%' . $wpdb->esc_like( $search ) . '%', $limit ) );
+	} else {
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} ORDER BY id DESC LIMIT %d", $limit ) );
+	}
+	// phpcs:enable
+
+	return (array) $rows;
+}
+
+/**
+ * Lista corta de entradas (portada y fichas).
+ *
+ * @param array $rows Filas.
+ */
+function fcc_activity_feed( $rows ) {
+	echo '<ul class="fcc-feed">';
+
+	foreach ( $rows as $row ) {
+		$time = strtotime( $row->created . ' UTC' );
+		$when = wp_date( 'Y-m-d', $time ) === wp_date( 'Y-m-d' ) ? wp_date( 'H:i', $time ) : wp_date( 'd/m', $time );
+		$who  = $row->user_login ? $row->user_login : ( $row->ip ? $row->ip : '—' );
+		$via  = fcc_activity_context_label( $row->context );
+
+		printf(
+			'<li><span class="fcc-feed-time">%s</span><span><strong>%s</strong>%s %s %s</span></li>',
+			esc_html( $when ),
+			esc_html( $who ),
+			$via ? ' <span class="fcc-muted">(' . esc_html( $via ) . ')</span>' : '',
+			esc_html( lcfirst( fcc_activity_event_label( $row->event ) ) ),
+			esc_html( $row->title )
+		);
+	}
+
+	echo '</ul>';
+}
+
+/**
+ * Panel «Última actividad» en FC Core > Inicio.
+ */
+function fcc_activity_dashboard_panel() {
+	if ( ! current_user_can( fcc_section_capability( 'registro-actividad' ) ) ) {
+		return;
+	}
+
+	$rows = fcc_activity_latest( 8 );
+	?>
+	<div class="fcc-panel">
+		<h2><?php esc_html_e( 'Última actividad', 'fc-core' ); ?> <a href="<?php echo esc_url( fcc_logs_url( 'registro-actividad' ) ); ?>"><?php esc_html_e( 'Registro completo', 'fc-core' ); ?></a></h2>
+		<?php if ( $rows ) : ?>
+			<?php fcc_activity_feed( $rows ); ?>
+		<?php else : ?>
+			<p class="fcc-muted"><?php esc_html_e( 'Todavía no hay nada apuntado.', 'fc-core' ); ?></p>
+		<?php endif; ?>
+	</div>
+	<?php
+}
+add_action( 'fcc_dashboard_panels', 'fcc_activity_dashboard_panel', 10 );
+
+/**
+ * Panel «Actividad de este módulo» en la ficha: cuándo se encendió o apagó y,
+ * si sus ajustes se apuntan, cuándo cambiaron.
+ *
+ * @param string $key    Clave del módulo.
+ * @param array  $module Campos del módulo.
+ */
+function fcc_activity_module_panel( $key, $module ) {
+	global $wpdb;
+
+	if ( ! current_user_can( fcc_section_capability( 'registro-actividad' ) ) || ! get_option( 'fcc_activity_db' ) ) {
+		return;
+	}
+
+	$table = fcc_activity_table();
+
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- tabla propia.
+	$rows = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT * FROM {$table} WHERE ( event = 'modules_updated' AND ( CONCAT( ' ', title, ' ' ) LIKE %s OR CONCAT( ' ', title, ' ' ) LIKE %s ) ) OR ( event = 'option_updated' AND title LIKE %s ) ORDER BY id DESC LIMIT 5",
+			'% +' . $wpdb->esc_like( $key ) . ' %',
+			'% −' . $wpdb->esc_like( $key ) . ' %',
+			$wpdb->esc_like( $module['label'] ) . '%'
+		)
+	);
+	// phpcs:enable
+
+	if ( ! $rows ) {
+		return;
+	}
+	?>
+	<div class="fcc-panel">
+		<h2><?php esc_html_e( 'Actividad de este módulo', 'fc-core' ); ?></h2>
+		<?php fcc_activity_feed( $rows ); ?>
+	</div>
+	<?php
+}
+add_action( 'fcc_module_detail_side', 'fcc_activity_module_panel', 10, 2 );

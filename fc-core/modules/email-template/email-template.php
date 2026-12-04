@@ -464,18 +464,10 @@ function fcc_email_test_notice() {
 add_action( 'admin_notices', 'fcc_email_test_notice' );
 
 /**
- * Selector de imagen y de color en la pestaña.
- *
- * @param string $hook Página del escritorio.
+ * Selector de imagen y de color en su ficha.
  */
-function fcc_email_admin_assets( $hook ) {
-	if ( 'toplevel_page_' . FC_CORE_SETTINGS_SLUG !== $hook ) {
-		return;
-	}
-
-	$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-
-	if ( 'emails' !== $tab ) {
+function fcc_email_admin_assets() {
+	if ( ! fcc_admin_is_settings_screen( 'emails' ) ) {
 		return;
 	}
 

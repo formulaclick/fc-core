@@ -1,0 +1,428 @@
+<?php
+/**
+ * FC Core > Módulos: el catálogo (buscador, filtros por área y tarjetas con
+ * interruptor) y la ficha de cada módulo (ajustes, estado, «Qué hace» y su
+ * actividad). Las pestañas de ajustes del tema salen como fichas sueltas del
+ * área «Web».
+ *
+ * @package FC_Core
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Áreas que puede abrir el usuario, con sus módulos.
+ *
+ * @return array Clave => array( label, modules ).
+ */
+function fcc_modules_visible_areas() {
+	$out = array();
+
+	foreach ( fcc_module_categories() as $area => $label ) {
+		$modules = fcc_category_modules( $area );
+
+		if ( ( $modules || 'web' === $area ) && current_user_can( fcc_section_capability( $area ) ) ) {
+			$out[ $area ] = array(
+				'label'   => $label,
+				'modules' => $modules,
+			);
+		}
+	}
+
+	return $out;
+}
+
+/**
+ * Estado de un módulo para su tarjeta y su ficha.
+ *
+ * @param string $key    Clave.
+ * @param array  $module Campos.
+ * @return array array( level, html ).
+ */
+function fcc_module_state( $key, $module ) {
+	$alerts = fcc_module_alerts( $key );
+
+	if ( $alerts ) {
+		return array( 'warn', $alerts[0] );
+	}
+
+	$on = ! empty( $module['always'] ) || fcc_module_enabled( $key );
+
+	if ( ! $on ) {
+		return array( 'off', esc_html__( 'Apagado', 'fc-core' ) );
+	}
+
+	if ( fcc_module_active( $key ) && ! empty( $module['status'] ) && function_exists( $module['status'] ) ) {
+		$status = wp_kses_post( (string) call_user_func( $module['status'] ) );
+
+		if ( '' !== $status ) {
+			return array( 'ok', $status );
+		}
+	}
+
+	return array( 'ok', ! empty( $module['always'] ) ? esc_html__( 'Siempre disponible', 'fc-core' ) : esc_html__( 'Encendido', 'fc-core' ) );
+}
+
+/**
+ * Pinta FC Core > Módulos (catálogo o ficha).
+ */
+function fcc_modules_render() {
+	if ( ! current_user_can( 'fcc_areas_any' ) ) {
+		return;
+	}
+
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
+	$module = isset( $_GET['modulo'] ) ? sanitize_key( wp_unslash( $_GET['modulo'] ) ) : '';
+	$ajuste = isset( $_GET['ajustes'] ) ? sanitize_key( wp_unslash( $_GET['ajustes'] ) ) : '';
+	// phpcs:enable
+
+	if ( '' !== $module ) {
+		fcc_module_detail_render( $module );
+	} elseif ( '' !== $ajuste ) {
+		fcc_settings_detail_render( $ajuste );
+	} else {
+		fcc_modules_catalog_render();
+	}
+}
+
+/**
+ * Catálogo.
+ */
+function fcc_modules_catalog_render() {
+	$areas  = fcc_modules_visible_areas();
+	$groups = fcc_module_groups();
+	$theme  = fcc_settings_theme_tabs();
+	$total  = 0;
+	$on     = 0;
+
+	foreach ( $areas as $area ) {
+		foreach ( $area['modules'] as $key => $module ) {
+			++$total;
+			$on += ( ! empty( $module['always'] ) || fcc_module_enabled( $key ) ) ? 1 : 0;
+		}
+	}
+
+	$count = sprintf(
+		/* translators: 1: número de módulos, 2: encendidos. */
+		__( '%1$d módulos · %2$d encendidos', 'fc-core' ),
+		$total,
+		$on
+	);
+
+	fcc_admin_header( __( 'Módulos', 'fc-core' ), '', array(), '<span class="fcc-count">' . esc_html( $count ) . '</span>' );
+	?>
+	<div class="fcc-toolbar">
+		<label class="screen-reader-text" for="fcc-search"><?php esc_html_e( 'Buscar módulos', 'fc-core' ); ?></label>
+		<input type="search" id="fcc-search" class="fcc-search" placeholder="<?php esc_attr_e( 'Buscar: «email», «acceso», «imagen»…', 'fc-core' ); ?>" hidden>
+		<div class="fcc-chips" role="group" aria-label="<?php esc_attr_e( 'Filtrar por área', 'fc-core' ); ?>">
+			<a href="#" class="fcc-chip" data-filter="" aria-pressed="true"><?php esc_html_e( 'Todos', 'fc-core' ); ?></a>
+			<?php foreach ( $areas as $area => $data ) : ?>
+				<a href="#area-<?php echo esc_attr( $area ); ?>" class="fcc-chip" data-filter="<?php echo esc_attr( $area ); ?>" aria-pressed="false"><?php echo esc_html( $data['label'] ); ?></a>
+			<?php endforeach; ?>
+			<a href="#" class="fcc-chip" data-filter="avisos" aria-pressed="false" hidden><?php esc_html_e( 'Con avisos', 'fc-core' ); ?></a>
+		</div>
+	</div>
+
+	<form action="options.php" method="post" class="fcc-catalog" data-fcc-catalog>
+		<?php settings_fields( fcc_settings_page( 'modulos' ) ); ?>
+		<input type="hidden" name="fcc_modules[]" value="">
+		<p class="fcc-empty" hidden><?php esc_html_e( 'Ningún módulo coincide con la búsqueda.', 'fc-core' ); ?></p>
+
+		<?php foreach ( $areas as $area => $data ) : ?>
+			<?php
+			$by_group = array_fill_keys( array_keys( $groups ), array() ) + array( '' => array() );
+
+			foreach ( $data['modules'] as $key => $module ) {
+				$group                      = isset( $module['group'], $groups[ $module['group'] ] ) ? $module['group'] : '';
+				$by_group[ $group ][ $key ] = $module;
+			}
+
+			$by_group = array_filter( $by_group );
+			$area_on  = count( array_filter( array_keys( $data['modules'] ), 'fcc_module_counts_on' ) );
+			$extra    = 'web' === $area ? $theme : array();
+
+			if ( ! $by_group && ! $extra ) {
+				continue;
+			}
+			?>
+			<section class="fcc-area" id="area-<?php echo esc_attr( $area ); ?>" data-area="<?php echo esc_attr( $area ); ?>">
+				<h2>
+					<?php echo esc_html( $data['label'] ); ?>
+					<?php if ( $data['modules'] ) : ?>
+						<span class="fcc-count">
+							<?php
+							/* translators: 1: encendidos, 2: total. */
+							echo esc_html( sprintf( __( '%1$d de %2$d', 'fc-core' ), $area_on, count( $data['modules'] ) ) );
+							?>
+						</span>
+					<?php endif; ?>
+				</h2>
+				<?php foreach ( $by_group as $group => $modules ) : ?>
+					<div class="fcc-group">
+						<?php if ( '' !== $group && count( $by_group ) > 1 ) : ?>
+							<h3><?php echo esc_html( $groups[ $group ] ); ?></h3>
+						<?php endif; ?>
+						<div class="fcc-grid">
+							<?php
+							foreach ( $modules as $key => $module ) {
+								fcc_module_card( $key, $module, $area );
+							}
+							?>
+						</div>
+					</div>
+				<?php endforeach; ?>
+				<?php if ( $extra ) : ?>
+					<div class="fcc-group">
+						<h3><?php esc_html_e( 'Ajustes del tema', 'fc-core' ); ?></h3>
+						<div class="fcc-grid">
+							<?php foreach ( $extra as $tab => $label ) : ?>
+								<article class="fcc-card" data-area="web" data-search="<?php echo esc_attr( fcc_lower( $label . ' tema ajustes' ) ); ?>">
+									<div class="fcc-card-top"><h4><a href="<?php echo esc_url( fcc_settings_url( '', FC_CORE_GENERAL_TAB === $tab ? '' : $tab ) ); ?>"><?php echo esc_html( $label ); ?></a></h4></div>
+									<p><?php esc_html_e( 'Opciones propias del tema de esta web.', 'fc-core' ); ?></p>
+									<div class="fcc-card-foot">
+										<?php echo fcc_admin_state( 'ok', esc_html__( 'Del tema', 'fc-core' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado en la función. ?>
+										<a href="<?php echo esc_url( fcc_settings_url( '', FC_CORE_GENERAL_TAB === $tab ? '' : $tab ) ); ?>"><?php esc_html_e( 'Ajustes', 'fc-core' ); ?></a>
+									</div>
+								</article>
+							<?php endforeach; ?>
+						</div>
+					</div>
+				<?php endif; ?>
+			</section>
+		<?php endforeach; ?>
+
+		<div class="fcc-savebar" data-fcc-savebar>
+			<span><?php esc_html_e( 'Hay cambios sin guardar.', 'fc-core' ); ?></span>
+			<?php submit_button( __( 'Guardar cambios', 'fc-core' ), 'primary', 'submit', false ); ?>
+		</div>
+	</form>
+	<?php
+	fcc_admin_footer();
+}
+
+/**
+ * ¿Cuenta como encendido? (para los contadores).
+ *
+ * @param string $key Clave del módulo.
+ * @return bool
+ */
+function fcc_module_counts_on( $key ) {
+	$modules = fcc_modules();
+
+	return ! empty( $modules[ $key ]['always'] ) || fcc_module_enabled( $key );
+}
+
+/**
+ * Minúsculas sin tildes, para el buscador.
+ *
+ * @param string $text Texto.
+ * @return string
+ */
+function fcc_lower( $text ) {
+	return strtolower( remove_accents( wp_strip_all_tags( $text ) ) );
+}
+
+/**
+ * Tarjeta de un módulo en el catálogo.
+ *
+ * @param string $key    Clave.
+ * @param array  $module Campos.
+ * @param string $area   Área.
+ */
+function fcc_module_card( $key, $module, $area ) {
+	list( $level, $state ) = fcc_module_state( $key, $module );
+
+	$on     = fcc_module_enabled( $key );
+	$search = fcc_lower( $module['label'] . ' ' . $module['description'] . ' ' . implode( ' ', isset( $module['details'] ) ? (array) $module['details'] : array() ) . ' ' . $key );
+	$link   = fcc_module_card_link( $key, $module );
+	?>
+	<article class="fcc-card<?php echo $on || ! empty( $module['always'] ) ? '' : ' is-off'; ?>" data-area="<?php echo esc_attr( $area ); ?>" data-search="<?php echo esc_attr( $search ); ?>"<?php echo 'warn' === $level ? ' data-warn="1"' : ''; ?>>
+		<div class="fcc-card-top">
+			<h4><a href="<?php echo esc_url( fcc_module_url( $key ) ); ?>"><?php echo esc_html( $module['label'] ); ?></a></h4>
+			<?php if ( ! empty( $module['always'] ) ) : ?>
+				<span class="fcc-pill"><?php esc_html_e( 'Siempre', 'fc-core' ); ?></span>
+			<?php else : ?>
+				<input type="hidden" name="fcc_modules_scope[]" value="<?php echo esc_attr( $key ); ?>">
+				<label class="fcc-switch">
+					<input type="checkbox" name="fcc_modules[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $on ); ?>>
+					<span class="fcc-switch-ui" aria-hidden="true"></span>
+					<span class="screen-reader-text">
+						<?php
+						/* translators: %s: módulo. */
+						echo esc_html( sprintf( __( 'Encender %s', 'fc-core' ), $module['label'] ) );
+						?>
+					</span>
+				</label>
+			<?php endif; ?>
+		</div>
+		<p><?php echo esc_html( $module['description'] ); ?></p>
+		<div class="fcc-card-foot">
+			<?php echo fcc_admin_state( $level, $state ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado en fcc_module_state(). ?>
+			<a href="<?php echo esc_url( $link[0] ); ?>"><?php echo esc_html( $link[1] ); ?></a>
+		</div>
+	</article>
+	<?php
+}
+
+/**
+ * Enlace del pie de la tarjeta: ajustes, pantalla propia o «Qué hace».
+ *
+ * @param string $key    Clave.
+ * @param array  $module Campos.
+ * @return array array( url, texto ).
+ */
+function fcc_module_card_link( $key, $module ) {
+	$active = fcc_module_active( $key );
+
+	if ( $active && ! empty( $module['link'] ) && is_array( $module['link'] ) ) {
+		return array( $module['link'][0], $module['link'][1] );
+	}
+
+	if ( $active && ( ! empty( $module['settings'] ) || ! empty( $module['screen'] ) ) ) {
+		return array( fcc_module_url( $key ), __( 'Ajustes', 'fc-core' ) );
+	}
+
+	return array( fcc_module_url( $key ), __( 'Qué hace', 'fc-core' ) );
+}
+
+/**
+ * Ficha de un módulo.
+ *
+ * @param string $key Clave.
+ */
+function fcc_module_detail_render( $key ) {
+	$modules = fcc_modules();
+
+	if ( ! isset( $modules[ $key ] ) ) {
+		fcc_admin_header( __( 'Módulo no encontrado', 'fc-core' ), '', array( __( 'Módulos', 'fc-core' ) => fcc_admin_url( 'modulos' ) ) );
+		fcc_admin_footer();
+		return;
+	}
+
+	$module = $modules[ $key ];
+	$area   = fcc_module_category( $key );
+
+	if ( ! current_user_can( fcc_section_capability( $area ) ) ) {
+		wp_die( esc_html__( 'No tienes permiso para ver este módulo.', 'fc-core' ), 403 );
+	}
+
+	$areas  = fcc_module_categories();
+	$on     = ! empty( $module['always'] ) || fcc_module_enabled( $key );
+	$active = fcc_module_active( $key );
+	$alerts = fcc_module_alerts( $key );
+	$tabs   = fcc_settings_tabs();
+
+	list( $level, $state ) = fcc_module_state( $key, $module );
+
+	$crumb = array(
+		__( 'Módulos', 'fc-core' ) => fcc_admin_url( 'modulos' ),
+		$areas[ $area ]           => fcc_admin_url( 'modulos' ) . '#area-' . $area,
+	);
+
+	fcc_admin_header( $module['label'], '', $crumb, '<span class="fcc-pill">' . esc_html( $areas[ $area ] ) . '</span>' );
+	?>
+	<div class="fcc-detail">
+		<div class="fcc-detail-main">
+			<?php foreach ( $alerts as $alert ) : ?>
+				<div class="notice notice-warning inline"><p><?php echo wp_kses_post( $alert ); ?></p></div>
+			<?php endforeach; ?>
+
+			<?php if ( empty( $module['always'] ) ) : ?>
+				<form action="options.php" method="post" class="fcc-panel fcc-toggle">
+					<?php settings_fields( fcc_settings_page( 'modulos' ) ); ?>
+					<input type="hidden" name="fcc_modules_scope[]" value="<?php echo esc_attr( $key ); ?>">
+					<input type="hidden" name="fcc_modules[]" value="<?php echo esc_attr( $on ? '' : $key ); ?>">
+					<p>
+						<?php echo fcc_admin_state( $on ? 'ok' : 'off', $on ? esc_html__( 'Encendido en esta web.', 'fc-core' ) : esc_html__( 'Apagado en esta web.', 'fc-core' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado. ?>
+					</p>
+					<?php submit_button( $on ? __( 'Apagar', 'fc-core' ) : __( 'Encender', 'fc-core' ), $on ? 'secondary' : 'primary', 'submit', false ); ?>
+				</form>
+			<?php endif; ?>
+
+			<?php if ( $active && ! empty( $module['settings'] ) && isset( $tabs[ $module['settings'] ] ) ) : ?>
+				<div class="fcc-panel">
+					<h2><?php esc_html_e( 'Ajustes', 'fc-core' ); ?></h2>
+					<?php fcc_settings_form( $module['settings'] ); ?>
+				</div>
+			<?php elseif ( ! $on && ( ! empty( $module['settings'] ) || ! empty( $module['screen'] ) ) ) : ?>
+				<div class="fcc-panel"><p class="fcc-muted"><?php esc_html_e( 'Enciende el módulo para ver sus ajustes. Si lo tenías antes, se conservan.', 'fc-core' ); ?></p></div>
+			<?php endif; ?>
+
+			<?php if ( $active && ! empty( $module['screen'] ) && function_exists( $module['screen'] ) ) : ?>
+				<div class="fcc-panel">
+					<?php call_user_func( $module['screen'] ); ?>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( $active && ! empty( $module['link'] ) && is_array( $module['link'] ) ) : ?>
+				<p><a class="button" href="<?php echo esc_url( $module['link'][0] ); ?>"><?php echo esc_html( $module['link'][1] ); ?></a></p>
+			<?php endif; ?>
+		</div>
+
+		<aside class="fcc-detail-side">
+			<div class="fcc-panel">
+				<h2><?php esc_html_e( 'Estado', 'fc-core' ); ?></h2>
+				<p><?php echo fcc_admin_state( $level, $state ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado en fcc_module_state(). ?></p>
+			</div>
+			<div class="fcc-panel">
+				<h2><?php esc_html_e( 'Qué hace', 'fc-core' ); ?></h2>
+				<p><?php echo esc_html( $module['description'] ); ?></p>
+				<?php if ( ! empty( $module['details'] ) ) : ?>
+					<ul class="fcc-list">
+						<?php foreach ( (array) $module['details'] as $line ) : ?>
+							<li><?php echo esc_html( $line ); ?></li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+			</div>
+			<?php
+			/**
+			 * Paneles de la columna lateral de la ficha de un módulo (por ejemplo, su actividad).
+			 *
+			 * @param string $key    Clave del módulo.
+			 * @param array  $module Campos del módulo.
+			 */
+			do_action( 'fcc_module_detail_side', $key, $module );
+			?>
+		</aside>
+	</div>
+	<?php
+	fcc_admin_footer();
+}
+
+/**
+ * Ficha de una pestaña de ajustes del tema.
+ *
+ * @param string $tab Clave de la pestaña (FC_CORE_GENERAL_TAB, la general).
+ */
+function fcc_settings_detail_render( $tab ) {
+	$tabs = fcc_settings_theme_tabs();
+
+	if ( ! isset( $tabs[ $tab ] ) ) {
+		$module = fcc_settings_tab_module( $tab );
+
+		if ( '' !== $module ) {
+			fcc_module_detail_render( $module );
+			return;
+		}
+
+		fcc_admin_header( __( 'Ajustes no encontrados', 'fc-core' ), '', array( __( 'Módulos', 'fc-core' ) => fcc_admin_url( 'modulos' ) ) );
+		fcc_admin_footer();
+		return;
+	}
+
+	if ( ! current_user_can( fcc_section_capability( 'web' ) ) ) {
+		wp_die( esc_html__( 'No tienes permiso para ver estos ajustes.', 'fc-core' ), 403 );
+	}
+
+	$crumb = array(
+		__( 'Módulos', 'fc-core' ) => fcc_admin_url( 'modulos' ),
+		__( 'Web', 'fc-core' )     => fcc_admin_url( 'modulos' ) . '#area-web',
+	);
+
+	fcc_admin_header( $tabs[ $tab ], '', $crumb, '<span class="fcc-pill">' . esc_html__( 'Tema', 'fc-core' ) . '</span>' );
+	echo '<div class="fcc-panel fcc-panel-wide">';
+	fcc_settings_form( FC_CORE_GENERAL_TAB === $tab ? '' : $tab );
+	echo '</div>';
+	fcc_admin_footer();
+}

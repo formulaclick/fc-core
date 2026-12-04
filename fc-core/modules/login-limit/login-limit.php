@@ -264,45 +264,191 @@ function fcc_login_limit_locked() {
 }
 
 /**
- * Línea de estado en la pestaña Seguridad, con enlace para desbloquear.
+ * Línea de estado en su tarjeta.
  *
  * @return string HTML.
  */
 function fcc_login_limit_status() {
-	$ip     = fcc_client_ip();
 	$locked = fcc_login_limit_locked();
 	$text   = $locked
 		/* translators: %d: número de IP. */
 		? sprintf( _n( '%d IP bloqueada ahora.', '%d IP bloqueadas ahora.', count( $locked ), 'fc-core' ), count( $locked ) )
 		: __( 'Ninguna IP bloqueada ahora.', 'fc-core' );
 
-	if ( $locked ) {
-		$url  = wp_nonce_url( admin_url( 'admin-post.php?action=fcc_login_limit_unlock' ), 'fcc_login_limit_unlock' );
-		$text = esc_html( $text ) . ' <a href="' . esc_url( $url ) . '">' . esc_html__( 'Desbloquear todas', 'fc-core' ) . '</a>';
-	} else {
-		$text = esc_html( $text );
-	}
-
-	if ( ! fcc_ip_is_public( $ip ) ) {
-		/* translators: %s: IP. */
-		$text .= ' ' . esc_html( sprintf( __( 'Aviso: la IP que ve la web es %s (privada). Sin la IP real no se bloquea nada; define FC_CORE_IP_HEADER en wp-config.php.', 'fc-core' ), $ip ) );
-	}
-
-	return $text;
+	return esc_html( $text ) . ' <a href="' . esc_url( fcc_logs_url( 'registro-accesos' ) ) . '">' . esc_html__( 'Ver', 'fc-core' ) . '</a>';
 }
 
 /**
- * Desbloquea todas las IP.
+ * Aviso: la web no ve la IP real de los visitantes (detrás de un proxy).
+ *
+ * @return string
+ */
+function fcc_login_limit_alert() {
+	$ip = fcc_client_ip();
+
+	if ( fcc_ip_is_public( $ip ) ) {
+		return '';
+	}
+
+	/* translators: %s: IP. */
+	return esc_html( sprintf( __( 'La IP que ve la web es %s (privada). Sin la IP real no se bloquea nada; define FC_CORE_IP_HEADER en wp-config.php.', 'fc-core' ), $ip ) );
+}
+
+/**
+ * Cifra de la portada.
+ *
+ * @param array $cards Cifras.
+ * @return array
+ */
+function fcc_login_limit_dashboard_card( $cards ) {
+	$locked = count( fcc_login_limit_locked() );
+	$ips    = count( fcc_login_limit_data() );
+
+	$cards['accesos'] = array(
+		'label' => __( 'Accesos bloqueados ahora', 'fc-core' ),
+		/* translators: %d: número de IP. */
+		'value' => sprintf( _n( '%d IP', '%d IP', $locked, 'fc-core' ), $locked ),
+		/* translators: %d: número de IP. */
+		'note'  => sprintf( _n( '%d IP con fallos en las últimas 24 horas.', '%d IP con fallos en las últimas 24 horas.', $ips, 'fc-core' ), $ips ),
+		'url'   => fcc_logs_url( 'registro-accesos' ),
+		'link'  => __( 'Ver', 'fc-core' ),
+		'level' => $locked ? 'warn' : 'ok',
+		'cap'   => fcc_section_capability( 'registro-accesos' ),
+	);
+
+	return $cards;
+}
+add_filter( 'fcc_dashboard_cards', 'fcc_login_limit_dashboard_card', 30 );
+
+/**
+ * Pestaña «Accesos» en FC Core > Registros.
+ *
+ * @param array $tabs Registros.
+ * @return array
+ */
+function fcc_login_limit_log_tab( $tabs ) {
+	$tabs['registro-accesos'] = array(
+		'label'  => __( 'Accesos', 'fc-core' ),
+		'render' => 'fcc_login_limit_render',
+		'badge'  => function () {
+			return count( fcc_login_limit_locked() );
+		},
+	);
+
+	return $tabs;
+}
+add_filter( 'fcc_log_tabs', 'fcc_login_limit_log_tab', 30 );
+
+/**
+ * Enlace para desbloquear una IP (o todas).
+ *
+ * @param string $ip IP, o cadena vacía para todas.
+ * @return string
+ */
+function fcc_login_limit_unlock_url( $ip = '' ) {
+	$args = array( 'action' => 'fcc_login_limit_unlock' );
+
+	if ( '' !== $ip ) {
+		$args['ip'] = $ip;
+	}
+
+	return wp_nonce_url( add_query_arg( $args, admin_url( 'admin-post.php' ) ), 'fcc_login_limit_unlock' );
+}
+
+/**
+ * Pinta la pestaña: IP con fallos en las últimas 24 horas.
+ */
+function fcc_login_limit_render() {
+	if ( ! current_user_can( fcc_section_capability( 'registro-accesos' ) ) ) {
+		return;
+	}
+
+	$rules = fcc_login_limit_rules();
+	$data  = fcc_login_limit_data();
+	$now   = time();
+
+	uasort(
+		$data,
+		function ( $a, $b ) {
+			return (int) $b['last'] - (int) $a['last'];
+		}
+	);
+	?>
+	<p class="description">
+		<?php
+		echo esc_html(
+			sprintf(
+				/* translators: 1: intentos, 2: minutos. */
+				__( 'IP con contraseñas fallidas en las últimas 24 horas. Con %1$d fallos en %2$d minutos, la IP no puede entrar durante un rato, que se dobla si insiste.', 'fc-core' ),
+				(int) $rules['attempts'],
+				(int) round( $rules['window'] / MINUTE_IN_SECONDS )
+			)
+		);
+		?>
+	</p>
+	<?php if ( fcc_login_limit_locked() ) : ?>
+		<p><a class="button" href="<?php echo esc_url( fcc_login_limit_unlock_url() ); ?>"><?php esc_html_e( 'Desbloquear todas', 'fc-core' ); ?></a></p>
+	<?php endif; ?>
+	<table class="widefat striped">
+		<thead>
+			<tr>
+				<th><?php esc_html_e( 'IP', 'fc-core' ); ?></th>
+				<th><?php esc_html_e( 'Último intento', 'fc-core' ); ?></th>
+				<th><?php esc_html_e( 'Fallos seguidos', 'fc-core' ); ?></th>
+				<th><?php esc_html_e( 'Bloqueos hoy', 'fc-core' ); ?></th>
+				<th><?php esc_html_e( 'Estado', 'fc-core' ); ?></th>
+			</tr>
+		</thead>
+		<tbody>
+			<?php if ( ! $data ) : ?>
+				<tr><td colspan="5"><?php esc_html_e( 'Ningún fallo en las últimas 24 horas.', 'fc-core' ); ?></td></tr>
+			<?php endif; ?>
+			<?php foreach ( $data as $ip => $row ) : ?>
+				<?php $locked = (int) $row['until'] > $now; ?>
+				<tr>
+					<td><?php echo esc_html( (string) $ip ); ?></td>
+					<td><?php echo esc_html( wp_date( 'd/m/Y H:i', (int) $row['last'] ) ); ?></td>
+					<td><?php echo esc_html( (string) (int) $row['count'] ); ?></td>
+					<td><?php echo esc_html( (string) (int) $row['locks'] ); ?></td>
+					<td>
+						<?php if ( $locked ) : ?>
+							<?php
+							/* translators: %s: hora. */
+							echo fcc_admin_state( 'error', esc_html( sprintf( __( 'Bloqueada hasta las %s', 'fc-core' ), wp_date( 'H:i', (int) $row['until'] ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado.
+							?>
+							· <a href="<?php echo esc_url( fcc_login_limit_unlock_url( (string) $ip ) ); ?>"><?php esc_html_e( 'Desbloquear', 'fc-core' ); ?></a>
+						<?php else : ?>
+							<?php echo fcc_admin_state( 'ok', esc_html__( 'Puede entrar', 'fc-core' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado. ?>
+						<?php endif; ?>
+					</td>
+				</tr>
+			<?php endforeach; ?>
+		</tbody>
+	</table>
+	<?php
+}
+
+/**
+ * Desbloquea una IP o todas.
  */
 function fcc_login_limit_unlock() {
-	if ( ! current_user_can( fcc_section_capability( fcc_module_tab( 'seguridad' ) ) ) ) {
+	if ( ! current_user_can( fcc_section_capability( 'registro-accesos' ) ) && ! current_user_can( fcc_section_capability( 'seguridad' ) ) ) {
 		wp_die( esc_html__( 'No tienes permiso para hacer esto.', 'fc-core' ), 403 );
 	}
 
 	check_admin_referer( 'fcc_login_limit_unlock' );
-	delete_option( FC_CORE_LOGIN_LIMIT_OPTION );
 
-	wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
+	$ip = isset( $_GET['ip'] ) ? sanitize_text_field( wp_unslash( $_GET['ip'] ) ) : '';
+
+	if ( '' === $ip ) {
+		delete_option( FC_CORE_LOGIN_LIMIT_OPTION );
+	} else {
+		$data = fcc_login_limit_data();
+		unset( $data[ $ip ] );
+		fcc_login_limit_save( $data );
+	}
+
+	wp_safe_redirect( wp_get_referer() ? wp_get_referer() : fcc_logs_url( 'registro-accesos' ) );
 	exit;
 }
 add_action( 'admin_post_fcc_login_limit_unlock', 'fcc_login_limit_unlock' );

@@ -213,3 +213,15 @@ function fcc_htaccess_status() {
 
 	return 'ok' === $result ? __( 'Reglas puestas en .htaccess.', 'fc-core' ) : '';
 }
+
+/**
+ * Aviso de los módulos que escriben en .htaccess, si las reglas no están puestas.
+ *
+ * @return string
+ */
+function fcc_htaccess_alert() {
+	$state  = get_option( 'fcc_htaccess', array() );
+	$result = is_array( $state ) && isset( $state['result'] ) ? $state['result'] : '';
+
+	return in_array( $result, array( 'server', 'write' ), true ) || ! fcc_htaccess_supported() ? fcc_htaccess_status() : '';
+}

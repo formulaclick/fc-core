@@ -575,3 +575,16 @@ function fcc_maintenance_init() {
 	add_action( 'admin_bar_menu', 'fcc_maintenance_admin_bar', 100 );
 }
 add_action( 'after_setup_theme', 'fcc_maintenance_init' );
+
+/**
+ * Línea de estado en su tarjeta.
+ *
+ * @return string
+ */
+function fcc_maintenance_status() {
+	$modes = fcc_maintenance_modes();
+	$mode  = fcc_maintenance_mode();
+
+	/* translators: %s: modo. */
+	return '' === $mode ? esc_html__( 'Desactivado: la web está publicada.', 'fc-core' ) : esc_html( sprintf( __( 'Activo: %s.', 'fc-core' ), $modes[ $mode ] ) );
+}

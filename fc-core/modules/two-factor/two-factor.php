@@ -656,3 +656,39 @@ add_action( 'edit_user_profile', 'fcc_2fa_profile' );
 add_action( 'user_profile_update_errors', 'fcc_2fa_profile_save', 10, 3 );
 add_action( 'admin_enqueue_scripts', 'fcc_2fa_profile_assets' );
 add_action( 'admin_notices', 'fcc_2fa_admin_notice' );
+
+/**
+ * Aviso en FC Core > Inicio: administradores sin la doble autenticación.
+ *
+ * @param array $alerts Avisos.
+ * @return array
+ */
+function fcc_2fa_dashboard_alert( $alerts ) {
+	$missing = array();
+
+	foreach ( get_users( array( 'role' => 'administrator', 'fields' => array( 'ID', 'user_login' ) ) ) as $user ) {
+		if ( '' === fcc_2fa_method( (int) $user->ID ) ) {
+			$missing[] = $user->user_login;
+		}
+	}
+
+	if ( $missing ) {
+		$alerts[] = array(
+			'text'  => esc_html(
+				sprintf(
+					/* translators: 1: número, 2: usuarios. */
+					_n( '%1$d administrador sin doble autenticación: %2$s.', '%1$d administradores sin doble autenticación: %2$s.', count( $missing ), 'fc-core' ),
+					count( $missing ),
+					implode( ', ', $missing )
+				)
+			),
+			'url'   => admin_url( 'users.php?role=administrator' ),
+			'link'  => __( 'Ver usuarios', 'fc-core' ),
+			'level' => 'warn',
+			'cap'   => fcc_section_capability( 'seguridad' ),
+		);
+	}
+
+	return $alerts;
+}
+add_filter( 'fcc_dashboard_alerts', 'fcc_2fa_dashboard_alert' );

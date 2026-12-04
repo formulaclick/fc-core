@@ -1,9 +1,10 @@
 <?php
 /**
- * Página «Ajustes de la web»: opciones que puede cambiar el cliente, en pestañas.
+ * Ajustes de FC Core: opciones que puede cambiar el cliente, en «pestañas».
  *
- * Cada módulo de FC Core pone su pestaña y el tema de la web puede añadir las
- * suyas con el filtro fcc_settings_tabs. Cada pestaña es
+ * Cada módulo con opciones tiene su pestaña, que se ve dentro de su ficha (FC Core >
+ * Módulos). El tema de la web puede añadir las suyas con el filtro fcc_settings_tabs:
+ * salen como fichas sueltas en el área «Web». Cada pestaña es
  * una página de la API de ajustes de WordPress, cuyo identificador da
  * fcc_settings_page( 'pestaña' ) y sirve también de grupo de opciones.
  * Ejemplo en el functions.php del tema:
@@ -87,25 +88,104 @@ function fcc_settings_capability() {
 }
 
 /**
- * URL de la página de ajustes, en una pestaña y con un ancla opcionales. Para
- * que el ancla funcione, la sección se registra con 'before_section' =>
- * '<div id="...">' y 'after_section' => '</div>' (sexto argumento de
- * add_settings_section()).
+ * URL de una pestaña de ajustes: la ficha del módulo que la usa o, si es del
+ * tema, su propia ficha dentro de «Módulos». Con un ancla opcional; para que
+ * funcione, la sección se registra con 'before_section' => '<div id="...">' y
+ * 'after_section' => '</div>' (sexto argumento de add_settings_section()).
  *
  * @param string $section ID de la sección a la que saltar (opcional).
- * @param string $tab     Clave de la pestaña (opcional).
+ * @param string $tab     Clave de la pestaña (opcional; sin ella, la general).
  * @return string
  */
 function fcc_settings_url( $section = '', $tab = '' ) {
-	$args = array( 'page' => FC_CORE_SETTINGS_SLUG );
-
-	if ( '' !== $tab ) {
-		$args['tab'] = sanitize_key( $tab );
-	}
-
-	$url = add_query_arg( $args, admin_url( 'admin.php' ) );
+	$tab    = sanitize_key( $tab );
+	$module = '' !== $tab ? fcc_settings_tab_module( $tab ) : '';
+	$url    = '' !== $module ? fcc_module_url( $module ) : fcc_admin_url( 'modulos', array( 'ajustes' => '' !== $tab ? $tab : FC_CORE_GENERAL_TAB ) );
 
 	return '' !== $section ? $url . '#' . rawurlencode( $section ) : $url;
+}
+
+/**
+ * Clave de la pestaña general en las URL (la general no tiene clave propia).
+ */
+const FC_CORE_GENERAL_TAB = 'general';
+
+/**
+ * Módulo que tiene sus opciones en una pestaña.
+ *
+ * @param string $tab Clave de la pestaña.
+ * @return string Clave del módulo, o cadena vacía si es una pestaña del tema.
+ */
+function fcc_settings_tab_module( $tab ) {
+	foreach ( fcc_modules() as $key => $module ) {
+		if ( ! empty( $module['settings'] ) && $module['settings'] === $tab ) {
+			return $key;
+		}
+	}
+
+	return '';
+}
+
+/**
+ * Área de una pestaña: la del módulo que la usa, o «Web» si es del tema.
+ *
+ * @param string $tab Clave de la pestaña.
+ * @return string
+ */
+function fcc_settings_tab_area( $tab ) {
+	$module = fcc_settings_tab_module( $tab );
+
+	return '' !== $module ? fcc_module_category( $module ) : 'web';
+}
+
+/**
+ * Pestañas del tema (las que no son de ningún módulo) con opciones
+ * registradas; salen como fichas sueltas en el área «Web».
+ *
+ * @return array Clave => nombre. La general, con la clave FC_CORE_GENERAL_TAB.
+ */
+function fcc_settings_theme_tabs() {
+	global $wp_settings_sections;
+
+	$out = array();
+
+	if ( ! empty( $wp_settings_sections[ fcc_settings_page() ] ) ) {
+		$out[ FC_CORE_GENERAL_TAB ] = __( 'Ajustes generales', 'fc-core' );
+	}
+
+	foreach ( fcc_settings_tabs() as $key => $label ) {
+		if ( '' === fcc_settings_tab_module( $key ) && ! empty( $wp_settings_sections[ fcc_settings_page( $key ) ] ) ) {
+			$out[ $key ] = $label;
+		}
+	}
+
+	return $out;
+}
+
+/**
+ * Pinta el formulario de una pestaña de ajustes (dentro de una ficha).
+ *
+ * @param string $tab Clave de la pestaña ('' la general).
+ */
+function fcc_settings_form( $tab ) {
+	global $new_allowed_options;
+
+	$page = fcc_settings_page( $tab );
+	?>
+	<form action="options.php" method="post" class="fcc-settings-form">
+		<?php
+		settings_fields( $page );
+		do_settings_sections( $page );
+
+		// Sin opciones registradas (una pestaña solo informativa) no hay nada que guardar.
+		// Se mira la lista de opciones del grupo y no get_registered_settings(), que
+		// guarda un solo grupo por opción.
+		if ( ! empty( $new_allowed_options[ $page ] ) ) {
+			submit_button();
+		}
+		?>
+	</form>
+	<?php
 }
 
 /**
@@ -122,7 +202,7 @@ function fcc_register_settings() {
 	do_action( 'fcc_register_settings', fcc_settings_page() );
 
 	foreach ( array_merge( array( '' ), array_keys( fcc_settings_tabs() ) ) as $tab ) {
-		$capability = '' === $tab ? fcc_settings_capability() : fcc_section_capability( $tab );
+		$capability = fcc_section_capability( '' === $tab ? 'web' : $tab );
 
 		add_filter(
 			'option_page_capability_' . fcc_settings_page( $tab ),
@@ -133,112 +213,3 @@ function fcc_register_settings() {
 	}
 }
 add_action( 'admin_init', 'fcc_register_settings', 20 );
-
-/**
- * Icono del menú: el favicon de Formula Click (fc en un círculo) en SVG (WordPress lo pinta con los colores del
- * esquema del escritorio).
- *
- * @return string
- */
-function fcc_settings_menu_icon() {
-	return 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMCAyMCI+PHBhdGggZmlsbD0iYmxhY2siIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTEwLDBBMTAsMTAgMCAxLDEgMTAsMjBBMTAsMTAgMCAxLDEgMTAsMFogTSAzLjY5LDUuNTUgTCAzLjY5LDcuMjYgTCAyLjE3LDcuNjQgTCAyLjE3LDguNTEgTCAzLjY5LDguNTEgTCAzLjY5LDE2LjQxIEwgNS4xOSwxNi40MSBMIDUuMTksOC41MCBMIDcuODMsOC41MCBMIDcuODMsNy4zMSBMIDUuMDgsNy4zMSBMIDUuMDgsNC44NSBMIDguMzQsNC44NSBMIDguMzQsMy43IEwgNi4wMSwzLjcgQyA0LjM2LDMuNyAzLjY5LDQuMjMgMy42OSw1LjU1IE0gMTYuMzgsMTIuOTIgQyAxNi4xOSwxNC41NiAxNS4xNiwxNS40NiAxMy40NywxNS40NiBDIDExLjQzLDE1LjQ2IDEwLjQ0LDE0LjI4IDEwLjQ0LDExLjg2IEMgMTAuNDQsMTAuNjIgMTAuNzIsOS42OCAxMS4yNyw5LjA5IEMgMTEuNzgsOC41NCAxMi41NCw4LjI1IDEzLjUyLDguMjUgQyAxNS4xMCw4LjI1IDE2LjA2LDkuMDggMTYuMjksMTAuNjUgTCAxNi4zMCwxMC42NyBMIDE3LjcxLDEwLjY3IEwgMTcuNzEsMTAuNjUgQyAxNy41NSw4LjM0IDE2LjAwLDcuMDIgMTMuNDcsNy4wMiBDIDEyLjA2LDcuMDIgMTAuODksNy41MCAxMC4wOSw4LjQwIEMgOS4zMyw5LjI2IDguOTIsMTAuNDYgOC45MiwxMS44NiBDIDguOTIsMTQuODQgMTAuNjYsMTYuNyAxMy40NywxNi43MCBDIDE0Ljc4LDE2LjcwIDE1Ljg3LDE2LjMyIDE2LjY0LDE1LjU5IEMgMTcuMzYsMTQuOTMgMTcuNzcsMTQuMDAgMTcuODIsMTIuOTMgTCAxNy44MiwxMi45MCBMIDE2LjM5LDEyLjkwIEwgMTYuMzgsMTIuOTIiLz48L3N2Zz4=';
-}
-
-/**
- * Entrada en el menú del escritorio.
- */
-function fcc_settings_menu() {
-	add_menu_page(
-		__( 'FC Core', 'fc-core' ),
-		__( 'FC Core', 'fc-core' ),
-		'fcc_menu',
-		FC_CORE_SETTINGS_SLUG,
-		'fcc_settings_render',
-		fcc_settings_menu_icon(),
-		81
-	);
-
-	// Primera entrada del submenú (cuando hay registros debajo): «Ajustes».
-	add_submenu_page(
-		FC_CORE_SETTINGS_SLUG,
-		__( 'FC Core', 'fc-core' ),
-		__( 'Ajustes', 'fc-core' ),
-		'fcc_settings_any',
-		FC_CORE_SETTINGS_SLUG,
-		'fcc_settings_render'
-	);
-}
-add_action( 'admin_menu', 'fcc_settings_menu' );
-
-/**
- * Pestañas que tienen opciones registradas. La general («General») solo
- * aparece si alguien registra opciones en ella.
- *
- * @return array Clave => nombre.
- */
-function fcc_settings_visible_tabs() {
-	global $wp_settings_sections;
-
-	$tabs = array();
-
-	if ( ! empty( $wp_settings_sections[ fcc_settings_page() ] ) && current_user_can( fcc_settings_capability() ) ) {
-		$tabs[''] = __( 'General', 'fc-core' );
-	}
-
-	foreach ( fcc_settings_tabs() as $key => $label ) {
-		if ( ! empty( $wp_settings_sections[ fcc_settings_page( $key ) ] ) && current_user_can( fcc_section_capability( $key ) ) ) {
-			$tabs[ $key ] = $label;
-		}
-	}
-
-	return $tabs;
-}
-
-/**
- * Pinta la página.
- */
-function fcc_settings_render() {
-	if ( ! current_user_can( 'fcc_settings_any' ) ) {
-		return;
-	}
-
-	$tabs    = fcc_settings_visible_tabs();
-	$current = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-
-	if ( ! array_key_exists( $current, $tabs ) ) {
-		$current = (string) key( $tabs );
-	}
-
-	$page = fcc_settings_page( $current );
-	?>
-	<div class="wrap">
-		<h1><?php esc_html_e( 'FC Core', 'fc-core' ); ?></h1>
-		<?php settings_errors(); ?>
-
-		<?php if ( ! $tabs ) : ?>
-			<p><?php esc_html_e( 'Todavía no hay ajustes en esta página.', 'fc-core' ); ?></p>
-		<?php else : ?>
-				<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Secciones de ajustes', 'fc-core' ); ?>">
-					<?php foreach ( $tabs as $key => $label ) : ?>
-						<a href="<?php echo esc_url( fcc_settings_url( '', (string) $key ) ); ?>" class="nav-tab<?php echo $key === $current ? ' nav-tab-active' : ''; ?>"<?php echo $key === $current ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
-					<?php endforeach; ?>
-				</nav>
-
-			<form action="options.php" method="post">
-				<?php
-				settings_fields( $page );
-				do_settings_sections( $page );
-
-				// Sin opciones registradas (una pestaña solo informativa) no hay nada que guardar.
-				// Se mira la lista de opciones del grupo y no get_registered_settings(), que
-				// guarda un solo grupo por opción (fcc_modules se registra en varias pestañas).
-				global $new_allowed_options;
-				if ( ! empty( $new_allowed_options[ $page ] ) ) {
-					submit_button();
-				}
-				?>
-			</form>
-		<?php endif; ?>
-	</div>
-	<?php
-}

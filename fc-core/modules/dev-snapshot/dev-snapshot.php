@@ -442,28 +442,13 @@ function fcc_snapshot_restore( $confirm ) {
 }
 
 /*
- * Pantalla FC Core > Punto de partida.
+ * Pantalla, dentro de la ficha del módulo (FC Core > Módulos > Punto de partida).
  */
-
-/**
- * Entrada en el menú (solo administradores).
- */
-function fcc_snapshot_menu() {
-	add_submenu_page(
-		FC_CORE_SETTINGS_SLUG,
-		__( 'Punto de partida', 'fc-core' ),
-		__( 'Punto de partida', 'fc-core' ),
-		'manage_options',
-		'fcc-snapshot',
-		'fcc_snapshot_render'
-	);
-}
-add_action( 'admin_menu', 'fcc_snapshot_menu', 22 );
 
 /**
  * Pinta la pantalla.
  */
-function fcc_snapshot_render() {
+function fcc_snapshot_screen() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
@@ -474,8 +459,6 @@ function fcc_snapshot_render() {
 
 	delete_transient( 'fcc_snapshot_notice_' . get_current_user_id() );
 	?>
-	<div class="wrap">
-		<h1><?php esc_html_e( 'Punto de partida', 'fc-core' ); ?></h1>
 		<p class="description" style="max-width:760px"><?php esc_html_e( 'Herramienta para webs de pruebas. Guarda una foto de la web (base de datos, temas, plugins y archivos subidos) y vuelve a ella cuando quieras, por ejemplo entre dos pruebas de importación de diseño. No toca FC Core, Novamira (ni la conexión MCP), los usuarios ni los registros.', 'fc-core' ); ?></p>
 
 		<?php if ( is_array( $notice ) ) : ?>
@@ -525,7 +508,6 @@ function fcc_snapshot_render() {
 				<?php submit_button( __( 'Volver al punto de partida', 'fc-core' ), 'delete', 'submit', false ); ?>
 			</form>
 		<?php endif; ?>
-	</div>
 	<?php
 }
 
@@ -548,7 +530,7 @@ function fcc_snapshot_notice( $result, $ok ) {
 		5 * MINUTE_IN_SECONDS
 	);
 
-	wp_safe_redirect( admin_url( 'admin.php?page=fcc-snapshot' ) );
+	wp_safe_redirect( fcc_module_url( 'dev-snapshot' ) );
 	exit;
 }
 
@@ -583,7 +565,7 @@ function fcc_snapshot_handle_restore() {
 add_action( 'admin_post_fcc_snapshot_restore', 'fcc_snapshot_handle_restore' );
 
 /**
- * Línea de estado en la pestaña Herramientas.
+ * Línea de estado en su tarjeta.
  *
  * @return string HTML.
  */
@@ -594,7 +576,7 @@ function fcc_snapshot_status() {
 		? sprintf( __( 'Foto del %s.', 'fc-core' ), wp_date( 'd/m/Y H:i', (int) $manifest['created'] ) )
 		: __( 'Sin foto guardada.', 'fc-core' );
 
-	return esc_html( $text ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=fcc-snapshot' ) ) . '">' . esc_html__( 'Abrir', 'fc-core' ) . '</a>';
+	return esc_html( $text );
 }
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {

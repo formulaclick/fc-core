@@ -591,7 +591,7 @@ function fcc_legal_rgpd_shortcode( $atts ) {
 	$parts = array(
 		'<strong>' . esc_html__( 'Información básica sobre protección de datos.', 'fc-core' ) . '</strong>',
 		/* translators: %s: titular de la web. */
-		sprintf( esc_html__( 'Responsable: %s.', 'fc-core' ), fcc_legal_value( 'titular' ) ),
+		rtrim( sprintf( esc_html__( 'Responsable: %s.', 'fc-core' ), fcc_legal_value( 'titular' ) ), '.' ) . '.',
 		/* translators: %s: finalidad. */
 		sprintf( esc_html__( 'Finalidad: %s.', 'fc-core' ), esc_html( $purpose ) ),
 		esc_html__( 'Legitimación: tu consentimiento.', 'fc-core' ),

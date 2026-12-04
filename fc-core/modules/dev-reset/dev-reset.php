@@ -119,9 +119,14 @@ function fcc_reset_default_recipe() {
 		$pages[] = (int) $guide->ID;
 	}
 
+	// La guía de marca también se reconoce por su plantilla.
+	foreach ( get_pages( array( 'post_status' => array( 'publish', 'private', 'draft' ), 'meta_key' => '_wp_page_template', 'meta_value' => 'page-brand-guide.php' ) ) as $page ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+		$pages[] = (int) $page->ID;
+	}
+
 	return array(
 		'plugins'  => array_values( (array) get_option( 'active_plugins', array() ) ),
-		'pages'    => array_values( array_filter( $pages ) ),
+		'pages'    => array_values( array_unique( array_filter( $pages ) ) ),
 		'snippets' => array_map( 'intval', wp_list_pluck( fcc_reset_snippets(), 'ID' ) ),
 	);
 }

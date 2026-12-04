@@ -12,6 +12,8 @@ sección es el de su release en GitHub.
   desarrollo), con un aviso en FC Core > Inicio para quitarlo en producción.
 - Reset: al acabar deja la guía de marca con el slug `brand-guide`, que es el que pinta FC Base (y el que pide
   Pencilino); si no existe, la crea privada.
+- FC Base: la guía de marca enseña cada clase aplicada (fondos, colores de texto, botones, enlaces, etiquetas,
+  tarjetas, sombras y esquinas) en vez de una lista de nombres.
 
 ## [1.6.0] - 2026-12-04
 

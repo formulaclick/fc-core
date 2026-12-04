@@ -154,12 +154,14 @@ algo en las webs (quitar o renombrar funciones, filtros u opciones). Estos últi
    ningún token de GitHub. Si se da de baja el mantenimiento, la web deja de actualizarse (el plugin sigue
    funcionando con su versión). Si se reinstala o se clona una web y el panel la tiene enlazada con otra clave,
    en Panel FC se pulsa «Olvidar la clave». El estado se ve en FC Core > Inicio, panel «Actualizaciones de FC Core».
-   Cómo hablan FC Core y el panel: cabecera de `includes/license.php`. El servidor se cambia con
+   Cómo hablan FC Core y el panel: cabecera de `includes/license.php`. El servidor es
+   `https://panel.formulaclick.com/api/fc-core/update`; se cambia (p. ej. al de staging del panel) con
    `FC_CORE_LICENSE_SERVER` o el filtro `fcc_license_server`.
 
    Webs de desarrollo y de ensayo: con `define( 'FC_GITHUB_TOKEN', 'github_pat_...' );` en `wp-config.php` (token
    de GitHub de solo lectura para este repositorio) se actualizan directamente desde GitHub, sin pasar por el panel.
-   FC Core > Inicio avisa en «Revisar» para quitarlo al pasar la web a producción.
+   La tarjeta «Actualizaciones de FC Core» de FC Core > Inicio lo avisa y tiene un botón para quitarlo de
+   `wp-config.php` al pasar la web a producción.
 
    En la web de ensayo, que se actualiza desde `develop`, se apaga con `define( 'FC_CORE_DISABLE_UPDATER', true );`.
 3. Rellenar el menú «FC Core» > Textos legales y pulsar «Crear las páginas que faltan».

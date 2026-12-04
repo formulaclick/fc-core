@@ -35,9 +35,9 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Servidor de licencias de Panel FC. Vacío mientras el panel no lo tenga.
+ * Servidor de licencias de Panel FC (el de producción). Para probar contra otro, FC_CORE_LICENSE_SERVER en wp-config.php.
  */
-const FC_CORE_LICENSE_SERVER_DEFAULT = '';
+const FC_CORE_LICENSE_SERVER_DEFAULT = 'https://panel.formulaclick.com/api/fc-core/update';
 
 /**
  * Dirección del servidor de licencias.

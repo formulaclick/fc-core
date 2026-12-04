@@ -32,6 +32,7 @@ y el escritorio avisa para desactivarlo.
 | Medios | Imágenes optimizadas al subir | JPG y PNG a WebP, máximo 1920 px, calidad 82. | Sí |
 | Medios | Tamaños de imagen a la vista | Tamaños registrados en el escritorio y miniaturas generadas en la ficha de cada imagen. | Sí |
 | Herramientas | Diagnóstico hosting | Herramientas > Diagnóstico hosting: mide load, CPU, disco, MySQL, estático, REST y portada, y dice si la lentitud es del servidor o de WordPress. | No |
+| Herramientas | Plantilla para los emails de la web | Logo, tarjeta y pie en todos los emails (los de texto pasan a HTML). Pestaña «Emails» con vista previa y email de prueba. | No |
 | Herramientas | Asunto de los emails sin caracteres raros | Quita entidades HTML («&#8211;», «&amp;») del asunto de los emails. | No |
 
 «De serie» es solo para instalaciones nuevas: en una web que ya ha guardado sus módulos, los nuevos llegan

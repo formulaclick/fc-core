@@ -19,7 +19,7 @@ Los snippets comunes de WPCode pasan a ser módulos de FC Core.
   pantalla de acceso con el diseño de Formula Click, icono de la web en el acceso y sin selector de idioma, Actualizaciones solo para Formula Click,
   Duplicar contenido, sin barra de administración en la web, sin librería de fuentes, sin gestor de enlaces, sin temas nuevos al
   actualizar, Desactivar blog, Desactivar comentarios, Imágenes optimizadas al subir,
-  Tamaños de imagen a la vista, Diagnóstico hosting, Asunto de los emails sin caracteres raros y Sesión de un año con «Recuérdame».
+  Tamaños de imagen a la vista, Diagnóstico hosting, Plantilla para los emails de la web, Asunto de los emails sin caracteres raros y Sesión de un año con «Recuérdame».
 - Arreglos respecto a los snippets: el feed del blog y la «Página de entradas» de «Deshabilitar blog» no se
   desactivaban; el mismo snippet registraba taxonomías falsas; «Duplicar» perdía barras invertidas en campos
   con JSON y dejaba duplicar contenido que el usuario no podía editar; «Tamaños de imagen» no escapaba

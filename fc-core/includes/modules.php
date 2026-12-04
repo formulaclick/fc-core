@@ -301,6 +301,21 @@ function fcc_modules() {
 			'snippet'     => array( 'fc_wpcode_imagesizes_dashboard_widget_display' ),
 		),
 		// Herramientas.
+		'email-template'   => array(
+			'label'       => __( 'Plantilla para los emails de la web', 'fc-core' ),
+			'description' => __( 'Los emails que manda la web salen con logo, el mensaje en una tarjeta y un pie con los datos de la web. Logo, color y pie se cambian en la pestaña «Emails».', 'fc-core' ),
+			'details'     => array(
+				__( 'Los emails de texto de WordPress (contraseñas, avisos…) pasan a HTML, con los enlaces clicables.', 'fc-core' ),
+				__( 'Los que ya son HTML, como los de Gravity Forms, se meten dentro de la plantilla tal cual.', 'fc-core' ),
+				__( 'Los que traen su propio diseño completo (WooCommerce, boletines…) no se tocan.', 'fc-core' ),
+				__( 'Cada email lleva también su versión en texto, para que no se marque como spam.', 'fc-core' ),
+				__( 'En la pestaña «Emails» hay una vista previa y un botón para mandarte un email de prueba.', 'fc-core' ),
+			),
+			'file'        => $dir . 'email-template/email-template.php',
+			'category'    => 'herramientas',
+			'settings'    => 'emails',
+			'default'     => false,
+		),
 		'decode-subject'   => array(
 			'label'       => __( 'Asunto de los emails sin caracteres raros', 'fc-core' ),
 			'description' => __( 'Quita del asunto de los emails que manda la web códigos como «&#8211;» o «&amp;», que salen en lugar de «–» o «&».', 'fc-core' ),

@@ -5,6 +5,8 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+- Información básica de protección de datos (`[fcc_rgpd]`): «Más información en la Política de privacidad» va en
+  una línea aparte, debajo del resto.
 - Actualizaciones solo para las webs con el mantenimiento activo en Panel FC, sin hacer nada en cada web: FC Core
   crea su propia clave y el panel la enlaza con el dominio la primera vez. La web ya no necesita el token de GitHub.
   Estado en FC Core > Inicio. (Falta la dirección del servidor de Panel FC.)

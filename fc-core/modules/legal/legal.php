@@ -598,9 +598,10 @@ function fcc_legal_rgpd_shortcode( $atts ) {
 		esc_html__( 'Destinatarios: no se ceden datos a terceros, salvo obligación legal.', 'fc-core' ),
 		/* translators: %s: email del titular. */
 		sprintf( esc_html__( 'Derechos: acceso, rectificación, supresión y otros, escribiendo a %s.', 'fc-core' ), fcc_legal_email_link( fcc_legal_data() ) ),
-		/* translators: %s: enlace a la política de privacidad. */
-		sprintf( esc_html__( 'Más información en la %s.', 'fc-core' ), $link ),
 	);
+
+	/* translators: %s: enlace a la política de privacidad. */
+	$more = sprintf( esc_html__( 'Más información en la %s.', 'fc-core' ), $link );
 
 	/**
 	 * HTML de la información básica de protección de datos del shortcode [fcc_rgpd].
@@ -608,7 +609,7 @@ function fcc_legal_rgpd_shortcode( $atts ) {
 	 * @param string $html Párrafo.
 	 * @param array  $atts Atributos del shortcode.
 	 */
-	return (string) apply_filters( 'fcc_legal_rgpd_html', '<p class="fcc-rgpd" style="font-size:0.8125em;line-height:1.5">' . implode( ' ', $parts ) . '</p>', $atts );
+	return (string) apply_filters( 'fcc_legal_rgpd_html', '<p class="fcc-rgpd" style="font-size:0.8125em;line-height:1.5">' . implode( ' ', $parts ) . '<br>' . $more . '</p>', $atts );
 }
 add_shortcode( 'fcc_rgpd', 'fcc_legal_rgpd_shortcode' );
 

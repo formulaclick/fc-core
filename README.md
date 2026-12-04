@@ -16,7 +16,6 @@ y el escritorio avisa para desactivarlo.
 | Seguridad | Límite de intentos de acceso | 5 fallos en 15 min desde una IP: bloqueo de 15 min, que se dobla si insiste (máximo un día). IP real tras Cloudflare; otro proxy, con `FC_CORE_IP_HEADER`. No afecta a REST ni MCP. | Sí |
 | Seguridad | Sin editor de archivos | Sin los editores de temas y plugins del escritorio. | Sí |
 | Seguridad | Cabeceras de seguridad | nosniff, SAMEORIGIN, Referrer-Policy y Permissions-Policy (filtro `fcc_security_headers`). | Sí |
-| Seguridad | HTTPS obligatorio en el navegador (HSTS) | `Strict-Transport-Security` de un año. Solo con el certificado bien puesto. | No |
 | Seguridad | Archivos sensibles bloqueados | Reglas en el .htaccess de la raíz (marcas «FC Core»): debug.log, readme.html, copias de wp-config, .sql, .bak, .git, .env… Solo Apache y LiteSpeed. | Sí |
 | Seguridad | Sin PHP en la carpeta de subidas | Regla en uploads/.htaccess. Solo Apache y LiteSpeed. | Sí |
 | Seguridad | Registro de actividad | FC Core > Registro de actividad: accesos, contenido, usuarios, plugins, temas, actualizaciones y ajustes, con usuario, IP y origen (API, cron). 90 días. | Sí |

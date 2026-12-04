@@ -6,9 +6,8 @@
  *   plugins del escritorio, como DISALLOW_FILE_EDIT.
  * - «Cabeceras de seguridad» (security-headers): nosniff, SAMEORIGIN,
  *   Referrer-Policy y Permissions-Policy en la web, el escritorio y el acceso.
- * - «HSTS» (hsts): obliga al navegador a usar siempre HTTPS durante un año.
  *
- * Este archivo se carga si está encendido cualquiera de los tres; cada parte
+ * Este archivo se carga si está encendido cualquiera de los dos; cada parte
  * mira si su módulo lo está.
  *
  * @package FC_Core
@@ -50,10 +49,6 @@ function fcc_security_headers() {
 			'Referrer-Policy'        => 'strict-origin-when-cross-origin',
 			'Permissions-Policy'     => 'camera=(), microphone=(), geolocation=(self)',
 		);
-	}
-
-	if ( fcc_module_active( 'hsts' ) && is_ssl() ) {
-		$headers['Strict-Transport-Security'] = 'max-age=31536000';
 	}
 
 	/**

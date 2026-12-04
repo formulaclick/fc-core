@@ -192,14 +192,6 @@ function fcc_modules() {
 			'category'    => 'seguridad',
 			'group'       => 'proteccion',
 		),
-		'hsts'             => array(
-			'label'       => __( 'HTTPS obligatorio en el navegador (HSTS)', 'fc-core' ),
-			'description' => __( 'El navegador recuerda durante un año que la web solo va por HTTPS. Enciéndelo solo cuando el certificado esté bien puesto: si caduca, la web no se podrá abrir hasta renovarlo.', 'fc-core' ),
-			'file'        => $dir . 'protection/protection.php',
-			'category'    => 'seguridad',
-			'group'       => 'proteccion',
-			'default'     => false,
-		),
 		'block-files'      => array(
 			'label'       => __( 'Archivos sensibles bloqueados', 'fc-core' ),
 			'description' => __( 'Nadie puede descargar debug.log, readme.html, license.txt, copias de wp-config, archivos .sql, .bak o .log, ni carpetas ocultas como .git o .env.', 'fc-core' ),

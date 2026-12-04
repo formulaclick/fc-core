@@ -216,6 +216,14 @@ function fcc_license_panel() {
 	<div class="fcc-panel fcc-license">
 		<h2><?php esc_html_e( 'Actualizaciones de FC Core', 'fc-core' ); ?></h2>
 		<p><?php echo fcc_admin_state( $state, esc_html( fcc_license_status_text( $license ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado. ?></p>
+		<?php fcc_license_token_result(); ?>
+		<?php if ( $token ) : ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm(<?php echo esc_attr( wp_json_encode( fcc_license_token_confirm_text() ) ); ?>);">
+				<input type="hidden" name="action" value="fcc_license_token_remove">
+				<?php wp_nonce_field( 'fcc_license_token_remove' ); ?>
+				<p><?php submit_button( __( 'Quitar el token de wp-config.php', 'fc-core' ), 'secondary', 'submit', false ); ?></p>
+			</form>
+		<?php endif; ?>
 		<?php if ( '' !== $license['message'] || '' !== $license['client'] ) : ?>
 			<p class="fcc-muted"><?php echo esc_html( trim( $license['client'] . ( '' !== $license['client'] && '' !== $license['message'] ? ' · ' : '' ) . $license['message'] ) ); ?></p>
 		<?php endif; ?>
@@ -258,6 +266,138 @@ function fcc_license_handle_check() {
 	exit;
 }
 add_action( 'admin_post_fcc_license_check', 'fcc_license_handle_check' );
+
+/**
+ * Texto de la confirmación del botón «Quitar el token».
+ *
+ * @return string
+ */
+function fcc_license_token_confirm_text() {
+	if ( '' === fcc_license_server() ) {
+		return __( 'Se quitará FC_GITHUB_TOKEN de wp-config.php. Esta versión de FC Core aún no conoce el servidor de Panel FC, así que la web dejará de recibir actualizaciones de FC Core hasta la siguiente versión. ¿Seguir?', 'fc-core' );
+	}
+
+	return __( 'Se quitará FC_GITHUB_TOKEN de wp-config.php. Desde entonces la web solo recibirá actualizaciones si tiene el mantenimiento activo en Panel FC. ¿Seguir?', 'fc-core' );
+}
+
+/**
+ * Ruta de wp-config.php, donde la busca WordPress: en la raíz o en la carpeta de arriba.
+ *
+ * @return string Ruta, o cadena vacía si no está.
+ */
+function fcc_license_wp_config_path() {
+	if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
+		return ABSPATH . 'wp-config.php';
+	}
+
+	$up = dirname( ABSPATH ) . '/wp-config.php';
+
+	return file_exists( $up ) && ! file_exists( dirname( ABSPATH ) . '/wp-settings.php' ) ? $up : '';
+}
+
+/**
+ * Quita de un wp-config.php las líneas `define( 'FC_GITHUB_TOKEN', '…' );`.
+ *
+ * Solo toca líneas que son esa instrucción completa y nada más. Si el token está
+ * definido de otra forma (varias líneas, getenv…), no cambia nada y pide hacerlo a mano.
+ * Escribe en un archivo temporal de la misma carpeta y lo cambia de golpe, para que
+ * wp-config.php nunca quede a medias.
+ *
+ * @param string $path Ruta de wp-config.php.
+ * @return string 'removed', 'missing' (no hay línea que quitar), 'manual' o 'readonly'.
+ */
+function fcc_license_token_remove_from( $path ) {
+	if ( '' === $path || ! is_readable( $path ) ) {
+		return 'manual';
+	}
+
+	$config = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- archivo local.
+	if ( false === $config ) {
+		return 'manual';
+	}
+
+	$line = '/^[ \t]*define[ \t]*\([ \t]*([\'"])FC_GITHUB_TOKEN\1[ \t]*,[ \t]*([\'"])[^\'"\r\n]*\2[ \t]*\)[ \t]*;[ \t]*(?:\/\/[^\r\n]*)?(?:\r?\n|$)/m';
+	$new  = preg_replace( $line, '', $config, -1, $count );
+
+	if ( null === $new ) {
+		return 'manual';
+	}
+
+	if ( 0 === $count ) {
+		return false === strpos( $config, 'FC_GITHUB_TOKEN' ) ? 'missing' : 'manual';
+	}
+
+	// Si aún se nombra el token en un define, está escrito de otra forma: mejor a mano.
+	if ( preg_match( '/define[ \t]*\([ \t]*[\'"]FC_GITHUB_TOKEN/', $new ) ) {
+		return 'manual';
+	}
+
+	$dir = dirname( $path );
+	if ( ! wp_is_writable( $path ) || ! wp_is_writable( $dir ) ) {
+		return 'readonly';
+	}
+
+	// Temporal con extensión .php: si alguien lo pidiera por la web, no se vería su contenido.
+	$tmp = $dir . '/wp-config-fcc-' . wp_generate_password( 12, false, false ) . '.php';
+	if ( false === file_put_contents( $tmp, $new, LOCK_EX ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- escritura atómica de wp-config.php.
+		wp_delete_file( $tmp );
+		return 'readonly';
+	}
+
+	$perms = fileperms( $path );
+	if ( false !== $perms ) {
+		chmod( $tmp, $perms & 0777 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- mismos permisos que el original.
+	}
+
+	if ( ! rename( $tmp, $path ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- cambio atómico.
+		wp_delete_file( $tmp );
+		return 'readonly';
+	}
+
+	if ( function_exists( 'opcache_invalidate' ) ) {
+		opcache_invalidate( $path, true );
+	}
+
+	return 'removed';
+}
+
+/**
+ * Botón «Quitar el token de wp-config.php».
+ */
+function fcc_license_handle_token_remove() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'No tienes permiso para hacer esto.', 'fc-core' ), 403 );
+	}
+
+	check_admin_referer( 'fcc_license_token_remove' );
+
+	$result = fcc_license_token_remove_from( fcc_license_wp_config_path() );
+
+	if ( 'removed' === $result ) {
+		delete_site_transient( 'update_plugins' );
+	}
+
+	wp_safe_redirect( fcc_admin_url( 'inicio', array( 'fcc_token' => $result ) ) );
+	exit;
+}
+add_action( 'admin_post_fcc_license_token_remove', 'fcc_license_handle_token_remove' );
+
+/**
+ * Resultado del botón «Quitar el token», en la tarjeta de actualizaciones.
+ */
+function fcc_license_token_result() {
+	$result = isset( $_GET['fcc_token'] ) ? sanitize_key( wp_unslash( $_GET['fcc_token'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$texts  = array(
+		'removed'  => array( 'ok', __( 'Token quitado de wp-config.php.', 'fc-core' ) ),
+		'missing'  => array( 'ok', __( 'wp-config.php ya no tiene el token.', 'fc-core' ) ),
+		'manual'   => array( 'error', __( 'El token está escrito de una forma que FC Core no sabe quitar sin riesgo. Bórralo a mano de wp-config.php.', 'fc-core' ) ),
+		'readonly' => array( 'error', __( 'No se puede escribir en wp-config.php. Borra a mano la línea de FC_GITHUB_TOKEN.', 'fc-core' ) ),
+	);
+
+	if ( isset( $texts[ $result ] ) ) {
+		echo '<p>' . fcc_admin_state( $texts[ $result ][0], esc_html( $texts[ $result ][1] ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado.
+	}
+}
 
 /**
  * Aviso en «Revisar» si Panel FC no da las actualizaciones a esta web.

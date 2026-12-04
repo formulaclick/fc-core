@@ -5,6 +5,10 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+- Botón «Quitar el token de wp-config.php» en la tarjeta «Actualizaciones de FC Core», para cuando una web de
+  desarrollo pasa a producción: borra la línea de `FC_GITHUB_TOKEN` y, desde entonces, la web depende de Panel FC
+  para actualizarse. Si el token está escrito de otra forma o el archivo no se puede escribir, pide hacerlo a mano.
+
 ## [1.7.0] - 2026-12-04
 
 - Información básica de protección de datos (`[fcc_rgpd]`): «Más información en la Política de privacidad» va en

@@ -408,7 +408,7 @@ function fcc_snapshot_copy( $src, $dst ) {
  * @param string $src  Origen, en la web.
  * @param string $dst  Destino, en el snapshot nuevo.
  * @param string $prev El mismo archivo en el snapshot anterior ('' si no hay).
- * @return array array( archivos, bytes nuevos ).
+ * @return array array( archivos, bytes ). Cuenta también lo enlazado: es el tamaño completo.
  */
 function fcc_snapshot_store( $src, $dst, $prev ) {
 	if ( is_link( $src ) ) {
@@ -420,7 +420,7 @@ function fcc_snapshot_store( $src, $dst, $prev ) {
 		$mtime = (int) filemtime( $src );
 
 		if ( '' !== $prev && is_file( $prev ) && ! is_link( $prev ) && (int) filesize( $prev ) === $size && (int) filemtime( $prev ) === $mtime && @link( $prev, $dst ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- si no se puede enlazar, se copia.
-			return array( 1, 0 );
+			return array( 1, $size );
 		}
 
 		copy( $src, $dst );
@@ -1507,7 +1507,7 @@ function fcc_snapshot_screen() {
 							<tr>
 								<th><?php esc_html_e( 'Snapshot', 'fc-core' ); ?></th>
 								<th><?php esc_html_e( 'Tema activo', 'fc-core' ); ?></th>
-								<th><?php esc_html_e( 'Ocupa', 'fc-core' ); ?></th>
+								<th><?php esc_html_e( 'Tamaño', 'fc-core' ); ?></th>
 								<th><span class="screen-reader-text"><?php esc_html_e( 'Acciones', 'fc-core' ); ?></span></th>
 							</tr>
 						</thead>
@@ -1544,7 +1544,7 @@ function fcc_snapshot_screen() {
 						</tbody>
 					</table>
 				</div>
-				<p class="fcc-muted fcc-snap-note"><?php esc_html_e( '«Ocupa» es lo que añade cada snapshot: lo que no cambia de uno a otro se guarda una sola vez. Antes de clonar la web con Installatron a su sitio final, pulsa «Borrar todos» para no llevártelos.', 'fc-core' ); ?></p>
+				<p class="fcc-muted fcc-snap-note"><?php esc_html_e( 'Cada snapshot está completo y no depende de los demás: puedes borrar cualquiera. Antes de clonar la web con Installatron a su sitio final, pulsa «Borrar todos» para no llevártelos.', 'fc-core' ); ?></p>
 			<?php else : ?>
 				<p class="fcc-muted"><?php esc_html_e( 'Todavía no hay ninguno.', 'fc-core' ); ?></p>
 			<?php endif; ?>
@@ -1857,11 +1857,11 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					'nombre' => $item['name'],
 					'fecha'  => wp_date( 'd/m/Y H:i', (int) $item['created'] ),
 					'estado' => $item['status'],
-					'ocupa'  => isset( $item['size'] ) ? size_format( (int) $item['size'], 1 ) : '',
+					'tamaño' => isset( $item['size'] ) ? size_format( (int) $item['size'], 1 ) : '',
 				);
 			}
 
-			WP_CLI\Utils\format_items( 'table', $rows, array( 'id', 'nombre', 'fecha', 'estado', 'ocupa' ) );
+			WP_CLI\Utils\format_items( 'table', $rows, array( 'id', 'nombre', 'fecha', 'estado', 'tamaño' ) );
 			return;
 		}
 

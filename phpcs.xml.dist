@@ -13,7 +13,7 @@
 	<rule ref="PHPCompatibilityWP"/>
 
 	<rule ref="WordPress">
-		<!-- Estilo de la casa (igual que FC Origin): plantillas con «?><?php» pegados y arrays
+		<!-- Estilo de la casa: plantillas con «?><?php» pegados y arrays
 		     cortos en una línea. Son decisiones de formato, no de seguridad ni de errores. -->
 		<exclude name="Squiz.PHP.EmbeddedPhp"/>
 		<exclude name="PEAR.Functions.FunctionCallSignature"/>

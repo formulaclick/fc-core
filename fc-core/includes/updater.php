@@ -10,13 +10,12 @@
  *
  * El repositorio es privado, así que cada web necesita en wp-config.php un
  * token de GitHub de solo lectura (fine-grained, Contents: Read-only) con
- * acceso a este repositorio. Vale el mismo token para FC Core y FC Origin:
+ * acceso a este repositorio:
  *
  *     define( 'FC_GITHUB_TOKEN', 'github_pat_...' );
  *
- * Si la web ya tiene FC_ORIGIN_GITHUB_TOKEN, se usa ese (debe dar acceso
- * también a fc-core). Sin token no se busca nada. En la web de ensayo, que se
- * actualiza desde la rama develop, se puede apagar con:
+ * Sin token no se busca nada. En la web de ensayo, que se actualiza desde la
+ * rama develop, se puede apagar con:
  *
  *     define( 'FC_CORE_DISABLE_UPDATER', true );
  *
@@ -31,13 +30,7 @@ defined( 'ABSPATH' ) || exit;
  * @return string Cadena vacía si no hay.
  */
 function fcc_github_token() {
-	foreach ( array( 'FC_GITHUB_TOKEN', 'FC_ORIGIN_GITHUB_TOKEN' ) as $constant ) {
-		if ( defined( $constant ) && is_string( constant( $constant ) ) && '' !== constant( $constant ) ) {
-			return constant( $constant );
-		}
-	}
-
-	return '';
+	return defined( 'FC_GITHUB_TOKEN' ) && is_string( FC_GITHUB_TOKEN ) ? FC_GITHUB_TOKEN : '';
 }
 
 /**

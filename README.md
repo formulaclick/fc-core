@@ -127,22 +127,14 @@ algo en las webs (quitar o renombrar funciones, filtros u opciones). Estos últi
 
 1. Subir `fc-core.zip` (de la última release) en Plugins > Añadir nuevo > Subir plugin, y activarlo.
 2. Para recibir actualizaciones, añadir a `wp-config.php` un token de GitHub de solo lectura
-   (*fine-grained*, con acceso a este repositorio y permiso **Contents: Read-only**). El mismo token
-   puede dar acceso también a fc-origin:
+   (*fine-grained*, con acceso a este repositorio y permiso **Contents: Read-only**):
 
    ```php
    define( 'FC_GITHUB_TOKEN', 'github_pat_...' );
    ```
 
-   Si la web ya tiene `FC_ORIGIN_GITHUB_TOKEN`, se usa ese. En la web de ensayo, que se actualiza
-   desde `develop`, se apaga con `define( 'FC_CORE_DISABLE_UPDATER', true );`.
+   En la web de ensayo, que se actualiza desde `develop`, se apaga con `define( 'FC_CORE_DISABLE_UPDATER', true );`.
 3. Rellenar el menú «FC Core» > Textos legales y pulsar «Crear las páginas que faltan».
-
-## Convivencia con FC Origin
-
-Los módulos usan las mismas opciones que FC Origin (`fc_maintenance*`, `fc_legal*`), así que una web
-puede pasar de FC Origin a FC Core sin perder ajustes ni textos. Si el tema activo es FC Origin, FC Core
-deja apagados el mantenimiento y los legales y avisa en el escritorio.
 
 ## Para el tema de cada web
 

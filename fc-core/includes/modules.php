@@ -8,11 +8,6 @@
  * fcc_modules (lista de claves); si la opción no existe (instalación nueva),
  * están encendidos los que tienen 'default' => true.
  *
- * Si el tema activo es FC Origin (o un hijo suyo), los módulos que el tema ya
- * trae (mantenimiento y legales) no se cargan, para que nunca haya dos haciendo
- * lo mismo, y se avisa en el escritorio. Usan las mismas opciones, así que al
- * pasar una web de FC Origin a FC Core los ajustes se conservan.
- *
  * @package FC_Core
  */
 
@@ -81,7 +76,6 @@ function fcc_category_groups( $category ) {
  * - file: archivo principal.
  * - category: área, clave de fcc_module_categories().
  * - group: clave de fcc_module_groups(); agrupa los módulos dentro de su área.
- * - origin: true si FC Origin ya lo trae (con ese tema no se carga).
  * - default: si viene encendido en una instalación nueva (por defecto, sí).
  * - snippet: funciones, clases o constantes del snippet de WPCode al que sustituye.
  *   Si alguna existe, el módulo no se carga y se avisa para desactivar el snippet.
@@ -393,7 +387,6 @@ function fcc_modules() {
 			),
 			'file'        => $dir . 'maintenance/maintenance.php',
 			'category'    => 'web',
-			'origin'      => true,
 			'always'      => true,
 			'settings'    => 'mantenimiento',
 			'status'      => 'fcc_maintenance_status',
@@ -403,7 +396,6 @@ function fcc_modules() {
 			'description' => __( 'Aviso legal, política de privacidad y política de cookies a partir de los datos del titular.', 'fc-core' ),
 			'file'        => $dir . 'legal/legal.php',
 			'category'    => 'web',
-			'origin'      => true,
 			'settings'    => 'legal',
 		),
 		'disable-blog'     => array(
@@ -556,15 +548,6 @@ function fcc_modules() {
 }
 
 /**
- * ¿Es FC Origin el tema activo (o el padre del activo)?
- *
- * @return bool
- */
-function fcc_origin_theme_active() {
-	return 'fc-origin' === get_template();
-}
-
-/**
  * Claves de los módulos encendidos en los ajustes.
  *
  * @return string[]
@@ -596,7 +579,7 @@ function fcc_default_modules() {
 }
 
 /**
- * ¿Está cargado un módulo? (encendido y sin chocar con FC Origin).
+ * ¿Está cargado un módulo? (encendido).
  *
  * @param string $key Clave del módulo.
  * @return bool
@@ -612,7 +595,7 @@ function fcc_module_active( $key ) {
 		return false;
 	}
 
-	return ! ( ! empty( $modules[ $key ]['origin'] ) && fcc_origin_theme_active() );
+	return true;
 }
 
 /**
@@ -633,10 +616,6 @@ function fcc_load_modules() {
 	}
 
 	add_action( 'after_setup_theme', 'fcc_load_snippet_modules', 1 );
-
-	if ( fcc_origin_theme_active() ) {
-		add_action( 'admin_notices', 'fcc_origin_notice' );
-	}
 
 	/**
 	 * Los módulos de FC Core ya están cargados (salvo los que sustituyen a un
@@ -721,26 +700,6 @@ function fcc_snippets_notice() {
 }
 
 /**
- * Aviso cuando el tema es FC Origin.
- */
-function fcc_origin_notice() {
-	if ( ! current_user_can( 'manage_options' ) ) {
-		return;
-	}
-
-	$screen = get_current_screen();
-
-	if ( ! $screen || ! in_array( $screen->id, array( 'plugins', 'toplevel_page_' . FC_CORE_SETTINGS_SLUG ), true ) ) {
-		return;
-	}
-
-	printf(
-		'<div class="notice notice-info"><p>%s</p></div>',
-		esc_html__( 'El tema activo es FC Origin, que ya trae el modo mantenimiento y las páginas legales. FC Core deja esos módulos apagados para no duplicarlos; los ajustes son los mismos.', 'fc-core' )
-	);
-}
-
-/**
  * Limpia la lista de módulos encendidos.
  *
  * Desde el catálogo o una ficha (options.php con el grupo de FC Core > Módulos)
@@ -780,7 +739,7 @@ function fcc_sanitize_modules( $value ) {
 }
 
 /**
- * ¿Está encendido un módulo en los ajustes? (aunque no se cargue por FC Origin o un snippet).
+ * ¿Está encendido un módulo en los ajustes? (aunque no se cargue por un snippet).
  *
  * @param string $key Clave del módulo.
  * @return bool
@@ -813,7 +772,7 @@ function fcc_modules_register_setting() {
 add_action( 'fcc_register_settings', 'fcc_modules_register_setting' );
 
 /**
- * Avisos de un módulo: snippet de WPCode activo, FC Origin y los del propio módulo.
+ * Avisos de un módulo: snippet de WPCode activo y los del propio módulo.
  *
  * @param string $key Clave del módulo.
  * @return string[] Textos (HTML sencillo).
@@ -828,10 +787,6 @@ function fcc_module_alerts( $key ) {
 	}
 
 	$on = ! empty( $module['always'] ) || fcc_module_enabled( $key );
-
-	if ( $on && ! empty( $module['origin'] ) && fcc_origin_theme_active() ) {
-		$out[] = esc_html__( 'No se carga: ahora lo pone el tema FC Origin.', 'fc-core' );
-	}
 
 	if ( $on && fcc_module_snippet( $key ) ) {
 		$out[] = esc_html__( 'No se carga: su snippet de WPCode sigue activo. Desactívalo en WPCode y el módulo se pondrá en marcha solo.', 'fc-core' );

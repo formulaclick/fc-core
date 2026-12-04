@@ -53,5 +53,4 @@ Primera versión.
 - Módulo **Páginas legales**: datos del titular, qué tiene la web, asignación y creación de las páginas
   con el texto base, etiquetas `{{...}}` y fecha de última actualización. El texto sale dentro de la
   plantilla de página del tema.
-- Actualizaciones desde las releases de GitHub con `FC_GITHUB_TOKEN` (o `FC_ORIGIN_GITHUB_TOKEN`).
-- Compatible con las opciones de FC Origin; con FC Origin activo, sus módulos equivalentes se apagan.
+- Actualizaciones desde las releases de GitHub con `FC_GITHUB_TOKEN`.

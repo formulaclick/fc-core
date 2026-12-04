@@ -48,7 +48,7 @@ function fcc_legal_docs() {
  * @return array
  */
 function fcc_legal_data() {
-	$saved = (array) get_option( 'fc_legal', array() );
+	$saved = (array) get_option( 'fcc_legal', array() );
 	$data  = wp_parse_args(
 		$saved,
 		array(
@@ -188,7 +188,7 @@ function fcc_legal_page_id( $doc ) {
 	if ( 'privacidad' === $doc ) {
 		$id = (int) get_option( 'wp_page_for_privacy_policy', 0 );
 	} else {
-		$pages = (array) get_option( 'fc_legal_pages', array() );
+		$pages = (array) get_option( 'fcc_legal_pages', array() );
 		$id    = isset( $pages[ $doc ] ) ? (int) $pages[ $doc ] : 0;
 	}
 
@@ -393,7 +393,7 @@ function fcc_legal_updated( $doc ) {
 		return get_the_modified_date( '', $id );
 	}
 
-	$dates = array_filter( array( FC_CORE_LEGAL_REVISION, (string) get_option( 'fc_legal_saved', '' ) ) );
+	$dates = array_filter( array( FC_CORE_LEGAL_REVISION, (string) get_option( 'fcc_legal_saved', '' ) ) );
 
 	return date_i18n( get_option( 'date_format' ), strtotime( max( $dates ) . ' 12:00:00' ) );
 }
@@ -552,7 +552,7 @@ add_filter( 'the_content', 'fcc_legal_filter_content', 99 );
  * Guarda la fecha en que cambian los datos (para «última actualización»).
  */
 function fcc_legal_touch() {
-	update_option( 'fc_legal_saved', current_time( 'Y-m-d' ), false );
+	update_option( 'fcc_legal_saved', current_time( 'Y-m-d' ), false );
 }
 add_action( 'add_option_fc_legal', 'fcc_legal_touch' );
 add_action( 'update_option_fc_legal', 'fcc_legal_touch' );
@@ -625,7 +625,7 @@ function fcc_legal_settings() {
 
 	register_setting(
 		$page,
-		'fc_legal',
+		'fcc_legal',
 		array(
 			'type'              => 'array',
 			'default'           => array(),
@@ -634,7 +634,7 @@ function fcc_legal_settings() {
 	);
 	register_setting(
 		$page,
-		'fc_legal_pages',
+		'fcc_legal_pages',
 		array(
 			'type'              => 'array',
 			'default'           => array(),
@@ -651,7 +651,7 @@ function fcc_legal_settings() {
 		)
 	);
 
-	add_settings_section( 'fc_legal_owner', __( 'Titular de la web', 'fc-core' ), 'fcc_legal_owner_intro', $page );
+	add_settings_section( 'fcc_legal_owner', __( 'Titular de la web', 'fc-core' ), 'fcc_legal_owner_intro', $page );
 
 	$fields = array(
 		'tipo'             => array( __( 'Tipo', 'fc-core' ), '' ),
@@ -675,27 +675,27 @@ function fcc_legal_settings() {
 		}
 
 		add_settings_field(
-			'fc_legal_' . $key,
+			'fcc_legal_' . $key,
 			$field[0],
 			'fcc_legal_field',
 			$page,
-			'fc_legal_owner',
+			'fcc_legal_owner',
 			array(
-				'label_for' => 'tipo' === $key ? '' : 'fc_legal_' . $key,
+				'label_for' => 'tipo' === $key ? '' : 'fcc_legal_' . $key,
 				'key'       => $key,
 				'class'     => $class,
 			)
 		);
 	}
 
-	add_settings_section( 'fc_legal_site', __( 'Qué tiene la web', 'fc-core' ), 'fcc_legal_site_intro', $page );
-	add_settings_field( 'fc_legal_servicios', __( 'Datos que recoge', 'fc-core' ), 'fcc_legal_field_services', $page, 'fc_legal_site' );
-	add_settings_field( 'fc_legal_terceros', __( 'Herramientas de terceros', 'fc-core' ), 'fcc_legal_field_tools', $page, 'fc_legal_site', array( 'label_for' => 'fc_legal_terceros' ) );
+	add_settings_section( 'fcc_legal_site', __( 'Qué tiene la web', 'fc-core' ), 'fcc_legal_site_intro', $page );
+	add_settings_field( 'fcc_legal_servicios', __( 'Datos que recoge', 'fc-core' ), 'fcc_legal_field_services', $page, 'fcc_legal_site' );
+	add_settings_field( 'fcc_legal_terceros', __( 'Herramientas de terceros', 'fc-core' ), 'fcc_legal_field_tools', $page, 'fcc_legal_site', array( 'label_for' => 'fcc_legal_terceros' ) );
 
-	add_settings_section( 'fc_legal_pages', __( 'Páginas', 'fc-core' ), 'fcc_legal_pages_intro', $page );
+	add_settings_section( 'fcc_legal_pages', __( 'Páginas', 'fc-core' ), 'fcc_legal_pages_intro', $page );
 
 	foreach ( fcc_legal_docs() as $doc => $label ) {
-		add_settings_field( 'fc_legal_page_' . $doc, $label, 'fcc_legal_field_page', $page, 'fc_legal_pages', array( 'label_for' => 'fc_legal_page_' . $doc, 'doc' => $doc ) );
+		add_settings_field( 'fcc_legal_page_' . $doc, $label, 'fcc_legal_field_page', $page, 'fcc_legal_pages', array( 'label_for' => 'fcc_legal_page_' . $doc, 'doc' => $doc ) );
 	}
 }
 add_action( 'fcc_register_settings', 'fcc_legal_settings' );
@@ -752,10 +752,10 @@ function fcc_legal_pages_intro() {
  */
 function fcc_legal_field( $args ) {
 	$key   = $args['key'];
-	$saved = wp_parse_args( (array) get_option( 'fc_legal', array() ), array( 'tipo' => 'empresa' ) );
+	$saved = wp_parse_args( (array) get_option( 'fcc_legal', array() ), array( 'tipo' => 'empresa' ) );
 	$value = isset( $saved[ $key ] ) ? (string) $saved[ $key ] : '';
-	$name  = 'fc_legal[' . $key . ']';
-	$id    = 'fc_legal_' . $key;
+	$name  = 'fcc_legal[' . $key . ']';
+	$id    = 'fcc_legal_' . $key;
 
 	switch ( $key ) {
 		case 'tipo':
@@ -830,7 +830,7 @@ function fcc_legal_field_services() {
 	echo '<fieldset>';
 	foreach ( $options as $key => $label ) {
 		printf(
-			'<label><input type="checkbox" name="fc_legal[%s]" value="1" %s> %s</label><br>',
+			'<label><input type="checkbox" name="fcc_legal[%s]" value="1" %s> %s</label><br>',
 			esc_attr( $key ),
 			checked( (bool) $d[ $key ], true, false ),
 			esc_html( $label )
@@ -843,10 +843,10 @@ function fcc_legal_field_services() {
  * Campo: herramientas de terceros.
  */
 function fcc_legal_field_tools() {
-	$saved = (array) get_option( 'fc_legal', array() );
+	$saved = (array) get_option( 'fcc_legal', array() );
 	$value = isset( $saved['terceros'] ) ? (string) $saved['terceros'] : 'Google Analytics (Google Ireland Limited)';
 
-	printf( '<textarea class="large-text" rows="4" id="fc_legal_terceros" name="fc_legal[terceros]">%s</textarea>', esc_textarea( $value ) );
+	printf( '<textarea class="large-text" rows="4" id="fcc_legal_terceros" name="fcc_legal[terceros]">%s</textarea>', esc_textarea( $value ) );
 	echo '<p class="description">' . esc_html__( 'Una por línea, con la empresa que la presta. Salen en la política de privacidad y en la de cookies.', 'fc-core' ) . '</p>';
 }
 
@@ -858,12 +858,12 @@ function fcc_legal_field_tools() {
 function fcc_legal_field_page( $args ) {
 	$doc  = $args['doc'];
 	$id   = fcc_legal_page_id( $doc );
-	$name = 'privacidad' === $doc ? 'wp_page_for_privacy_policy' : 'fc_legal_pages[' . $doc . ']';
+	$name = 'privacidad' === $doc ? 'wp_page_for_privacy_policy' : 'fcc_legal_pages[' . $doc . ']';
 
 	wp_dropdown_pages(
 		array(
 			'name'              => esc_attr( $name ),
-			'id'                => esc_attr( 'fc_legal_page_' . $doc ),
+			'id'                => esc_attr( 'fcc_legal_page_' . $doc ),
 			'selected'          => absint( $id ),
 			'show_option_none'  => esc_html__( '— Sin asignar —', 'fc-core' ),
 			'option_none_value' => '0',
@@ -918,10 +918,10 @@ function fcc_legal_settings_script() {
 	?>
 	<script>
 	(function () {
-		var radios = document.querySelectorAll('input[name="fc_legal[tipo]"]');
+		var radios = document.querySelectorAll('input[name="fcc_legal[tipo]"]');
 		if (!radios.length) { return; }
 		function sync() {
-			var empresa = document.querySelector('input[name="fc_legal[tipo]"]:checked').value === 'empresa';
+			var empresa = document.querySelector('input[name="fcc_legal[tipo]"]:checked').value === 'empresa';
 			document.querySelectorAll('.fc-legal-empresa').forEach(function (row) { row.classList.toggle('hidden', !empresa); });
 		}
 		radios.forEach(function (r) { r.addEventListener('change', sync); });
@@ -956,7 +956,7 @@ function fcc_legal_create_pages() {
 	check_admin_referer( 'fcc_legal_create' );
 
 	$slugs   = fcc_legal_slugs();
-	$pages   = (array) get_option( 'fc_legal_pages', array() );
+	$pages   = (array) get_option( 'fcc_legal_pages', array() );
 	$created = 0;
 
 	foreach ( fcc_legal_docs() as $doc => $title ) {
@@ -998,11 +998,11 @@ function fcc_legal_create_pages() {
 		}
 	}
 
-	update_option( 'fc_legal_pages', fcc_legal_sanitize_pages( $pages ) );
+	update_option( 'fcc_legal_pages', fcc_legal_sanitize_pages( $pages ) );
 
 	add_settings_error(
-		'fc_legal_pages',
-		'fc_legal_created',
+		'fcc_legal_pages',
+		'fcc_legal_created',
 		/* translators: %d: páginas creadas. */
 		sprintf( _n( 'Páginas legales asignadas (%d creada).', 'Páginas legales asignadas (%d creadas).', $created, 'fc-core' ), $created ),
 		'success'

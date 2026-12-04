@@ -19,7 +19,7 @@
  *
  * Antes lo ponía el snippet de WPCode «FC - [*] - Modo mantenimiento», con las
  * mismas opciones (fc_maintenance, fc_maintenance_title, fc_maintenance_text),
- * que FC Origin, así que al pasar al plugin la web sigue igual. Mientras ese
+ * así que al pasar al plugin la web sigue igual. Mientras ese
  * snippet siga activo, el plugin le deja hacer a él y avisa en el escritorio
  * para desactivarlo.
  *

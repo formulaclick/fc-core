@@ -120,6 +120,21 @@ function fcc_modules() {
 			'snippet'     => array( 'fc_login_slug' ),
 			'status'      => 'fcc_login_url_status',
 		),
+		'two-factor'       => array(
+			'label'       => __( 'Doble autenticación', 'fc-core' ),
+			'description' => __( 'Cada usuario puede activar en su perfil un segundo paso al entrar: el código de una app de autenticación o un código por email.', 'fc-core' ),
+			'details'     => array(
+				__( 'App de autenticación (Google Authenticator, Authy, 1Password…): se escanea un código QR en el perfil y al entrar se escribe el código de 6 cifras. Incluye 8 códigos de recuperación de un solo uso.', 'fc-core' ),
+				__( 'Código por email: al entrar llega un código de 6 cifras que caduca a los 10 minutos.', 'fc-core' ),
+				__( 'Tras 5 códigos incorrectos hay que volver a poner la contraseña.', 'fc-core' ),
+				__( 'Un administrador puede quitársela a otro usuario desde su perfil, por ejemplo si ha perdido el móvil.', 'fc-core' ),
+				__( 'Los administradores que no la tienen activada ven un aviso en el escritorio.', 'fc-core' ),
+				__( 'No afecta a la API REST, al MCP ni a las contraseñas de aplicación.', 'fc-core' ),
+			),
+			'file'        => $dir . 'two-factor/two-factor.php',
+			'category'    => 'seguridad',
+			'default'     => false,
+		),
 		'login-session'    => array(
 			'label'       => __( 'Sesión de un año con «Recuérdame»', 'fc-core' ),
 			'description' => __( 'Al entrar con «Recuérdame», la sesión dura un año en lugar de 14 días. Solo para webs en las que entra Formula Click, no el cliente.', 'fc-core' ),

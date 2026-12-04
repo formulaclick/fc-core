@@ -51,11 +51,11 @@ function fcc_email_logo_url() {
 		$id = (int) get_theme_mod( 'custom_logo' );
 	}
 
-	$url = $id ? (string) wp_get_attachment_image_url( $id, 'medium' ) : '';
-
-	if ( '' === $url ) {
-		$url = (string) get_site_icon_url( 128 );
+	if ( ! $id ) {
+		$id = (int) get_option( 'site_icon' );
 	}
+
+	$url = $id ? fcc_email_image_url( $id ) : '';
 
 	/**
 	 * Logo de la plantilla de emails.
@@ -63,6 +63,50 @@ function fcc_email_logo_url() {
 	 * @param string $url URL de la imagen.
 	 */
 	return (string) apply_filters( 'fcc_email_logo_url', $url );
+}
+
+/**
+ * URL de una imagen apta para email. WebP y AVIF se convierten a PNG (una vez, en
+ * uploads/fcc-email/): muchos clientes de correo no los muestran o pintan de negro
+ * la transparencia.
+ *
+ * @param int $id ID del adjunto.
+ * @return string
+ */
+function fcc_email_image_url( $id ) {
+	$url  = (string) wp_get_attachment_image_url( $id, 'medium' );
+	$mime = (string) get_post_mime_type( $id );
+
+	if ( '' === $url || ! in_array( $mime, array( 'image/webp', 'image/avif' ), true ) ) {
+		return $url;
+	}
+
+	$file    = get_attached_file( $id );
+	$uploads = wp_upload_dir();
+
+	if ( ! $file || ! file_exists( $file ) || ! empty( $uploads['error'] ) ) {
+		return $url;
+	}
+
+	$name = 'logo-' . $id . '-' . filemtime( $file ) . '.png';
+	$dir  = trailingslashit( $uploads['basedir'] ) . 'fcc-email/';
+
+	if ( ! file_exists( $dir . $name ) ) {
+		$editor = wp_get_image_editor( $file );
+
+		if ( is_wp_error( $editor ) ) {
+			return $url;
+		}
+
+		$editor->resize( 400, 400 );
+		wp_mkdir_p( $dir );
+
+		if ( is_wp_error( $editor->save( $dir . $name, 'image/png' ) ) ) {
+			return $url;
+		}
+	}
+
+	return trailingslashit( $uploads['baseurl'] ) . 'fcc-email/' . $name;
 }
 
 /**

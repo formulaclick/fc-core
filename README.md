@@ -148,12 +148,16 @@ algo en las webs (quitar o renombrar funciones, filtros u opciones). Estos últi
 ## Instalar FC Core en una web
 
 1. Subir `fc-core.zip` (de la última release) en Plugins > Añadir nuevo > Subir plugin, y activarlo.
-2. Para recibir actualizaciones, añadir a `wp-config.php` un token de GitHub de solo lectura
-   (*fine-grained*, con acceso a este repositorio y permiso **Contents: Read-only**):
+2. Para recibir actualizaciones, pegar la **licencia** de la web (se saca de Panel FC) en FC Core > Inicio,
+   panel «Licencia», y pulsar «Activar». FC Core pregunta a Panel FC con esa clave y el panel solo contesta a las
+   webs con el mantenimiento activo, con un enlace de descarga temporal: la web no guarda ningún token de GitHub. Si
+   se da de baja el mantenimiento, la web deja de actualizarse (el plugin sigue funcionando con su versión).
+   Cómo hablan FC Core y el panel: cabecera de `includes/license.php`. El servidor se cambia con
+   `FC_CORE_LICENSE_SERVER` o el filtro `fcc_license_server`.
 
-   ```php
-   define( 'FC_GITHUB_TOKEN', 'github_pat_...' );
-   ```
+   Mientras haya webs sin licencia, siguen funcionando con el token de GitHub de antes en `wp-config.php`
+   (`FC_GITHUB_TOKEN`). En cuanto una web tiene clave de licencia, el token no se usa y conviene borrarlo de su
+   `wp-config.php`.
 
    En la web de ensayo, que se actualiza desde `develop`, se apaga con `define( 'FC_CORE_DISABLE_UPDATER', true );`.
 3. Rellenar el menú «FC Core» > Textos legales y pulsar «Crear las páginas que faltan».

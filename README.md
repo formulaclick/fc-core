@@ -50,6 +50,12 @@ puede abrir cada rol. Los administradores abren siempre todo; el resto, nada sal
 pestaña puede guardar lo que hay en ella. En código, cada sección es el permiso `fcc_section_{clave}`
 (`fcc_section_capability( 'emails' )`).
 
+**Punto de partida (webs de pruebas).** Con `define( 'FC_CORE_DEV_TOOLS', true )` en wp-config aparece
+FC Core > Punto de partida: guarda una foto de la web (tablas, temas, plugins y uploads, en
+`wp-content/fcc-snapshot/` y tablas `fcsnap_*`) y vuelve a ella. No toca FC Core, Novamira ni su conexión MCP,
+los usuarios ni los registros. También `wp fcc punto-de-partida guardar|volver --dominio=…` o
+`fcc_snapshot_restore( 'dominio' )`.
+
 «De serie» es solo para instalaciones nuevas: en una web que ya ha guardado sus módulos, los nuevos llegan
 apagados.
 

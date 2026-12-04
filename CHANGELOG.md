@@ -3,6 +3,10 @@
 Formato: una sección `## [X.Y.Z] - AAAA-MM-DD` por versión, la más reciente arriba. El texto de cada
 sección es el de su release en GitHub.
 
+## [Sin publicar]
+
+- Todos los módulos vienen apagados en una instalación nueva: cada web enciende los que necesita.
+
 ## [1.1.0] - 2026-12-04
 
 Los snippets comunes de WPCode pasan a ser módulos de FC Core.

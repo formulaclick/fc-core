@@ -17,44 +17,44 @@ Además, cada **herramienta** encendida con pantalla propia (Diagnóstico hostin
 en el menú, justo después de Módulos; se enciende y apaga desde su tarjeta. El resto de funciones no añaden entradas al menú: son una tarjeta más. Los módulos que sustituyen a un snippet de WPCode no se cargan mientras el snippet siga activo,
 y el escritorio avisa para desactivarlo.
 
-| Área | Módulo | Qué hace | De serie |
-| --- | --- | --- | --- |
-| Seguridad | Endurecimiento básico | Sin versión de WordPress, sin enlaces sobrantes en la cabecera, sin forma de sacar nombres de usuario (autor, REST, sitemap, oEmbed, Rank Math), mismo error de acceso y XML-RPC apagado. | Sí |
-| Seguridad | URL de acceso propia | El acceso pasa a `/{FC_CORE_LOGIN_SLUG}/` (constante en wp-config). wp-login.php y /wp-admin/ sin sesión dan 404. Respeta Installatron, REST, AJAX y cron. | Sí (sin la constante no hace nada) |
-| Seguridad | Doble autenticación | Cada usuario elige en su perfil: app de autenticación (QR y 8 códigos de recuperación) o código por email. 5 fallos y vuelve a la contraseña. No afecta a REST, MCP ni contraseñas de aplicación. | No |
-| Seguridad | Límite de intentos de acceso | 5 fallos en 15 min desde una IP: bloqueo de 15 min, que se dobla si insiste (máximo un día). IP real tras Cloudflare; otro proxy, con `FC_CORE_IP_HEADER`. No afecta a REST ni MCP. | Sí |
-| Seguridad | Sin editor de archivos | Sin los editores de temas y plugins del escritorio. | Sí |
-| Seguridad | Cabeceras de seguridad | nosniff, SAMEORIGIN, Referrer-Policy y Permissions-Policy (filtro `fcc_security_headers`). | Sí |
-| Seguridad | Archivos sensibles bloqueados | Reglas en el .htaccess de la raíz (marcas «FC Core»): debug.log, readme.html, copias de wp-config, .sql, .bak, .git, .env… Solo Apache y LiteSpeed. | Sí |
-| Seguridad | Sin PHP en la carpeta de subidas | Regla en uploads/.htaccess. Solo Apache y LiteSpeed. | Sí |
-| Seguridad | Registro de actividad | FC Core > Registros > Actividad: accesos, contenido, usuarios, plugins, temas, actualizaciones y ajustes, con usuario, IP y origen (API, cron). 90 días. | Sí |
-| Seguridad | Sesión de un año con «Recuérdame» | Con «Recuérdame» (marcado de serie) la sesión dura un año. Solo para webs en las que entra Formula Click. | No |
-| Escritorio | Mensaje de mantenimiento Formula Click en el pie | Aviso y enlace a mantenimiento técnico en el pie del escritorio. | Sí |
-| Escritorio | Quitar el logo de WordPress de la barra | Sin el logo ni su menú en la barra de administración. | Sí |
-| Escritorio | Quitar las noticias de WordPress del escritorio | Sin la caja «Eventos y noticias de WordPress». | Sí |
-| Escritorio | Pantalla de acceso con el diseño de Formula Click | Pantalla partida: el formulario con el nombre de la web y un panel discreto «Sitio web mantenido por» Formula Click. Sin «WordPress» en la pestaña. | Sí |
-| Escritorio | Icono de la web en la pantalla de acceso | Icono o logo de la web en el acceso, enlazado a la web. | Sí |
-| Escritorio | Quitar el selector de idioma de la pantalla de acceso | Sin el desplegable de idioma en wp-login. | Sí |
-| Escritorio | Actualizaciones solo para Formula Click | Solo el usuario 1 (filtro `fcc_updates_owner_ids`) ve y hace actualizaciones e instalaciones en el escritorio. | Sí |
-| Escritorio | Cambiar el nombre de usuario | Campo «Nuevo nombre de usuario» en el perfil (solo administradores; filtro `fcc_username_capability`). Comprueba que sea válido y libre, cambia con él la URL de autor si era la suya y no cierra la sesión propia. Se apunta en el registro. | No |
-| Escritorio | Último acceso en la lista de usuarios | Columna ordenable «Último acceso» en Usuarios. Al encenderlo toma los accesos que ya tenga el registro de actividad. | Sí |
-| Escritorio | Duplicar contenido | Enlace «Duplicar» en las listas: borrador con contenido, campos y taxonomías. | Sí |
-| Escritorio | Quitar la barra de administración en la web | La barra solo sale en el escritorio. | Sí |
-| Escritorio | Quitar la librería de fuentes del editor | Las fuentes las pone el tema. | Sí |
-| Escritorio | No instalar los temas nuevos de WordPress al actualizar | Sin temas Twenty… nuevos tras cada actualización. | Sí |
-| Escritorio | Quitar el gestor de enlaces | Sin el menú «Enlaces» del escritorio. | Sí |
-| Web | Modo mantenimiento | Siempre cargado; se activa en su ficha. «Próximamente» (200) o «Mantenimiento» (503 + Retry-After), con noindex. No bloquea el escritorio, la API REST (MCP), AJAX ni cron. | Siempre |
-| Web | Páginas legales | Aviso legal, privacidad y cookies con los datos del titular y los textos de la casa. Etiquetas `{{titular}}`, `{{nif}}`… | Sí |
-| Contenido | Desactivar blog | Quita Entradas, lleva los archivos del blog a la portada y apaga su feed, sin tocar robots.txt, llms.txt, sitemaps ni REST. | No |
-| Contenido | Desactivar comentarios | Cierra y oculta comentarios y pingbacks y quita Comentarios del escritorio. | No |
-| Medios | Imágenes optimizadas al subir | JPG y PNG a WebP, máximo 1920 px, calidad 82. | Sí |
-| Medios | Nombres de archivo limpios | Al subir: minúsculas, sin tildes ni símbolos, con guiones. Conserva el nombre y no añade marca de tiempo. | Sí |
-| Medios | Nombre del contenido delante del archivo | «post-mi-entrada-foto.jpg», la taxonomía o el campo de ACF delante del nombre. | No |
-| Medios | Tamaños de imagen a la vista | Tamaños registrados en el escritorio y miniaturas generadas en la ficha de cada imagen. | Sí |
-| Herramientas | Diagnóstico hosting | FC Core > Diagnóstico hosting: mide load, CPU, disco, MySQL, estático, REST y portada, y dice si la lentitud es del servidor o de WordPress. | No |
-| Emails | Plantilla para los emails de la web | Logo, tarjeta y pie en todos los emails (los de texto pasan a HTML). Ficha con vista previa y email de prueba. Los logos WebP o AVIF se mandan como PNG. | No |
-| Emails | Registro de emails | FC Core > Registros > Emails: destinatario, asunto, contenido y estado (enviado, error o sin confirmar). 30 días. | Sí |
-| Emails | Asunto de los emails sin caracteres raros | Quita entidades HTML («&#8211;», «&amp;») del asunto de los emails. | No |
+| Área | Módulo | Qué hace |
+| --- | --- | --- |
+| Seguridad | Endurecimiento básico | Sin versión de WordPress, sin enlaces sobrantes en la cabecera, sin forma de sacar nombres de usuario (autor, REST, sitemap, oEmbed, Rank Math), mismo error de acceso y XML-RPC apagado. |
+| Seguridad | URL de acceso propia | El acceso pasa a `/{FC_CORE_LOGIN_SLUG}/` (constante en wp-config). wp-login.php y /wp-admin/ sin sesión dan 404. Respeta Installatron, REST, AJAX y cron. |
+| Seguridad | Doble autenticación | Cada usuario elige en su perfil: app de autenticación (QR y 8 códigos de recuperación) o código por email. 5 fallos y vuelve a la contraseña. No afecta a REST, MCP ni contraseñas de aplicación. |
+| Seguridad | Límite de intentos de acceso | 5 fallos en 15 min desde una IP: bloqueo de 15 min, que se dobla si insiste (máximo un día). IP real tras Cloudflare; otro proxy, con `FC_CORE_IP_HEADER`. No afecta a REST ni MCP. |
+| Seguridad | Sin editor de archivos | Sin los editores de temas y plugins del escritorio. |
+| Seguridad | Cabeceras de seguridad | nosniff, SAMEORIGIN, Referrer-Policy y Permissions-Policy (filtro `fcc_security_headers`). |
+| Seguridad | Archivos sensibles bloqueados | Reglas en el .htaccess de la raíz (marcas «FC Core»): debug.log, readme.html, copias de wp-config, .sql, .bak, .git, .env… Solo Apache y LiteSpeed. |
+| Seguridad | Sin PHP en la carpeta de subidas | Regla en uploads/.htaccess. Solo Apache y LiteSpeed. |
+| Seguridad | Registro de actividad | FC Core > Registros > Actividad: accesos, contenido, usuarios, plugins, temas, actualizaciones y ajustes, con usuario, IP y origen (API, cron). 90 días. |
+| Seguridad | Sesión de un año con «Recuérdame» | Con «Recuérdame» (marcado de serie) la sesión dura un año. Solo para webs en las que entra Formula Click. |
+| Escritorio | Mensaje de mantenimiento Formula Click en el pie | Aviso y enlace a mantenimiento técnico en el pie del escritorio. |
+| Escritorio | Quitar el logo de WordPress de la barra | Sin el logo ni su menú en la barra de administración. |
+| Escritorio | Quitar las noticias de WordPress del escritorio | Sin la caja «Eventos y noticias de WordPress». |
+| Escritorio | Pantalla de acceso con el diseño de Formula Click | Pantalla partida: el formulario con el nombre de la web y un panel discreto «Sitio web mantenido por» Formula Click. Sin «WordPress» en la pestaña. |
+| Escritorio | Icono de la web en la pantalla de acceso | Icono o logo de la web en el acceso, enlazado a la web. |
+| Escritorio | Quitar el selector de idioma de la pantalla de acceso | Sin el desplegable de idioma en wp-login. |
+| Escritorio | Actualizaciones solo para Formula Click | Solo el usuario 1 (filtro `fcc_updates_owner_ids`) ve y hace actualizaciones e instalaciones en el escritorio. |
+| Escritorio | Cambiar el nombre de usuario | Campo «Nuevo nombre de usuario» en el perfil (solo administradores; filtro `fcc_username_capability`). Comprueba que sea válido y libre, cambia con él la URL de autor si era la suya y no cierra la sesión propia. Se apunta en el registro. |
+| Escritorio | Último acceso en la lista de usuarios | Columna ordenable «Último acceso» en Usuarios. Al encenderlo toma los accesos que ya tenga el registro de actividad. |
+| Escritorio | Duplicar contenido | Enlace «Duplicar» en las listas: borrador con contenido, campos y taxonomías. |
+| Escritorio | Quitar la barra de administración en la web | La barra solo sale en el escritorio. |
+| Escritorio | Quitar la librería de fuentes del editor | Las fuentes las pone el tema. |
+| Escritorio | No instalar los temas nuevos de WordPress al actualizar | Sin temas Twenty… nuevos tras cada actualización. |
+| Escritorio | Quitar el gestor de enlaces | Sin el menú «Enlaces» del escritorio. |
+| Web | Modo mantenimiento | Siempre cargado; se activa en su ficha. «Próximamente» (200) o «Mantenimiento» (503 + Retry-After), con noindex. No bloquea el escritorio, la API REST (MCP), AJAX ni cron. |
+| Web | Páginas legales | Aviso legal, privacidad y cookies con los datos del titular y los textos de la casa. Etiquetas `{{titular}}`, `{{nif}}`… |
+| Contenido | Desactivar blog | Quita Entradas, lleva los archivos del blog a la portada y apaga su feed, sin tocar robots.txt, llms.txt, sitemaps ni REST. |
+| Contenido | Desactivar comentarios | Cierra y oculta comentarios y pingbacks y quita Comentarios del escritorio. |
+| Medios | Imágenes optimizadas al subir | JPG y PNG a WebP, máximo 1920 px, calidad 82. |
+| Medios | Nombres de archivo limpios | Al subir: minúsculas, sin tildes ni símbolos, con guiones. Conserva el nombre y no añade marca de tiempo. |
+| Medios | Nombre del contenido delante del archivo | «post-mi-entrada-foto.jpg», la taxonomía o el campo de ACF delante del nombre. |
+| Medios | Tamaños de imagen a la vista | Tamaños registrados en el escritorio y miniaturas generadas en la ficha de cada imagen. |
+| Herramientas | Diagnóstico hosting | FC Core > Diagnóstico hosting: mide load, CPU, disco, MySQL, estático, REST y portada, y dice si la lentitud es del servidor o de WordPress. |
+| Emails | Plantilla para los emails de la web | Logo, tarjeta y pie en todos los emails (los de texto pasan a HTML). Ficha con vista previa y email de prueba. Los logos WebP o AVIF se mandan como PNG. |
+| Emails | Registro de emails | FC Core > Registros > Emails: destinatario, asunto, contenido y estado (enviado, error o sin confirmar). 30 días. |
+| Emails | Asunto de los emails sin caracteres raros | Quita entidades HTML («&#8211;», «&amp;») del asunto de los emails. |
 
 **Permisos por rol.** FC Core > Permisos (solo administradores) dice qué **áreas** (Web, Seguridad, Emails…)
 y qué **registros** puede abrir cada rol. Los administradores lo ven todo; el resto, nada salvo lo marcado. Quien
@@ -69,8 +69,8 @@ progreso y el paso en curso, y si se cortan se pueden seguir desde donde se qued
 los usuarios ni los registros. También `wp fcc punto-de-partida guardar|volver --dominio=…` o
 `fcc_snapshot_restore( 'dominio' )`.
 
-«De serie» es solo para instalaciones nuevas: en una web que ya ha guardado sus módulos, los nuevos llegan
-apagados.
+Todos los módulos vienen apagados: cada web enciende los que necesita en FC Core > Módulos. El modo
+mantenimiento está siempre cargado, pero desactivado hasta que se elige un modo.
 
 Además, se actualiza desde las releases de este repositorio como cualquier plugin.
 

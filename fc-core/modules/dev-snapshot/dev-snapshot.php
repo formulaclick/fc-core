@@ -286,6 +286,14 @@ function fcc_snapshot_list() {
 	foreach ( (array) scandir( $dir ) as $name ) {
 		if ( fcc_snapshot_valid_id( $name ) && is_dir( $dir . $name ) ) {
 			$manifest = fcc_snapshot_manifest( $name );
+
+			// Los de la 1.4.0 guardaban solo lo que añadían: se calcula una vez el tamaño completo.
+			if ( $manifest && 'ok' === $manifest['status'] && empty( $manifest['size_v'] ) ) {
+				$manifest['size']   = fcc_snapshot_dir_size( $dir . $name );
+				$manifest['size_v'] = 2;
+				fcc_snapshot_write_manifest( $name, array_diff_key( $manifest, array( 'id' => true ) ) );
+			}
+
 			$list[]   = $manifest ? $manifest : array(
 				'id'      => $name,
 				'name'    => '',
@@ -303,6 +311,25 @@ function fcc_snapshot_list() {
 	);
 
 	return $list;
+}
+
+/**
+ * Tamaño completo de una carpeta.
+ *
+ * @param string $dir Carpeta.
+ * @return int Bytes.
+ */
+function fcc_snapshot_dir_size( $dir ) {
+	$size  = 0;
+	$items = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ) );
+
+	foreach ( $items as $item ) {
+		if ( $item->isFile() && ! $item->isLink() ) {
+			$size += (int) $item->getSize();
+		}
+	}
+
+	return $size;
 }
 
 /**
@@ -1001,6 +1028,7 @@ function fcc_snapshot_step_run( &$job, $step ) {
 				'tables'  => $job['tables'],
 				'files'   => $job['files'],
 				'size'    => $job['bytes'],
+				'size_v'  => 2,
 				'seconds' => round( microtime( true ) - $job['started'], 1 ),
 				'status'  => 'ok',
 			);

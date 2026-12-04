@@ -7,9 +7,12 @@ sección es el de su release en GitHub.
 
 Los snippets comunes de WPCode pasan a ser módulos de FC Core.
 
-- El menú «Ajustes de la web» pasa a llamarse «FC Core», con icono propio. Los módulos se encienden y apagan en una pestaña por categoría (Seguridad,
-  Escritorio, Contenido, Medios, Herramientas). Pueden venir apagados de serie. El modo mantenimiento
-  deja de ser un módulo: siempre está cargado y se activa en su pestaña.
+- El menú «Ajustes de la web» pasa a llamarse «FC Core», con icono propio y cuatro entradas fijas: Inicio (estado de
+  la web, cifras, avisos para revisar y última actividad), Módulos (catálogo con buscador y filtros por área, y una
+  ficha por módulo con sus ajustes, estado, «Qué hace» y actividad), Registros (actividad, emails y accesos) y
+  Permisos. Las áreas son Web, Seguridad, Emails, Escritorio, Contenido, Medios y Herramientas. Los módulos pueden
+  venir apagados de serie. El modo mantenimiento siempre está cargado y se activa en su ficha. Las direcciones de
+  las pestañas anteriores llevan a su ficha.
 - Un módulo que sustituye a un snippet de WPCode no se carga mientras el snippet siga activo, y avisa.
 - Textos legales propios: si la web es de un autónomo, se quita la línea de datos registrales y «Razón social»
   y «Domicilio social» pasan a «Titular» y «Domicilio profesional». También se quitan las líneas de nombre
@@ -23,11 +26,14 @@ Los snippets comunes de WPCode pasan a ser módulos de FC Core.
   (app o código por email, a elección de cada usuario), Límite de intentos de acceso, Sin editor de archivos,
   Cabeceras de seguridad, Archivos sensibles bloqueados, Sin PHP en la carpeta de subidas, Registro de
   actividad, Registro de emails y Nombres de archivo limpios.
-- Pestaña «Permisos»: qué pestañas y registros de FC Core puede abrir cada rol (por defecto, solo los
-  administradores).
+- Permisos: qué áreas y registros de FC Core puede abrir cada rol (por defecto, solo los administradores).
+- Registros > Accesos: IP con contraseñas fallidas en las últimas 24 horas, con desbloqueo de una o de todas.
+- Módulos de usuarios: Cambiar el nombre de usuario (perfil, solo administradores) y Último acceso en la lista de
+  usuarios.
 - «Punto de partida» para webs de pruebas (con `FC_CORE_DEV_TOOLS`): guarda una foto de la web y vuelve a ella.
-- La pestaña Seguridad se ordena en «Entrada a la web», «Protección de la instalación» y «Registros». El menú
-  FC Core tiene «Ajustes» y, si están encendidos, los dos registros.
+- El área Seguridad se ordena en «Entrada a la web», «Protección de la instalación» y «Registros».
+- Para el tema y los módulos futuros: `fcc_log_tabs`, `fcc_dashboard_cards`, `fcc_dashboard_alerts`,
+  `fcc_dashboard_panels`, `fcc_module_detail_side` y los campos `alert`, `screen` y `link` de cada módulo.
 - Arreglos respecto a los snippets: el feed del blog y la «Página de entradas» de «Deshabilitar blog» no se
   desactivaban; el mismo snippet registraba taxonomías falsas; «Duplicar» perdía barras invertidas en campos
   con JSON y dejaba duplicar contenido que el usuario no podía editar; «Tamaños de imagen» no escapaba

@@ -139,6 +139,7 @@ function fcc_activity_events() {
 				'user_deleted'  => __( 'Ha borrado el usuario', 'fc-core' ),
 				'user_role'     => __( 'Ha cambiado el rol de', 'fc-core' ),
 				'user_password' => __( 'Ha cambiado la contraseña de', 'fc-core' ),
+				'user_renamed'  => __( 'Ha cambiado el nombre de usuario', 'fc-core' ),
 			),
 		),
 		'sistema'   => array(
@@ -976,3 +977,15 @@ function fcc_activity_module_panel( $key, $module ) {
 	<?php
 }
 add_action( 'fcc_module_detail_side', 'fcc_activity_module_panel', 10, 2 );
+
+/**
+ * Nombre de usuario cambiado (módulo «Cambiar el nombre de usuario»).
+ *
+ * @param int    $user_id Usuario.
+ * @param string $old     Nombre anterior.
+ * @param string $login   Nombre nuevo.
+ */
+function fcc_activity_user_renamed( $user_id, $old, $login ) {
+	fcc_activity_add( 'user_renamed', 'user', $user_id, $old . ' → ' . $login );
+}
+add_action( 'fcc_username_changed', 'fcc_activity_user_renamed', 10, 3 );

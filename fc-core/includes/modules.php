@@ -49,6 +49,7 @@ function fcc_module_groups() {
 		'registros'  => __( 'Registros', 'fc-core' ),
 		'acceso'    => __( 'Pantalla de acceso', 'fc-core' ),
 		'cliente'   => __( 'Escritorio del cliente', 'fc-core' ),
+		'usuarios'  => __( 'Usuarios', 'fc-core' ),
 		'edicion'   => __( 'Edición de contenido', 'fc-core' ),
 		'wordpress' => __( 'Actualizaciones y extras de WordPress', 'fc-core' ),
 	);
@@ -321,6 +322,33 @@ function fcc_modules() {
 			'category'    => 'escritorio',
 			'group'       => 'edicion',
 			'snippet'     => array( 'fc_duplicate_post_link' ),
+		),
+		'username-change'  => array(
+			'label'       => __( 'Cambiar el nombre de usuario', 'fc-core' ),
+			'description' => __( 'En el perfil de cada usuario aparece «Nuevo nombre de usuario», que WordPress no deja cambiar. Solo para administradores.', 'fc-core' ),
+			'details'     => array(
+				__( 'Usuarios > editar: el campo va debajo del nombre de usuario actual. Vacío, no cambia nada.', 'fc-core' ),
+				__( 'Comprueba que el nombre nuevo sea válido y que no lo tenga otra persona (ni como nombre ni como email).', 'fc-core' ),
+				__( 'Si la URL de autor o el nombre público eran el nombre anterior, cambian con él.', 'fc-core' ),
+				__( 'La contraseña no cambia. Si te lo cambias a ti, sigues dentro.', 'fc-core' ),
+				__( 'Con el registro de actividad encendido, queda apuntado quién lo cambió y de qué a qué.', 'fc-core' ),
+			),
+			'file'        => $dir . 'users/users.php',
+			'category'    => 'escritorio',
+			'group'       => 'usuarios',
+			'default'     => false,
+		),
+		'last-login'       => array(
+			'label'       => __( 'Último acceso en la lista de usuarios', 'fc-core' ),
+			'description' => __( 'Añade a Usuarios la columna «Último acceso», con cuándo entró cada usuario por última vez. Se puede ordenar.', 'fc-core' ),
+			'details'     => array(
+				__( 'Apunta la fecha cada vez que alguien entra, también con doble autenticación.', 'fc-core' ),
+				__( 'Al encenderlo, toma los accesos que ya haya en el registro de actividad; los anteriores no se conocen.', 'fc-core' ),
+				__( 'Pasando el ratón por encima se ve la fecha y hora exactas.', 'fc-core' ),
+			),
+			'file'        => $dir . 'users/users.php',
+			'category'    => 'escritorio',
+			'group'       => 'usuarios',
 		),
 		'hide-admin-bar'   => array(
 			'label'       => __( 'Quitar la barra de administración en la web', 'fc-core' ),

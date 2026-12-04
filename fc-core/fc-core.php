@@ -29,6 +29,7 @@ define( 'FC_CORE_URL', plugin_dir_url( __FILE__ ) );
 
 require FC_CORE_DIR . 'includes/functions.php';
 require FC_CORE_DIR . 'includes/settings.php';
+require FC_CORE_DIR . 'includes/access.php';
 require FC_CORE_DIR . 'includes/modules.php';
 require FC_CORE_DIR . 'includes/updater.php';
 require FC_CORE_DIR . 'includes/htaccess.php';

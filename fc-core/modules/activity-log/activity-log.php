@@ -708,7 +708,7 @@ function fcc_activity_menu() {
 		FC_CORE_SETTINGS_SLUG,
 		__( 'Registro de actividad', 'fc-core' ),
 		__( 'Registro de actividad', 'fc-core' ),
-		'manage_options',
+		fcc_section_capability( 'activity-log' ),
 		'fcc-activity',
 		'fcc_activity_render'
 	);
@@ -737,7 +737,7 @@ function fcc_activity_context_label( $context ) {
 function fcc_activity_render() {
 	global $wpdb;
 
-	if ( ! current_user_can( 'manage_options' ) ) {
+	if ( ! current_user_can( fcc_section_capability( 'activity-log' ) ) ) {
 		return;
 	}
 

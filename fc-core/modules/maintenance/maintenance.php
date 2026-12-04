@@ -529,7 +529,7 @@ function fcc_maintenance_default_hint( $key ) {
  * @param WP_Admin_Bar $bar Barra de administración.
  */
 function fcc_maintenance_admin_bar( $bar ) {
-	if ( ! fcc_maintenance_enabled() || ! current_user_can( fcc_settings_capability() ) ) {
+	if ( ! fcc_maintenance_enabled() || ! current_user_can( fcc_section_capability( 'mantenimiento' ) ) ) {
 		return;
 	}
 

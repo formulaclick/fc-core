@@ -211,7 +211,7 @@ function fcc_mail_log_menu() {
 		FC_CORE_SETTINGS_SLUG,
 		__( 'Registro de emails', 'fc-core' ),
 		__( 'Registro de emails', 'fc-core' ),
-		'manage_options',
+		fcc_section_capability( 'mail-log' ),
 		'fcc-mail-log',
 		'fcc_mail_log_render'
 	);
@@ -237,7 +237,7 @@ function fcc_mail_log_statuses() {
 function fcc_mail_log_render() {
 	global $wpdb;
 
-	if ( ! current_user_can( 'manage_options' ) ) {
+	if ( ! current_user_can( fcc_section_capability( 'mail-log' ) ) ) {
 		return;
 	}
 

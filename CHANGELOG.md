@@ -23,6 +23,8 @@ Los snippets comunes de WPCode pasan a ser módulos de FC Core.
   (app o código por email, a elección de cada usuario), Límite de intentos de acceso, Sin editor de archivos,
   Cabeceras de seguridad, Archivos sensibles bloqueados, Sin PHP en la carpeta de subidas, Registro de
   actividad, Registro de emails y Nombres de archivo limpios.
+- Pestaña «Permisos»: qué pestañas y registros de FC Core puede abrir cada rol (por defecto, solo los
+  administradores).
 - La pestaña Seguridad se ordena en «Entrada a la web», «Protección de la instalación» y «Registros». El menú
   FC Core tiene «Ajustes» y, si están encendidos, los dos registros.
 - Arreglos respecto a los snippets: el feed del blog y la «Página de entradas» de «Deshabilitar blog» no se

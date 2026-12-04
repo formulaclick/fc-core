@@ -295,7 +295,7 @@ function fcc_login_limit_status() {
  * Desbloquea todas las IP.
  */
 function fcc_login_limit_unlock() {
-	if ( ! current_user_can( 'manage_options' ) ) {
+	if ( ! current_user_can( fcc_section_capability( fcc_module_tab( 'seguridad' ) ) ) ) {
 		wp_die( esc_html__( 'No tienes permiso para hacer esto.', 'fc-core' ), 403 );
 	}
 

@@ -38,4 +38,14 @@
 			</property>
 		</properties>
 	</rule>
+
+	<!-- Permisos virtuales de FC Core (includes/access.php). -->
+	<rule ref="WordPress.WP.Capabilities">
+		<properties>
+			<property name="custom_capabilities" type="array">
+				<element value="fcc_menu"/>
+				<element value="fcc_settings_any"/>
+			</property>
+		</properties>
+	</rule>
 </ruleset>

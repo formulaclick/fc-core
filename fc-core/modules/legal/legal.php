@@ -949,7 +949,7 @@ add_action( 'admin_footer', 'fcc_legal_settings_script' );
  * la asigna en vez de crear otra.
  */
 function fcc_legal_create_pages() {
-	if ( ! current_user_can( fcc_settings_capability() ) || ! current_user_can( 'publish_pages' ) ) {
+	if ( ! current_user_can( fcc_section_capability( 'legal' ) ) || ! current_user_can( 'publish_pages' ) ) {
 		wp_die( esc_html__( 'No tienes permiso para hacer esto.', 'fc-core' ) );
 	}
 

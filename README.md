@@ -45,6 +45,11 @@ y el escritorio avisa para desactivarlo.
 | Herramientas | Registro de emails | FC Core > Registro de emails: destinatario, asunto, contenido y estado (enviado, error o sin confirmar). 30 días. | Sí |
 | Herramientas | Asunto de los emails sin caracteres raros | Quita entidades HTML («&#8211;», «&amp;») del asunto de los emails. | No |
 
+**Permisos por rol.** La pestaña «Permisos» (solo la ven los administradores) dice qué pestañas y registros
+puede abrir cada rol. Los administradores abren siempre todo; el resto, nada salvo lo marcado. Quien abre una
+pestaña puede guardar lo que hay en ella. En código, cada sección es el permiso `fcc_section_{clave}`
+(`fcc_section_capability( 'emails' )`).
+
 «De serie» es solo para instalaciones nuevas: en una web que ya ha guardado sus módulos, los nuevos llegan
 apagados.
 

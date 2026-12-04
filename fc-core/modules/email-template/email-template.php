@@ -427,7 +427,7 @@ function fcc_email_field_preview() {
  * Email de prueba.
  */
 function fcc_email_send_test() {
-	if ( ! current_user_can( fcc_settings_capability() ) ) {
+	if ( ! current_user_can( fcc_section_capability( 'emails' ) ) ) {
 		wp_die( esc_html__( 'No tienes permiso para hacer esto.', 'fc-core' ) );
 	}
 

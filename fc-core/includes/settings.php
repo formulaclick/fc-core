@@ -122,7 +122,14 @@ function fcc_register_settings() {
 	do_action( 'fcc_register_settings', fcc_settings_page() );
 
 	foreach ( array_merge( array( '' ), array_keys( fcc_settings_tabs() ) ) as $tab ) {
-		add_filter( 'option_page_capability_' . fcc_settings_page( $tab ), 'fcc_settings_capability' );
+		$capability = '' === $tab ? fcc_settings_capability() : fcc_section_capability( $tab );
+
+		add_filter(
+			'option_page_capability_' . fcc_settings_page( $tab ),
+			function () use ( $capability ) {
+				return $capability;
+			}
+		);
 	}
 }
 add_action( 'admin_init', 'fcc_register_settings', 20 );
@@ -144,7 +151,7 @@ function fcc_settings_menu() {
 	add_menu_page(
 		__( 'FC Core', 'fc-core' ),
 		__( 'FC Core', 'fc-core' ),
-		fcc_settings_capability(),
+		'fcc_menu',
 		FC_CORE_SETTINGS_SLUG,
 		'fcc_settings_render',
 		fcc_settings_menu_icon(),
@@ -156,7 +163,7 @@ function fcc_settings_menu() {
 		FC_CORE_SETTINGS_SLUG,
 		__( 'FC Core', 'fc-core' ),
 		__( 'Ajustes', 'fc-core' ),
-		fcc_settings_capability(),
+		'fcc_settings_any',
 		FC_CORE_SETTINGS_SLUG,
 		'fcc_settings_render'
 	);
@@ -174,12 +181,12 @@ function fcc_settings_visible_tabs() {
 
 	$tabs = array();
 
-	if ( ! empty( $wp_settings_sections[ fcc_settings_page() ] ) ) {
+	if ( ! empty( $wp_settings_sections[ fcc_settings_page() ] ) && current_user_can( fcc_settings_capability() ) ) {
 		$tabs[''] = __( 'General', 'fc-core' );
 	}
 
 	foreach ( fcc_settings_tabs() as $key => $label ) {
-		if ( ! empty( $wp_settings_sections[ fcc_settings_page( $key ) ] ) ) {
+		if ( ! empty( $wp_settings_sections[ fcc_settings_page( $key ) ] ) && current_user_can( fcc_section_capability( $key ) ) ) {
 			$tabs[ $key ] = $label;
 		}
 	}
@@ -191,7 +198,7 @@ function fcc_settings_visible_tabs() {
  * Pinta la página.
  */
 function fcc_settings_render() {
-	if ( ! current_user_can( fcc_settings_capability() ) ) {
+	if ( ! current_user_can( 'fcc_settings_any' ) ) {
 		return;
 	}
 

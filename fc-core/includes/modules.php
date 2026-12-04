@@ -120,6 +120,18 @@ function fcc_modules() {
 			'snippet'     => array( 'fc_login_slug' ),
 			'status'      => 'fcc_login_url_status',
 		),
+		'login-session'    => array(
+			'label'       => __( 'Sesión de un año con «Recuérdame»', 'fc-core' ),
+			'description' => __( 'Al entrar con «Recuérdame», la sesión dura un año en lugar de 14 días. Solo para webs en las que entra Formula Click, no el cliente.', 'fc-core' ),
+			'details'     => array(
+				__( 'La casilla «Recuérdame» sale marcada de serie en la pantalla de acceso; se puede desmarcar.', 'fc-core' ),
+				__( 'Sin «Recuérdame», la sesión termina al cerrar el navegador, como siempre.', 'fc-core' ),
+				__( 'Afecta a todos los usuarios de la web. Una sesión larga en un ordenador compartido es un riesgo: no lo enciendas si el cliente entra a la web.', 'fc-core' ),
+			),
+			'file'        => $dir . 'login-session/login-session.php',
+			'category'    => 'seguridad',
+			'default'     => false,
+		),
 		// Escritorio.
 		'footer-credit'    => array(
 			'label'       => __( 'Mensaje de mantenimiento Formula Click en el pie', 'fc-core' ),

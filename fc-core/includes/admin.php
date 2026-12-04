@@ -241,7 +241,8 @@ function fcc_admin_legacy_redirect() {
 		exit;
 	}
 }
-add_action( 'admin_init', 'fcc_admin_legacy_redirect', 1 );
+// En admin_menu y no en admin_init: WordPress corta las páginas que no existen antes de admin_init.
+add_action( 'admin_menu', 'fcc_admin_legacy_redirect', 0 );
 
 /**
  * Estilos y script de las pantallas de FC Core.

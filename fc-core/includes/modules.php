@@ -390,6 +390,10 @@ function fcc_modules() {
 		'legal'            => array(
 			'label'       => __( 'Páginas legales', 'fc-core' ),
 			'description' => __( 'Aviso legal, política de privacidad y política de cookies a partir de los datos del titular.', 'fc-core' ),
+			'details'     => array(
+				__( 'Crea las páginas con el texto de la casa y pone los datos del titular al mostrarlas.', 'fc-core' ),
+				__( 'Shortcode [fcc_rgpd] para debajo de los formularios: responsable, finalidad, legitimación, destinatarios, derechos y enlace a la política de privacidad. La finalidad se cambia con [fcc_rgpd finalidad="…"].', 'fc-core' ),
+			),
 			'file'        => $dir . 'legal/legal.php',
 			'category'    => 'web',
 			'settings'    => 'legal',

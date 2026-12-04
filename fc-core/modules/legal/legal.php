@@ -22,6 +22,9 @@
  * que quiera otro diseño puede usar fcc_legal_doc_for_page(),
  * fcc_legal_content() y fcc_legal_updated() en su propia plantilla.
  *
+ * El shortcode [fcc_rgpd finalidad="…"] pone la información básica de protección
+ * de datos debajo de un formulario.
+ *
  * @package FC_Core
  */
 
@@ -554,8 +557,60 @@ add_filter( 'the_content', 'fcc_legal_filter_content', 99 );
 function fcc_legal_touch() {
 	update_option( 'fcc_legal_saved', current_time( 'Y-m-d' ), false );
 }
-add_action( 'add_option_fc_legal', 'fcc_legal_touch' );
-add_action( 'update_option_fc_legal', 'fcc_legal_touch' );
+add_action( 'add_option_fcc_legal', 'fcc_legal_touch' );
+add_action( 'update_option_fcc_legal', 'fcc_legal_touch' );
+
+/**
+ * Shortcode [fcc_rgpd]: información básica de protección de datos para poner
+ * debajo de un formulario (por ejemplo, en un campo HTML de Gravity Forms, antes
+ * de la casilla de consentimiento). Usa el titular y el email de los textos
+ * legales y enlaza la política de privacidad.
+ *
+ *     [fcc_rgpd]
+ *     [fcc_rgpd finalidad="enviarte el presupuesto que pides"]
+ *
+ * @param array|string $atts finalidad: para qué se usan los datos (por defecto, «atender tu solicitud»).
+ * @return string HTML.
+ */
+function fcc_legal_rgpd_shortcode( $atts ) {
+	$atts = shortcode_atts(
+		array(
+			'finalidad' => __( 'atender tu solicitud', 'fc-core' ),
+		),
+		$atts,
+		'fcc_rgpd'
+	);
+
+	$purpose = trim( wp_strip_all_tags( (string) $atts['finalidad'] ) );
+	$purpose = '' !== $purpose ? rtrim( $purpose, '.' ) : __( 'atender tu solicitud', 'fc-core' );
+	$privacy = fcc_legal_url( 'privacidad' );
+	$link    = '#' === $privacy
+		? esc_html__( 'Política de privacidad', 'fc-core' )
+		: '<a href="' . esc_url( $privacy ) . '">' . esc_html__( 'Política de privacidad', 'fc-core' ) . '</a>';
+
+	$parts = array(
+		'<strong>' . esc_html__( 'Información básica sobre protección de datos.', 'fc-core' ) . '</strong>',
+		/* translators: %s: titular de la web. */
+		sprintf( esc_html__( 'Responsable: %s.', 'fc-core' ), fcc_legal_value( 'titular' ) ),
+		/* translators: %s: finalidad. */
+		sprintf( esc_html__( 'Finalidad: %s.', 'fc-core' ), esc_html( $purpose ) ),
+		esc_html__( 'Legitimación: tu consentimiento.', 'fc-core' ),
+		esc_html__( 'Destinatarios: no se ceden datos a terceros, salvo obligación legal.', 'fc-core' ),
+		/* translators: %s: email del titular. */
+		sprintf( esc_html__( 'Derechos: acceso, rectificación, supresión y otros, escribiendo a %s.', 'fc-core' ), fcc_legal_email_link( fcc_legal_data() ) ),
+		/* translators: %s: enlace a la política de privacidad. */
+		sprintf( esc_html__( 'Más información en la %s.', 'fc-core' ), $link ),
+	);
+
+	/**
+	 * HTML de la información básica de protección de datos del shortcode [fcc_rgpd].
+	 *
+	 * @param string $html Párrafo.
+	 * @param array  $atts Atributos del shortcode.
+	 */
+	return (string) apply_filters( 'fcc_legal_rgpd_html', '<p class="fcc-rgpd" style="font-size:0.8125em;line-height:1.5">' . implode( ' ', $parts ) . '</p>', $atts );
+}
+add_shortcode( 'fcc_rgpd', 'fcc_legal_rgpd_shortcode' );
 
 /*
  * ---------------------------------------------------------------------------

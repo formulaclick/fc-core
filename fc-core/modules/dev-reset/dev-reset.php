@@ -29,6 +29,9 @@
  *   (templates/fc-base/), lo activa y borra los demás.
  * - Las carpetas de año de uploads.
  *
+ * Al acabar deja la guía de marca como la quiere Pencilino: página privada con
+ * el slug brand-guide (la crea si no existe).
+ *
  * No toca usuarios, ajustes generales, enlaces permanentes, licencias,
  * Novamira (archivos, tablas y opciones) ni FC Core.
  *
@@ -596,6 +599,8 @@ function fcc_reset_step_run( &$job, $step, $budget = 4 ) {
 				update_option( 'wp_page_for_privacy_policy', $privacy && in_array( (int) $privacy->ID, $recipe['pages'], true ) ? (int) $privacy->ID : 0 );
 			}
 
+			fcc_reset_brand_guide();
+
 			if ( function_exists( 'wpcode' ) && isset( wpcode()->cache ) && is_object( wpcode()->cache ) && method_exists( wpcode()->cache, 'cache_all_loaded_snippets' ) ) {
 				wpcode()->cache->cache_all_loaded_snippets();
 			}
@@ -625,6 +630,47 @@ function fcc_reset_step_run( &$job, $step, $budget = 4 ) {
 	}
 
 	return new WP_Error( 'fcc_reset_step', 'Paso desconocido: ' . $step );
+}
+
+/**
+ * Deja la guía de marca lista para FC Base y Pencilino: una página privada con
+ * el slug exacto brand-guide (FC Base la pinta con page-brand-guide.php). Si hay
+ * una página «Guía de marca» con otro slug, se le cambia; si no hay ninguna, se crea.
+ */
+function fcc_reset_brand_guide() {
+	if ( get_page_by_path( 'brand-guide', OBJECT, 'page' ) ) {
+		return;
+	}
+
+	$found = get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => array( 'publish', 'private', 'draft' ),
+			'title'          => 'Guía de marca',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+		)
+	);
+
+	if ( $found ) {
+		wp_update_post(
+			array(
+				'ID'          => (int) $found[0],
+				'post_name'   => 'brand-guide',
+				'post_status' => 'private',
+			)
+		);
+		return;
+	}
+
+	wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'private',
+			'post_title'  => 'Guía de marca',
+			'post_name'   => 'brand-guide',
+		)
+	);
 }
 
 /**

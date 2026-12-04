@@ -10,6 +10,8 @@ sección es el de su release en GitHub.
   Estado en FC Core > Inicio. (Falta la dirección del servidor de Panel FC.)
 - Con `FC_GITHUB_TOKEN` en `wp-config.php` la web se actualiza desde GitHub sin pasar por el panel (webs de
   desarrollo), con un aviso en FC Core > Inicio para quitarlo en producción.
+- Reset: al acabar deja la guía de marca con el slug `brand-guide`, que es el que pinta FC Base (y el que pide
+  Pencilino); si no existe, la crea privada.
 
 ## [1.6.0] - 2026-12-04
 

@@ -101,7 +101,16 @@ function fcc_email_image_url( $id ) {
 		$editor->resize( 400, 400 );
 		wp_mkdir_p( $dir );
 
-		if ( is_wp_error( $editor->save( $dir . $name, 'image/png' ) ) ) {
+		// Que el PNG no vuelva a pasar a WebP (módulo «Imágenes optimizadas» u otro plugin).
+		$keep_png = static function ( $formats ) {
+			unset( $formats['image/png'] );
+			return $formats;
+		};
+		add_filter( 'image_editor_output_format', $keep_png, PHP_INT_MAX );
+		$saved = $editor->save( $dir . $name, 'image/png' );
+		remove_filter( 'image_editor_output_format', $keep_png, PHP_INT_MAX );
+
+		if ( is_wp_error( $saved ) || ! file_exists( $dir . $name ) ) {
 			return $url;
 		}
 	}

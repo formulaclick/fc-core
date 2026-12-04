@@ -289,6 +289,13 @@ function fcc_modules() {
 			'snippet'     => array( 'fc_wpcode_imagesizes_dashboard_widget_display' ),
 		),
 		// Herramientas.
+		'decode-subject'   => array(
+			'label'       => __( 'Asunto de los emails sin caracteres raros', 'fc-core' ),
+			'description' => __( 'Quita del asunto de los emails que manda la web códigos como «&#8211;» o «&amp;», que salen en lugar de «–» o «&».', 'fc-core' ),
+			'file'        => $dir . 'emails/emails.php',
+			'category'    => 'herramientas',
+			'default'     => false,
+		),
 		'host-probe'       => array(
 			'label'       => __( 'Diagnóstico hosting', 'fc-core' ),
 			'description' => __( 'Herramientas > Diagnóstico hosting: mide CPU, disco, MySQL, load y tiempos de respuesta para saber si la lentitud es del servidor o de WordPress.', 'fc-core' ),

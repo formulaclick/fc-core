@@ -1,0 +1,120 @@
+/* FC Core: Inicio, Módulos, Registros y Permisos. Colores del escritorio de WordPress. */
+.fcc-wrap{--fcc-acc:var(--wp-admin-theme-color,#2271b1);--fcc-line:#dcdcde;--fcc-soft:#f6f7f7;--fcc-muted:#646970;--fcc-ok:#00a32a;--fcc-warn:#dba617;--fcc-error:#d63638;max-width:1280px}
+.fcc-wrap *{box-sizing:border-box}
+.fcc-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 4px}
+.fcc-head h1{margin:0;padding:9px 0 4px}
+.fcc-wrap .page-title-action{position:static;top:auto}
+.fcc-count{color:var(--fcc-muted);font-size:13px;font-weight:400}
+.fcc-crumb{margin:12px 0 0;color:var(--fcc-muted)}
+.fcc-crumb a{text-decoration:none}
+.fcc-intro{max-width:760px;color:#50575e}
+.fcc-muted{color:var(--fcc-muted)}
+.fcc-panel{background:#fff;border:1px solid var(--fcc-line);border-radius:4px;padding:14px 16px;margin:0 0 16px}
+.fcc-panel h2{font-size:14px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fcc-panel h2 a{font-weight:400;font-size:13px;text-decoration:none}
+.fcc-pill{display:inline-block;border:1px solid var(--fcc-line);background:var(--fcc-soft);border-radius:999px;padding:1px 9px;font-size:12px;color:#50575e;white-space:nowrap}
+.fcc-badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:var(--fcc-error);color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:600}
+
+/* Estado con punto. */
+.fcc-state{display:inline-flex;align-items:baseline;gap:6px}
+.fcc-state:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#a7aaad;transform:translateY(-1px)}
+.fcc-state-ok:before{background:var(--fcc-ok)}
+.fcc-state-warn:before{background:var(--fcc-warn)}
+.fcc-state-error:before{background:var(--fcc-error)}
+.fcc-state-off{color:var(--fcc-muted)}
+
+/* Inicio. */
+.fcc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.fcc-kpi{background:#fff;border:1px solid var(--fcc-line);border-top:3px solid #a7aaad;border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.fcc-kpi-ok{border-top-color:var(--fcc-ok)}.fcc-kpi-warn{border-top-color:var(--fcc-warn)}.fcc-kpi-error{border-top-color:var(--fcc-error)}
+.fcc-kpi-label{color:var(--fcc-muted);font-size:12px}
+.fcc-kpi strong{font-size:22px;font-weight:600;line-height:1.3}
+.fcc-kpi-note{font-size:12px;color:#50575e}
+.fcc-kpi a{font-size:12px;margin-top:4px;text-decoration:none}
+.fcc-two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.fcc-one{max-width:820px}
+@media (max-width:960px){.fcc-two{grid-template-columns:minmax(0,1fr)}}
+.fcc-alerts{margin:0;padding:0;list-style:none}
+.fcc-alerts li{display:flex;justify-content:space-between;gap:12px;padding:8px 0 8px 12px;border-left:3px solid var(--fcc-warn);margin:0 0 8px;background:#fcf9e8}
+.fcc-alerts li.fcc-alert-error{border-left-color:var(--fcc-error);background:#fcf0f1}
+.fcc-alerts li a{white-space:nowrap;padding-right:10px;text-decoration:none}
+.fcc-areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fcc-area-meter{display:block;text-decoration:none;color:inherit;padding:6px 0}
+.fcc-area-meter b{display:block}
+.fcc-area-meter span{font-size:12px;color:var(--fcc-muted)}
+.fcc-meter{display:block;height:6px;background:#f0f0f1;border-radius:3px;margin-top:6px;overflow:hidden}
+.fcc-meter i{display:block;height:100%;background:var(--fcc-acc)}
+.fcc-feed{margin:0;padding:0;list-style:none}
+.fcc-feed li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid #f0f0f1;margin:0}
+.fcc-feed li:first-child{border-top:0}
+.fcc-feed-time{color:var(--fcc-muted);white-space:nowrap}
+
+/* Catálogo. */
+.fcc-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px;position:sticky;top:32px;z-index:5;background:#f0f0f1;padding:8px 0}
+.fcc-search{min-width:260px;flex:1 1 260px;max-width:420px}
+.fcc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fcc-chip{display:inline-block;border:1px solid #c3c4c7;background:#fff;border-radius:999px;padding:4px 12px;text-decoration:none;color:#1d2327;font-size:13px}
+.fcc-chip[aria-pressed=true]{background:#1d2327;border-color:#1d2327;color:#fff}
+.fcc-chip:focus{box-shadow:0 0 0 2px var(--fcc-acc);outline:0}
+.fcc-area{margin:18px 0 8px;scroll-margin-top:100px}
+.fcc-area>h2{font-size:18px;font-weight:600;display:flex;align-items:baseline;gap:10px;margin:0 0 6px}
+.fcc-group h3{font-size:13px;text-transform:none;color:#50575e;margin:14px 0 8px;font-weight:600}
+.fcc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.fcc-card{background:#fff;border:1px solid var(--fcc-line);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:150px}
+.fcc-card.is-off{background:#fbfbfb}
+.fcc-card.is-off h4 a{color:#50575e}
+.fcc-card[data-warn]{border-color:var(--fcc-warn)}
+.fcc-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.fcc-card h4{margin:0;font-size:14px;line-height:1.35}
+.fcc-card h4 a{text-decoration:none;color:#1d2327}
+.fcc-card h4 a:hover{color:var(--fcc-acc)}
+.fcc-card p{margin:0;color:#50575e;font-size:12.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fcc-card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:8px;border-top:1px solid #f0f0f1;font-size:12px}
+.fcc-card-foot .fcc-state{min-width:0}
+.fcc-card-foot>a{white-space:nowrap;text-decoration:none}
+.fcc-empty{padding:20px;background:#fff;border:1px dashed #c3c4c7;text-align:center}
+
+/* Interruptor. */
+.fcc-switch{position:relative;display:inline-block;flex:none;cursor:pointer}
+.fcc-switch input{position:absolute;opacity:0;width:36px;height:20px;margin:0;cursor:pointer}
+.fcc-switch-ui{display:block;width:36px;height:20px;border-radius:10px;background:#8c8f94;position:relative;transition:background .15s}
+.fcc-switch-ui:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
+.fcc-switch input:checked+.fcc-switch-ui{background:var(--fcc-acc)}
+.fcc-switch input:checked+.fcc-switch-ui:after{transform:translateX(16px)}
+.fcc-switch input:focus-visible+.fcc-switch-ui{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--fcc-acc)}
+@media (prefers-reduced-motion:reduce){.fcc-switch-ui,.fcc-switch-ui:after{transition:none}}
+
+/* Barra de guardar: con JavaScript solo sale al cambiar algo. */
+.fcc-savebar{position:sticky;bottom:0;display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:10px 14px;margin-top:16px;background:#fff;border:1px solid var(--fcc-line);box-shadow:0 -2px 8px rgba(0,0,0,.06);z-index:6}
+/* «js» lo pone WordPress en el body nada más empezar, así que no hay parpadeo. */
+.fcc-savebar span{font-weight:600}
+body.js .fcc-savebar:not(.is-dirty){display:none}
+
+/* Ficha. */
+.fcc-detail{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start;margin-top:14px}
+@media (max-width:1100px){.fcc-detail{grid-template-columns:minmax(0,1fr)}}
+.fcc-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fcc-toggle p{margin:0}
+.fcc-detail .form-table th{width:180px}
+.fcc-detail .notice.inline{margin:0 0 16px}
+.fcc-list{list-style:disc;margin:6px 0 0 18px}
+.fcc-list li{margin-bottom:6px}
+.fcc-panel-wide{margin-top:14px;max-width:1000px}
+
+/* Registros y permisos. */
+.fcc-tabs{margin-top:10px}
+.fcc-tabs .fcc-badge{margin-left:4px;vertical-align:1px}
+.fcc-log{padding-top:12px}
+.fcc-table-wrap{overflow-x:auto}
+.fcc-table{border-collapse:collapse;width:100%;min-width:520px}
+.fcc-table th,.fcc-table td{text-align:left;padding:9px 10px;border-top:1px solid #f0f0f1;vertical-align:top}
+.fcc-table thead th{background:var(--fcc-soft);border-top:0}
+.fcc-table .fcc-c{text-align:center}
+.fcc-access td .fcc-muted{display:block;font-size:12px;margin-top:2px;max-width:520px}
+.fcc-access-group th{background:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--fcc-muted);padding-top:16px}
+.fcc-job{max-width:760px;margin:16px 0}
+.fcc-job-head{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+.fcc-job .spinner{float:none;margin:0}
+.fcc-job .fcc-meter{height:8px}
+.fcc-job .fcc-meter i{transition:width .3s}
+.fcc-job.is-error strong{color:#b32d2e}

@@ -1,0 +1,56 @@
+# Cambios
+
+Formato: una sección `## [X.Y.Z] - AAAA-MM-DD` por versión, la más reciente arriba. El texto de cada
+sección es el de su release en GitHub.
+
+## [1.1.0] - 2026-12-04
+
+Los snippets comunes de WPCode pasan a ser módulos de FC Core.
+
+- El menú «Ajustes de la web» pasa a llamarse «FC Core», con icono propio y cuatro entradas fijas: Inicio (estado de
+  la web, cifras, avisos para revisar y última actividad), Módulos (catálogo con buscador y filtros por área, y una
+  ficha por módulo con sus ajustes, estado, «Qué hace» y actividad), Registros (actividad, emails y accesos) y
+  Permisos, más una entrada (justo después de Módulos) por cada herramienta encendida con pantalla propia (Diagnóstico hosting, que deja
+  Herramientas, y Punto de partida). Las áreas son Web, Seguridad, Emails, Escritorio, Contenido, Medios y Herramientas. Los módulos pueden
+  venir apagados de serie. El modo mantenimiento siempre está cargado y se activa en su ficha. Las direcciones de
+  las pestañas anteriores llevan a su ficha.
+- Un módulo que sustituye a un snippet de WPCode no se carga mientras el snippet siga activo, y avisa.
+- Textos legales propios: si la web es de un autónomo, se quita la línea de datos registrales y «Razón social»
+  y «Domicilio social» pasan a «Titular» y «Domicilio profesional». También se quitan las líneas de nombre
+  comercial, teléfono, DPD y otros datos cuando están vacíos.
+- Módulos nuevos: Endurecimiento básico (con el bloqueo de enumeración de usuarios), URL de acceso propia,
+  mensaje de mantenimiento Formula Click en el pie, quitar el logo y las noticias de WordPress,
+  pantalla de acceso con el diseño de Formula Click, icono de la web en el acceso y sin selector de idioma, Actualizaciones solo para Formula Click,
+  Duplicar contenido, sin barra de administración en la web, sin librería de fuentes, sin gestor de enlaces, sin temas nuevos al
+  actualizar, Desactivar blog, Desactivar comentarios, Imágenes optimizadas al subir,
+  Tamaños de imagen a la vista, Diagnóstico hosting, Plantilla para los emails de la web, Asunto de los emails sin caracteres raros, Sesión de un año con «Recuérdame», Doble autenticación
+  (app o código por email, a elección de cada usuario), Límite de intentos de acceso, Sin editor de archivos,
+  Cabeceras de seguridad, Archivos sensibles bloqueados, Sin PHP en la carpeta de subidas, Registro de
+  actividad, Registro de emails y Nombres de archivo limpios.
+- Permisos: qué áreas y registros de FC Core puede abrir cada rol (por defecto, solo los administradores).
+- Registros > Accesos: IP con contraseñas fallidas en las últimas 24 horas, con desbloqueo de una o de todas.
+- Módulos de usuarios: Cambiar el nombre de usuario (perfil, solo administradores) y Último acceso en la lista de
+  usuarios.
+- «Punto de partida» para webs de pruebas (con `FC_CORE_DEV_TOOLS`): guarda una foto de la web y vuelve a ella,
+  por pasos y con barra de progreso.
+- El área Seguridad se ordena en «Entrada a la web», «Protección de la instalación» y «Registros».
+- Para el tema y los módulos futuros: `fcc_log_tabs`, `fcc_dashboard_cards`, `fcc_dashboard_alerts`,
+  `fcc_dashboard_panels`, `fcc_module_detail_side` y los campos `alert`, `screen`, `menu` y `link` de cada módulo.
+- Arreglos respecto a los snippets: el feed del blog y la «Página de entradas» de «Deshabilitar blog» no se
+  desactivaban; el mismo snippet registraba taxonomías falsas; «Duplicar» perdía barras invertidas en campos
+  con JSON y dejaba duplicar contenido que el usuario no podía editar; «Tamaños de imagen» no escapaba
+  los nombres; «Optimizaciones varias» escribía una opción en cada carga.
+- Las constantes del plugin empiezan por `FC_CORE_` (`FC_CORE_DISABLE_UPDATER`).
+
+## [1.0.0] - 2026-12-03
+
+Primera versión.
+
+- Página «Ajustes de la web» con pestañas y pestaña «Módulos» para encender o apagar cada módulo.
+- Módulo **Modo mantenimiento**: modos «Próximamente» (200) y «Mantenimiento» (503 + Retry-After),
+  noindex, acceso por permisos o roles, aviso en la barra de administración y vaciado de caché. Página
+  propia que funciona con cualquier tema y usa las variables de LWPR si existen.
+- Módulo **Páginas legales**: datos del titular, qué tiene la web, asignación y creación de las páginas
+  con el texto base, etiquetas `{{...}}` y fecha de última actualización. El texto sale dentro de la
+  plantilla de página del tema.
+- Actualizaciones desde las releases de GitHub con `FC_GITHUB_TOKEN`.

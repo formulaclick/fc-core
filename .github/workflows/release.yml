@@ -1,0 +1,82 @@
+name: Publicar versión
+
+# Al fusionar en main: lee la versión de fc-core/fc-core.php y, si la release vX.Y.Z no existe
+# todavía, la crea sola con su etiqueta, el texto de esa versión en CHANGELOG.md y fc-core.zip.
+# Si la versión no ha cambiado (ya hay release con esa etiqueta), no hace nada.
+# Las webs con FC Core lo ven como «Actualización disponible» (includes/updater.php).
+#
+# Una release creada a mano en GitHub (etiqueta vX.Y.Z desde main) también recibe su zip.
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || github.sha }}
+      - name: Versión del plugin
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//p' fc-core/fc-core.php | tr -d '\r')
+          constante=$(sed -n "s/.*'FC_CORE_VERSION',[[:space:]]*'\([^']*\)'.*/\1/p" fc-core/fc-core.php)
+          if [ -z "$version" ] || [ "$version" != "$constante" ]; then
+            echo "::error::La cabecera de fc-core.php dice $version y FC_CORE_VERSION dice $constante."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "release" ]; then
+            if [ "v$version" != "${{ github.event.release.tag_name }}" ]; then
+              echo "::error::La etiqueta ${{ github.event.release.tag_name }} no coincide con la versión del plugin ($version)."
+              exit 1
+            fi
+            echo "crear=no" >> "$GITHUB_OUTPUT"
+          elif gh release view "v$version" > /dev/null 2>&1; then
+            echo "Ya existe la release v$version: no hay nada que publicar."
+            echo "crear=salta" >> "$GITHUB_OUTPUT"
+          else
+            echo "crear=si" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Generar fc-core.zip
+        if: steps.version.outputs.crear != 'salta'
+        run: zip -rq fc-core.zip fc-core -x '*.DS_Store'
+      - name: Crear la release
+        if: steps.version.outputs.crear == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # Notas: la sección «## [X.Y.Z]» de CHANGELOG.md, hasta la siguiente versión.
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { dentro = 1; next }
+            dentro && /^## \[/ { exit }
+            dentro { print }
+          ' CHANGELOG.md > notas.md
+          if [ ! -s notas.md ]; then
+            echo "::error::CHANGELOG.md no tiene la sección ## [$VERSION]."
+            exit 1
+          fi
+          gh release create "v$VERSION" fc-core.zip \
+            --target "$GITHUB_SHA" \
+            --title "FC Core $VERSION" \
+            --notes-file notas.md
+      - name: Adjuntar a la release creada a mano
+        if: steps.version.outputs.crear == 'no'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" fc-core.zip --clobber

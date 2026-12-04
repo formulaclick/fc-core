@@ -1,0 +1,78 @@
+/**
+ * FC Core · Página de mantenimiento.
+ *
+ * Neutra para cualquier tema. Si el tema usa el framework LWPR, toma sus
+ * variables (--primary-*, --heading-font, --body-font, --radius-l); si no,
+ * usa los valores de respaldo.
+ */
+
+.fcc-maintenance-page {
+	margin: 0;
+	background: var(--primary-light-2, #f4f4f2);
+	color: var(--primary-dark-2, #3d3d3a);
+	font-family: var(--body-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+	-webkit-font-smoothing: antialiased;
+}
+
+.fcc-maintenance {
+	box-sizing: border-box;
+	display: grid;
+	place-items: center;
+	min-height: 100vh;
+	min-height: 100dvh;
+	padding: 24px 16px;
+}
+
+.fcc-maintenance__card {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 36rem;
+	padding: clamp(32px, 6vw, 56px);
+	border-radius: var(--radius-l, 16px);
+	background: var(--primary-light-1, #fff);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 12px 32px rgb(0 0 0 / 6%);
+	text-align: center;
+}
+
+.fcc-maintenance__brand {
+	margin-bottom: 32px;
+}
+
+.fcc-maintenance__brand img {
+	display: inline-block;
+	width: auto;
+	max-width: 200px;
+	height: auto;
+	max-height: 64px;
+}
+
+.fcc-maintenance__name {
+	font-family: var(--heading-font, inherit);
+	font-size: 1.25rem;
+	font-weight: 700;
+}
+
+.fcc-maintenance__eyebrow {
+	margin: 0 0 8px;
+	color: var(--primary-brand-2, #6b6b66);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.fcc-maintenance__title {
+	margin: 0 0 16px;
+	color: var(--primary-dark-1, #1d1d1b);
+	font-family: var(--heading-font, inherit);
+	font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+	line-height: 1.15;
+	text-wrap: balance;
+}
+
+.fcc-maintenance__text {
+	margin: 0;
+	color: var(--primary-dark-2, #3d3d3a);
+	font-size: 1.0625rem;
+	line-height: 1.6;
+}

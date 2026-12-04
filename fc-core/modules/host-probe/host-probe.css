@@ -1,0 +1,21 @@
+/* FC Core · Diagnóstico hosting (escritorio). */
+.fcc-hp { max-width: 980px; font: 15px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
+.fcc-hp h1 { margin: 0 0 8px; }
+.fcc-hp .sub { margin-bottom: 16px; color: #646970; }
+.fcc-hp .verdict { margin: 12px 0 18px; padding: 16px 18px; border: 2px solid #c3c4c7; border-radius: 10px; background: #fff; }
+.fcc-hp .verdict strong { display: block; margin-bottom: 4px; font-size: 1.25rem; }
+.fcc-hp .verdict.ok { border-color: #00a32a; }
+.fcc-hp .verdict.warn { border-color: #dba617; }
+.fcc-hp .verdict.bad { border-color: #d63638; }
+.fcc-hp table { width: 100%; border-collapse: collapse; background: #fff; }
+.fcc-hp th,
+.fcc-hp td { padding: 10px 8px; border-bottom: 1px solid #dcdcde; text-align: left; vertical-align: top; }
+.fcc-hp th { color: #646970; font-size: 12px; text-transform: uppercase; }
+.fcc-hp .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.fcc-hp .badge.ok { background: #edfaef; color: #005c12; }
+.fcc-hp .badge.warn { background: #fcf9e8; color: #614200; }
+.fcc-hp .badge.bad { background: #fcf0f1; color: #8a2424; }
+.fcc-hp .badge.wait { background: #f0f0f1; color: #50575e; }
+.fcc-hp pre { padding: 14px; border-radius: 8px; background: #1d2327; color: #f0f0f1; white-space: pre-wrap; }
+.fcc-hp .row { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+.fcc-hp .note { color: #646970; font-size: 13px; }

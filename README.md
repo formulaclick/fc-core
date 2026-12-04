@@ -1,3 +1,156 @@
 # FC Core by Formula Click
 
-Plugin común de las webs de Formula Click. El código está en la rama `develop` hasta la primera versión.
+Plugin con la funcionalidad común de las webs WordPress de Formula Click (método FC Pencilino).
+Lo que todas las webs llevan vive aquí y se actualiza en todas a la vez; lo propio de cada cliente
+va en su tema o en un snippet de WPCode.
+
+El menú «FC Core» del escritorio tiene siempre cuatro entradas:
+
+- **Inicio**: ¿va todo bien? Estado de la web, cifras (seguridad, emails con error, accesos bloqueados), lo que hay
+  que revisar, los módulos encendidos por área y la última actividad.
+- **Módulos**: catálogo con buscador, filtros por área y «Con avisos». Cada función es un **módulo** con su
+  tarjeta (interruptor y estado) y su ficha (ajustes, estado, «Qué hace» y su actividad).
+- **Registros**: actividad, emails y accesos, una pestaña por registro encendido.
+- **Permisos**: qué áreas y registros puede abrir cada rol.
+
+Además, cada **herramienta** encendida con pantalla propia (Diagnóstico hosting, Punto de partida) tiene su entrada
+en el menú, justo después de Módulos; se enciende y apaga desde su tarjeta. El resto de funciones no añaden entradas al menú: son una tarjeta más. Los módulos que sustituyen a un snippet de WPCode no se cargan mientras el snippet siga activo,
+y el escritorio avisa para desactivarlo.
+
+| Área | Módulo | Qué hace | De serie |
+| --- | --- | --- | --- |
+| Seguridad | Endurecimiento básico | Sin versión de WordPress, sin enlaces sobrantes en la cabecera, sin forma de sacar nombres de usuario (autor, REST, sitemap, oEmbed, Rank Math), mismo error de acceso y XML-RPC apagado. | Sí |
+| Seguridad | URL de acceso propia | El acceso pasa a `/{FC_CORE_LOGIN_SLUG}/` (constante en wp-config). wp-login.php y /wp-admin/ sin sesión dan 404. Respeta Installatron, REST, AJAX y cron. | Sí (sin la constante no hace nada) |
+| Seguridad | Doble autenticación | Cada usuario elige en su perfil: app de autenticación (QR y 8 códigos de recuperación) o código por email. 5 fallos y vuelve a la contraseña. No afecta a REST, MCP ni contraseñas de aplicación. | No |
+| Seguridad | Límite de intentos de acceso | 5 fallos en 15 min desde una IP: bloqueo de 15 min, que se dobla si insiste (máximo un día). IP real tras Cloudflare; otro proxy, con `FC_CORE_IP_HEADER`. No afecta a REST ni MCP. | Sí |
+| Seguridad | Sin editor de archivos | Sin los editores de temas y plugins del escritorio. | Sí |
+| Seguridad | Cabeceras de seguridad | nosniff, SAMEORIGIN, Referrer-Policy y Permissions-Policy (filtro `fcc_security_headers`). | Sí |
+| Seguridad | Archivos sensibles bloqueados | Reglas en el .htaccess de la raíz (marcas «FC Core»): debug.log, readme.html, copias de wp-config, .sql, .bak, .git, .env… Solo Apache y LiteSpeed. | Sí |
+| Seguridad | Sin PHP en la carpeta de subidas | Regla en uploads/.htaccess. Solo Apache y LiteSpeed. | Sí |
+| Seguridad | Registro de actividad | FC Core > Registros > Actividad: accesos, contenido, usuarios, plugins, temas, actualizaciones y ajustes, con usuario, IP y origen (API, cron). 90 días. | Sí |
+| Seguridad | Sesión de un año con «Recuérdame» | Con «Recuérdame» (marcado de serie) la sesión dura un año. Solo para webs en las que entra Formula Click. | No |
+| Escritorio | Mensaje de mantenimiento Formula Click en el pie | Aviso y enlace a mantenimiento técnico en el pie del escritorio. | Sí |
+| Escritorio | Quitar el logo de WordPress de la barra | Sin el logo ni su menú en la barra de administración. | Sí |
+| Escritorio | Quitar las noticias de WordPress del escritorio | Sin la caja «Eventos y noticias de WordPress». | Sí |
+| Escritorio | Pantalla de acceso con el diseño de Formula Click | Pantalla partida: el formulario con el nombre de la web y un panel discreto «Sitio web mantenido por» Formula Click. Sin «WordPress» en la pestaña. | Sí |
+| Escritorio | Icono de la web en la pantalla de acceso | Icono o logo de la web en el acceso, enlazado a la web. | Sí |
+| Escritorio | Quitar el selector de idioma de la pantalla de acceso | Sin el desplegable de idioma en wp-login. | Sí |
+| Escritorio | Actualizaciones solo para Formula Click | Solo el usuario 1 (filtro `fcc_updates_owner_ids`) ve y hace actualizaciones e instalaciones en el escritorio. | Sí |
+| Escritorio | Cambiar el nombre de usuario | Campo «Nuevo nombre de usuario» en el perfil (solo administradores; filtro `fcc_username_capability`). Comprueba que sea válido y libre, cambia con él la URL de autor si era la suya y no cierra la sesión propia. Se apunta en el registro. | No |
+| Escritorio | Último acceso en la lista de usuarios | Columna ordenable «Último acceso» en Usuarios. Al encenderlo toma los accesos que ya tenga el registro de actividad. | Sí |
+| Escritorio | Duplicar contenido | Enlace «Duplicar» en las listas: borrador con contenido, campos y taxonomías. | Sí |
+| Escritorio | Quitar la barra de administración en la web | La barra solo sale en el escritorio. | Sí |
+| Escritorio | Quitar la librería de fuentes del editor | Las fuentes las pone el tema. | Sí |
+| Escritorio | No instalar los temas nuevos de WordPress al actualizar | Sin temas Twenty… nuevos tras cada actualización. | Sí |
+| Escritorio | Quitar el gestor de enlaces | Sin el menú «Enlaces» del escritorio. | Sí |
+| Web | Modo mantenimiento | Siempre cargado; se activa en su ficha. «Próximamente» (200) o «Mantenimiento» (503 + Retry-After), con noindex. No bloquea el escritorio, la API REST (MCP), AJAX ni cron. | Siempre |
+| Web | Páginas legales | Aviso legal, privacidad y cookies con los datos del titular y los textos de la casa. Etiquetas `{{titular}}`, `{{nif}}`… | Sí |
+| Contenido | Desactivar blog | Quita Entradas, lleva los archivos del blog a la portada y apaga su feed, sin tocar robots.txt, llms.txt, sitemaps ni REST. | No |
+| Contenido | Desactivar comentarios | Cierra y oculta comentarios y pingbacks y quita Comentarios del escritorio. | No |
+| Medios | Imágenes optimizadas al subir | JPG y PNG a WebP, máximo 1920 px, calidad 82. | Sí |
+| Medios | Nombres de archivo limpios | Al subir: minúsculas, sin tildes ni símbolos, con guiones. Conserva el nombre y no añade marca de tiempo. | Sí |
+| Medios | Nombre del contenido delante del archivo | «post-mi-entrada-foto.jpg», la taxonomía o el campo de ACF delante del nombre. | No |
+| Medios | Tamaños de imagen a la vista | Tamaños registrados en el escritorio y miniaturas generadas en la ficha de cada imagen. | Sí |
+| Herramientas | Diagnóstico hosting | FC Core > Diagnóstico hosting: mide load, CPU, disco, MySQL, estático, REST y portada, y dice si la lentitud es del servidor o de WordPress. | No |
+| Emails | Plantilla para los emails de la web | Logo, tarjeta y pie en todos los emails (los de texto pasan a HTML). Ficha con vista previa y email de prueba. Los logos WebP o AVIF se mandan como PNG. | No |
+| Emails | Registro de emails | FC Core > Registros > Emails: destinatario, asunto, contenido y estado (enviado, error o sin confirmar). 30 días. | Sí |
+| Emails | Asunto de los emails sin caracteres raros | Quita entidades HTML («&#8211;», «&amp;») del asunto de los emails. | No |
+
+**Permisos por rol.** FC Core > Permisos (solo administradores) dice qué **áreas** (Web, Seguridad, Emails…)
+y qué **registros** puede abrir cada rol. Los administradores lo ven todo; el resto, nada salvo lo marcado. Quien
+abre un área ve sus módulos, los enciende y apaga y cambia sus ajustes; en Inicio, cada rol ve solo lo suyo. En
+código, cada sección es el permiso `fcc_section_{clave}` (`fcc_section_capability( 'emails' )`); vale también con
+la clave de una pestaña o de un módulo, que se traduce a su área.
+
+**Punto de partida (webs de pruebas).** Con `define( 'FC_CORE_DEV_TOOLS', true )` en wp-config aparece
+FC Core > Punto de partida: guarda una foto de la web (tablas, temas, plugins y uploads, en
+`wp-content/fcc-snapshot/` y tablas `fcsnap_*`) y vuelve a ella. Los dos procesos van por pasos, con barra de
+progreso y el paso en curso, y si se cortan se pueden seguir desde donde se quedaron. No toca FC Core, Novamira ni su conexión MCP,
+los usuarios ni los registros. También `wp fcc punto-de-partida guardar|volver --dominio=…` o
+`fcc_snapshot_restore( 'dominio' )`.
+
+«De serie» es solo para instalaciones nuevas: en una web que ya ha guardado sus módulos, los nuevos llegan
+apagados.
+
+Además, se actualiza desde las releases de este repositorio como cualquier plugin.
+
+Especificación: «FC Core: especificación v1» (Claude Doc del proyecto WP Factory - Pencilino).
+
+## Estructura del repositorio
+
+```
+fc-core/                    El plugin (lo que se instala en las webs)
+  fc-core.php               Cabecera, constantes y arranque
+  includes/                 Menú «FC Core» (ajustes), módulos, actualizaciones, IP del visitante y .htaccess
+  modules/maintenance/      Modo mantenimiento (lógica, plantilla y CSS)
+  modules/legal/            Páginas legales (lógica y textos de la casa)
+  modules/<clave>/          Un módulo por carpeta (seguridad, escritorio, medios, herramientas…)
+  vendor/plugin-update-checker/
+.github/workflows/          Revisión, despliegue en la web de ensayo y publicación de versiones
+AGENTS.md                   Reglas para Claude Code, Cursor y cualquier agente que toque el código
+```
+
+## Cómo se trabaja
+
+```
+develop ─▶ fc-core.fcdev.es (ensayo) ─▶ main ─▶ release vX.Y.Z ─▶ webs de clientes
+```
+
+1. **Cambio en `develop`**: commit y push directamente.
+2. **Revisión automática** en cada push: sintaxis PHP 7.4 y 8.4, normas de WordPress (PHPCS) y versión.
+3. **Despliegue automático** en fc-core.fcdev.es si todo está en verde (por SSH, con los secretos
+   `STAGING_SSH_KEY`, `STAGING_HOST`, `STAGING_PORT`, `STAGING_USER` y `STAGING_PLUGINS_PATH`, que acaba
+   en `/wp-content/plugins`). Sin secretos, el paso se salta con un aviso.
+4. **PR de `develop` a `main`** con la versión subida en la cabecera de `fc-core/fc-core.php`, en
+   `FC_CORE_VERSION` y en `CHANGELOG.md`. La revisión comprueba que la versión sube.
+5. **Igor fusiona la PR**: la Action crea sola la release `vX.Y.Z` con `fc-core.zip` y las webs lo ven
+   como «Actualización disponible». Si la versión no cambió, no publica nada.
+
+Nadie edita archivos del plugin directamente en un servidor: el siguiente despliegue los pisa.
+
+### En local
+
+```bash
+git clone https://github.com/formulaclick/fc-core.git
+cd fc-core
+git checkout develop
+composer install        # solo herramientas de revisión
+composer check          # sintaxis + normas, lo mismo que la Action
+```
+
+### Versiones
+
+`1.0.1`: arreglos. `1.1.0`: mejoras o módulos nuevos compatibles. `2.0.0`: cambios que pueden romper
+algo en las webs (quitar o renombrar funciones, filtros u opciones). Estos últimos se revisan web a web.
+
+## Instalar FC Core en una web
+
+1. Subir `fc-core.zip` (de la última release) en Plugins > Añadir nuevo > Subir plugin, y activarlo.
+2. Para recibir actualizaciones, añadir a `wp-config.php` un token de GitHub de solo lectura
+   (*fine-grained*, con acceso a este repositorio y permiso **Contents: Read-only**):
+
+   ```php
+   define( 'FC_GITHUB_TOKEN', 'github_pat_...' );
+   ```
+
+   En la web de ensayo, que se actualiza desde `develop`, se apaga con `define( 'FC_CORE_DISABLE_UPDATER', true );`.
+3. Rellenar el menú «FC Core» > Textos legales y pulsar «Crear las páginas que faltan».
+
+## Para el tema de cada web
+
+- `fcc_settings_tabs` (filtro) y `fcc_register_settings` (acción): ajustes propios del tema. Cada pestaña sale
+  como una ficha en FC Core > Módulos, área «Web» («Ajustes del tema»); `fcc_settings_url( '', 'pestaña' )` da su
+  dirección.
+- `fc-core/mantenimiento.php` en el tema: sustituye la página de mantenimiento.
+- `fcc_legal_show_updated` (filtro): quita la fecha «Última actualización» si el tema ya la pinta.
+- `fcc_legal_url( 'aviso' | 'privacidad' | 'cookies' )`: enlaces del pie a las páginas legales.
+- En Pencilino, el texto legal se pinta como región gestionada con `provider: wordpress`; no se copia a Pencilino.
+
+Para crecer sin tocar el menú, cada módulo puede declarar en `fcc_modules()` su `status` (línea de estado), `alert`
+(aviso para «Con avisos» y para Inicio), `settings` (pestaña de ajustes de su ficha), `screen` (pantalla propia en su
+ficha), `menu` (con `screen`: entrada propia en el menú mientras está encendido) o `link` (pantalla fuera de FC Core). Además: `fcc_log_tabs` (una pestaña en Registros),
+`fcc_dashboard_cards` y `fcc_dashboard_alerts` (cifras y avisos de Inicio), y las acciones `fcc_dashboard_panels`
+y `fcc_module_detail_side` (paneles en Inicio y en las fichas).
+
+Varios módulos pequeños pueden compartir archivo (por ejemplo `admin-branding/`): cada parte comprueba
+`fcc_module_active( 'clave' )` antes de engancharse.

@@ -1,0 +1,229 @@
+/* FC Core · Pantalla de acceso con el diseño de Formula Click. */
+body.login:not(.interim-login) {
+	--fcc-negro: #312e2b;
+	--fcc-piedra: #cfccc2;
+	--fcc-crema: #f4f2e7;
+	--fcc-naranja: #ff8700;
+	--fcc-gris: #6e6a63;
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	background: #fff;
+	color: var(--fcc-negro);
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Panel de mantenimiento técnico: discreto, al pie en el móvil. */
+.fcc-login-brand {
+	order: 2;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-top: auto;
+	padding: 18px 24px 22px;
+	border-top: 1px solid #e6e3da;
+	background: var(--fcc-crema);
+	color: var(--fcc-gris);
+	font-size: 13px;
+	line-height: 1.5;
+}
+.fcc-login-maint {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+}
+.fcc-login-logo {
+	display: block;
+	width: 110px;
+	height: auto;
+	opacity: 0.8;
+}
+.fcc-login-maint a {
+	display: inline-block;
+	line-height: 0;
+}
+.fcc-login-maint a:hover .fcc-login-logo,
+.fcc-login-maint a:focus .fcc-login-logo {
+	opacity: 1;
+}
+
+/* Formulario. */
+body.login:not(.interim-login) #login {
+	order: 1;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 380px;
+	margin: 0 auto;
+	padding: 32px 24px;
+}
+body.login:not(.interim-login) h1 a {
+	width: auto;
+	height: auto;
+	margin: 0 0 6px;
+	overflow: visible;
+	background: none;
+	color: var(--fcc-gris);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.4;
+	text-align: left;
+	text-indent: 0;
+	text-decoration: none;
+}
+body.login:not(.interim-login) h1 {
+	text-align: left;
+}
+.fcc-login-title {
+	margin: 0 0 18px;
+	font-size: 30px;
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+	color: var(--fcc-negro);
+}
+body.login:not(.interim-login) form {
+	margin: 0;
+	padding: 0;
+	overflow: visible;
+	border: 0;
+	background: none;
+	box-shadow: none;
+}
+body.login:not(.interim-login) label {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--fcc-negro);
+}
+body.login:not(.interim-login) input[type="text"],
+body.login:not(.interim-login) input[type="email"],
+body.login:not(.interim-login) input[type="password"] {
+	min-height: 46px;
+	margin: 4px 0 16px;
+	padding: 6px 12px;
+	border: 1px solid var(--fcc-piedra);
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: none;
+	font-size: 16px;
+}
+body.login:not(.interim-login) input[type="text"]:focus,
+body.login:not(.interim-login) input[type="email"]:focus,
+body.login:not(.interim-login) input[type="password"]:focus {
+	border-color: var(--fcc-negro);
+	box-shadow: 0 0 0 1px var(--fcc-negro);
+}
+body.login:not(.interim-login) .wp-pwd {
+	margin-bottom: 16px;
+}
+body.login:not(.interim-login) .wp-pwd input[type="password"],
+body.login:not(.interim-login) .wp-pwd input[type="text"] {
+	margin-bottom: 0;
+}
+body.login:not(.interim-login) .button.wp-hide-pw {
+	min-height: 46px;
+	color: var(--fcc-negro);
+}
+body.login:not(.interim-login) .forgetmenot {
+	float: none;
+	margin-bottom: 18px;
+}
+body.login:not(.interim-login) input[type="checkbox"] {
+	border-color: #9b968c;
+	border-radius: 3px;
+}
+body.login:not(.interim-login) input[type="checkbox"]:checked::before {
+	filter: grayscale(1) brightness(0.3);
+}
+body.login:not(.interim-login) .submit {
+	clear: both;
+}
+body.login:not(.interim-login) .button-primary {
+	float: none;
+	width: 100%;
+	min-height: 48px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--fcc-negro);
+	color: #fff;
+	font-size: 15px;
+	font-weight: 700;
+	text-shadow: none;
+	box-shadow: none;
+}
+body.login:not(.interim-login) .button-primary:hover,
+body.login:not(.interim-login) .button-primary:focus {
+	background: #000;
+	box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--fcc-naranja);
+}
+body.login:not(.interim-login) #nav,
+body.login:not(.interim-login) #backtoblog {
+	margin: 16px 0 0;
+	padding: 0;
+	font-size: 14px;
+}
+body.login:not(.interim-login) #nav a,
+body.login:not(.interim-login) #backtoblog a,
+body.login:not(.interim-login) .privacy-policy-page-link a {
+	color: var(--fcc-negro);
+	text-decoration: underline;
+	text-decoration-color: var(--fcc-naranja);
+	text-underline-offset: 3px;
+}
+body.login:not(.interim-login) #backtoblog a {
+	color: var(--fcc-gris);
+	text-decoration: none;
+}
+body.login:not(.interim-login) .privacy-policy-page-link {
+	margin: 24px 0 0;
+	text-align: left;
+	font-size: 13px;
+}
+body.login:not(.interim-login) .message,
+body.login:not(.interim-login) .notice,
+body.login:not(.interim-login) #login_error {
+	margin: 0 0 18px;
+	border-radius: 0 8px 8px 0;
+	box-shadow: none;
+	background: var(--fcc-crema);
+}
+body.login:not(.interim-login) .language-switcher {
+	order: 1;
+	padding: 0 24px 24px;
+}
+
+/* Escritorio: pantalla partida. */
+@media (min-width: 900px) {
+	body.login:not(.interim-login) {
+		justify-content: center;
+		padding-left: 50%;
+	}
+	.fcc-login-brand {
+		position: fixed;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		width: 50%;
+		justify-content: flex-end;
+		gap: 14px;
+		margin: 0;
+		padding: 56px 64px;
+		border: 0;
+		border-right: 1px solid #e6e3da;
+		font-size: 14px;
+	}
+	.fcc-login-maint {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.fcc-login-logo {
+		width: 140px;
+	}
+	body.login:not(.interim-login) #login {
+		max-width: 420px;
+		padding: 48px 32px;
+	}
+	.fcc-login-title {
+		font-size: 36px;
+	}
+}

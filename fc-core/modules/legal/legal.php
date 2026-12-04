@@ -562,8 +562,8 @@ add_action( 'update_option_fcc_legal', 'fcc_legal_touch' );
 
 /**
  * Shortcode [fcc_rgpd]: información básica de protección de datos para poner
- * debajo de un formulario (por ejemplo, en un campo HTML de Gravity Forms, antes
- * de la casilla de consentimiento). Usa el titular y el email de los textos
+ * debajo de un formulario (por ejemplo, en un campo HTML de Gravity Forms, debajo
+ * de la casilla de consentimiento y antes del botón). Usa el titular y el email de los textos
  * legales y enlaza la política de privacidad.
  *
  *     [fcc_rgpd]

@@ -48,6 +48,7 @@ jobs:
           coverage: none
           tools: composer
       - run: composer install --no-interaction --no-progress
+      - run: php tools/check-functions.php
       - run: vendor/bin/phpcs
 
   version:

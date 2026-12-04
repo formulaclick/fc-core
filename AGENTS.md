@@ -10,5 +10,5 @@
   Pencilino. Las plantillas se pueden sustituir desde el tema en `fc-core/<archivo>.php`.
 - El estilo propio, mínimo y con variables de LWPR con valores de respaldo.
 - Nunca se modifica el repositorio formulaclick/fc-origin desde aquí.
-- Antes de cada push: `composer check` (sintaxis + PHPCS). Trabajo en `develop`; a `main` solo por PR,
+- Antes de cada push: `composer check` (sintaxis + funciones repetidas + PHPCS). Trabajo en `develop`; a `main` solo por PR,
   con la versión subida en la cabecera de `fc-core/fc-core.php`, `FC_CORE_VERSION` y `CHANGELOG.md`.

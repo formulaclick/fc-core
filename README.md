@@ -14,7 +14,7 @@ El menú «FC Core» del escritorio tiene siempre cuatro entradas:
 - **Módulos**: catálogo con buscador, filtros por área y «Con avisos». Cada función es un **módulo** con su
   tarjeta (interruptor y estado) y su ficha (ajustes, estado, «Qué hace» y su actividad).
 - **Registros**: actividad, emails y accesos, una pestaña por registro encendido.
-- **Permisos**: qué áreas y registros puede abrir cada rol.
+- **Permisos**: quién ve FC Core (el administrador principal, todos los administradores o también los editores).
 
 Además, cada **herramienta** encendida con pantalla propia (Diagnóstico hosting) tiene su entrada
 en el menú, justo después de Módulos; se enciende y apaga desde su tarjeta. El resto de funciones no añaden entradas al menú: son una tarjeta más. Los módulos que sustituyen a un snippet de WPCode no se cargan mientras el snippet siga activo,
@@ -38,7 +38,7 @@ y el escritorio avisa para desactivarlo.
 | Escritorio | Pantalla de acceso con el diseño de Formula Click | Pantalla partida: el formulario con el nombre de la web y un panel discreto «Sitio web mantenido por» Formula Click. Sin «WordPress» en la pestaña. | No |
 | Escritorio | Icono de la web en la pantalla de acceso | Icono o logo de la web en el acceso, enlazado a la web. | Sí |
 | Escritorio | Quitar el selector de idioma de la pantalla de acceso | Sin el desplegable de idioma en wp-login. | Sí |
-| Escritorio | Actualizaciones solo para Formula Click | Solo el usuario 1 (filtro `fcc_updates_owner_ids`) ve y hace actualizaciones e instalaciones en el escritorio. | No |
+| Escritorio | Actualizaciones solo para Formula Click | Solo el administrador principal de FC Core > Permisos, de serie el usuario 1 (filtro `fcc_updates_owner_ids`) ve y hace actualizaciones e instalaciones en el escritorio. | No |
 | Escritorio | Cambiar el nombre de usuario | Campo «Nuevo nombre de usuario» en el perfil (solo administradores; filtro `fcc_username_capability`). Comprueba que sea válido y libre, cambia con él la URL de autor si era la suya y no cierra la sesión propia. Se apunta en el registro. | No |
 | Escritorio | Último acceso en la lista de usuarios | Columna ordenable «Último acceso» en Usuarios. Al encenderlo toma los accesos que ya tenga el registro de actividad. | Sí |
 | Escritorio | Duplicar contenido | Enlace «Duplicar» en las listas: borrador con contenido, campos y taxonomías. | Sí |
@@ -59,11 +59,12 @@ y el escritorio avisa para desactivarlo.
 | Emails | Registro de emails | FC Core > Registros > Emails: destinatario, asunto, contenido y estado (enviado, error o sin confirmar). 30 días. | No |
 | Emails | Asunto de los emails sin caracteres raros | Quita entidades HTML («&#8211;», «&amp;») del asunto de los emails. | No |
 
-**Permisos por rol.** FC Core > Permisos (solo administradores) dice qué **áreas** (Web, Seguridad, Emails…)
-y qué **registros** puede abrir cada rol. Los administradores lo ven todo; el resto, nada salvo lo marcado. Quien
-abre un área ve sus módulos, los enciende y apaga y cambia sus ajustes; en Inicio, cada rol ve solo lo suyo. En
-código, cada sección es el permiso `fcc_section_{clave}` (`fcc_section_capability( 'emails' )`); vale también con
-la clave de una pestaña o de un módulo, que se traduce a su área.
+**Permisos.** FC Core > Permisos dice quién ve FC Core: solo el **administrador principal** (se elige; de serie, el
+usuario 1, y si deja de ser administrador entran todos), **todos los administradores** (de serie) o **administradores
+y editores**. Quien entra lo ve entero; la pantalla Permisos y «Restablecer los de serie» son solo para
+administradores con acceso (permiso `fcc_manage`). En código siguen valiendo `fcc_section_{clave}`
+(`fcc_section_capability( 'emails' )`), `fcc_menu`, `fcc_areas_any` y `fcc_logs_any`. «Actualizaciones solo para
+Formula Click» usa el mismo administrador principal.
 
 «De serie» son los que vienen encendidos en una instalación nueva; «Restablecer los de serie» (FC Core >
 Módulos, solo administradores) vuelve a dejar encendidos solo esos, sin tocar sus ajustes. La lista está en

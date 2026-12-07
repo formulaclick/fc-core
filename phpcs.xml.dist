@@ -47,6 +47,7 @@
 				<element value="fcc_settings_any"/>
 				<element value="fcc_areas_any"/>
 				<element value="fcc_logs_any"/>
+				<element value="fcc_manage"/>
 			</property>
 		</properties>
 	</rule>

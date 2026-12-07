@@ -110,6 +110,7 @@ body.js .fcc-savebar:not(.is-dirty){display:none}
 .fcc-table th,.fcc-table td{text-align:left;padding:9px 10px;border-top:1px solid #f0f0f1;vertical-align:top}
 .fcc-table thead th{background:var(--fcc-soft);border-top:0}
 .fcc-table .fcc-c{text-align:center}
-.fcc-access td .fcc-muted{display:block;font-size:12px;margin-top:2px;max-width:520px}
-.fcc-access-group th{background:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--fcc-muted);padding-top:16px}
+.fcc-access{max-width:760px}
+.fcc-access .fcc-muted{display:block;font-size:12px;margin:2px 0 0 24px}
+.fcc-access select{margin-left:8px}
 .fcc-reset{margin:0 0 0 auto}

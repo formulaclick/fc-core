@@ -113,7 +113,7 @@ function fcc_modules_catalog_render() {
 
 	$reset = '';
 
-	if ( current_user_can( fcc_settings_capability() ) ) {
+	if ( current_user_can( 'fcc_manage' ) ) {
 		$reset = sprintf(
 			'<form method="post" action="%1$s" class="fcc-reset" onsubmit="return confirm(\'%2$s\');"><input type="hidden" name="action" value="fcc_modules_reset">%3$s<button type="submit" class="button">%4$s</button></form>',
 			esc_url( admin_url( 'admin-post.php' ) ),
@@ -464,7 +464,7 @@ function fcc_settings_detail_render( $tab ) {
  * Los ajustes de cada módulo no se tocan.
  */
 function fcc_modules_reset() {
-	if ( ! current_user_can( fcc_settings_capability() ) ) {
+	if ( ! current_user_can( 'fcc_manage' ) ) {
 		wp_die( esc_html__( 'No tienes permiso para hacer esto.', 'fc-core' ), 403 );
 	}
 

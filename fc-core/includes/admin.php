@@ -4,7 +4,7 @@
  *
  * El menú tiene siempre esas cuatro entradas, más una por cada herramienta
  * encendida que tenga pantalla propia, justo después de Módulos (campo menu del módulo, como el
- * diagnóstico del hosting o los snapshots). El resto de funciones no
+ * diagnóstico del hosting). El resto de funciones no
  * añaden entradas: son una tarjeta más en el catálogo de módulos (con su ficha), una
  * pestaña más en Registros (filtro fcc_log_tabs) o una cifra o un aviso más
  * en Inicio (filtros fcc_dashboard_cards y fcc_dashboard_alerts).
@@ -230,8 +230,6 @@ function fcc_admin_legacy_redirect() {
 		$to = fcc_logs_url( 'registro-actividad' );
 	} elseif ( 'fcc-mail-log' === $page ) {
 		$to = fcc_logs_url( 'registro-emails' );
-	} elseif ( 'fcc-snapshot' === $page ) {
-		$to = fcc_tool_url( 'dev-snapshot' );
 	} elseif ( 'fc-host-probe' === $page ) {
 		$to = fcc_tool_url( 'host-probe' );
 	}

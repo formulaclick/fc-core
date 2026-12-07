@@ -112,47 +112,4 @@ body.js .fcc-savebar:not(.is-dirty){display:none}
 .fcc-table .fcc-c{text-align:center}
 .fcc-access td .fcc-muted{display:block;font-size:12px;margin-top:2px;max-width:520px}
 .fcc-access-group th{background:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--fcc-muted);padding-top:16px}
-.fcc-job{max-width:760px;margin:16px 0}
-.fcc-job-head{display:flex;align-items:center;gap:6px;margin:0 0 8px}
-.fcc-job .spinner{float:none;margin:0}
-.fcc-job .fcc-meter{height:8px}
-.fcc-job .fcc-meter i{transition:width .3s}
-.fcc-job.is-error strong{color:#b32d2e}
 .fcc-reset{margin:0 0 0 auto}
-
-/* Punto de partida (snapshots). */
-.fcc-snap{max-width:1000px}
-.fcc-snap .fcc-intro{margin:4px 0 16px}
-.fcc-snap .fcc-job{max-width:none}
-.fcc-snap-legacy{margin:0 0 16px!important}
-.fcc-snap-legacy form p{margin:0 0 8px}
-.fcc-snap-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:0 0 16px}
-.fcc-snap-actions .fcc-panel{margin:0;padding:16px 18px}
-.fcc-snap .fcc-panel h2{font-size:15px;margin:0 0 14px}
-.fcc-snap .fcc-panel h2 form{margin:0}
-.fcc-snap-field{display:block;margin:0 0 12px}
-.fcc-snap-field span{display:block;font-weight:600;margin:0 0 4px}
-.fcc-snap-field input,.fcc-snap-field select{width:100%;max-width:none}
-.fcc-snap-note{font-size:12px;margin:10px 0 0}
-.fcc-snap-table td{vertical-align:middle}
-.fcc-snap-table td:nth-child(n+2),.fcc-snap-table th:nth-child(n+2){white-space:nowrap}
-.fcc-snap-table .fcc-pill{margin-left:6px}
-.fcc-snap-meta{display:block;font-size:12px;margin-top:2px}
-.fcc-snap-row-actions{text-align:right!important;width:1%}
-.fcc-snap-row-actions form{display:inline;margin:0 0 0 14px}
-.fcc-snap .button-link{text-decoration:none}
-.fcc-snap .button-link.fcc-snap-delete{color:#b32d2e}
-.fcc-snap .button-link.fcc-snap-delete:hover{color:#8a2424;text-decoration:underline}
-.fcc-snap .button.fcc-snap-danger{color:#b32d2e;border-color:#b32d2e}
-.fcc-snap .button.fcc-snap-danger:hover,.fcc-snap .button.fcc-snap-danger:focus{background:#fcf0f1;color:#8a2424;border-color:#8a2424}
-
-/* Reset para importaciones. */
-.fcc-reset-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin:0 0 16px}
-.fcc-reset-cols fieldset{min-width:0}
-.fcc-reset-cols legend{font-weight:600;font-size:13px;margin:0 0 4px}
-.fcc-reset-cols legend+.fcc-muted{font-size:12px;margin:0 0 8px}
-.fcc-reset-list{margin:0;max-height:320px;overflow:auto;border:1px solid #dcdcde;border-radius:4px;padding:6px 10px;background:#fff}
-.fcc-reset-list li{margin:0;padding:4px 0}
-.fcc-reset-list label{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
-.fcc-reset-list input{margin:0;align-self:center}
-.fcc-reset-list .fcc-muted{font-size:12px}

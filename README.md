@@ -1,8 +1,11 @@
 # FC Core by Formula Click
 
-Plugin con la funcionalidad común de las webs WordPress de Formula Click (método FC Pencilino).
-Lo que todas las webs llevan vive aquí y se actualiza en todas a la vez; lo propio de cada cliente
-va en su tema o en un snippet de WPCode.
+Plugin de WordPress que mejora cualquier web WordPress, nueva o existente, se haya hecho o no con el método FC
+Pencilino: seguridad, emails, escritorio, medios, modo mantenimiento, páginas legales… Lo que todas las webs llevan
+vive aquí y se actualiza en todas a la vez; lo propio de cada cliente va en su tema o en un snippet de WPCode.
+
+Las herramientas para **fabricar** webs con el método (Snapshots, Reset para importaciones y el tema FC Base) están en
+[FC Factory](https://github.com/formulaclick/fc-factory), solo para webs de desarrollo.
 
 El menú «FC Core» del escritorio tiene siempre cuatro entradas:
 
@@ -13,7 +16,7 @@ El menú «FC Core» del escritorio tiene siempre cuatro entradas:
 - **Registros**: actividad, emails y accesos, una pestaña por registro encendido.
 - **Permisos**: qué áreas y registros puede abrir cada rol.
 
-Además, cada **herramienta** encendida con pantalla propia (Diagnóstico hosting, Snapshots, Reset) tiene su entrada
+Además, cada **herramienta** encendida con pantalla propia (Diagnóstico hosting) tiene su entrada
 en el menú, justo después de Módulos; se enciende y apaga desde su tarjeta. El resto de funciones no añaden entradas al menú: son una tarjeta más. Los módulos que sustituyen a un snippet de WPCode no se cargan mientras el snippet siga activo,
 y el escritorio avisa para desactivarlo.
 
@@ -52,8 +55,6 @@ y el escritorio avisa para desactivarlo.
 | Medios | Nombre del contenido delante del archivo | «post-mi-entrada-foto.jpg», la taxonomía o el campo de ACF delante del nombre. | No |
 | Medios | Tamaños de imagen a la vista | Tamaños registrados en el escritorio y miniaturas generadas en la ficha de cada imagen. | No |
 | Herramientas | Diagnóstico hosting | FC Core > Diagnóstico hosting: mide load, CPU, disco, MySQL, estático, REST y portada, y dice si la lentitud es del servidor o de WordPress. | No |
-| Herramientas | Snapshots (webs de pruebas) | FC Core > Snapshots: snapshots de la web para volver a ellos entre pruebas de importación (ver abajo). | No |
-| Herramientas | Reset para importaciones | FC Core > Reset: deja la web limpia (receta de plugins, páginas y snippets; FC Base recién instalado) para importar otro diseño (ver abajo). | No |
 | Emails | Plantilla para los emails de la web | Logo, tarjeta y pie en todos los emails (los de texto pasan a HTML). Ficha con vista previa y email de prueba. Los logos WebP o AVIF se mandan como PNG. | Sí |
 | Emails | Registro de emails | FC Core > Registros > Emails: destinatario, asunto, contenido y estado (enviado, error o sin confirmar). 30 días. | No |
 | Emails | Asunto de los emails sin caracteres raros | Quita entidades HTML («&#8211;», «&amp;») del asunto de los emails. | No |
@@ -63,31 +64,6 @@ y qué **registros** puede abrir cada rol. Los administradores lo ven todo; el r
 abre un área ve sus módulos, los enciende y apaga y cambia sus ajustes; en Inicio, cada rol ve solo lo suyo. En
 código, cada sección es el permiso `fcc_section_{clave}` (`fcc_section_capability( 'emails' )`); vale también con
 la clave de una pestaña o de un módulo, que se traduce a su área.
-
-**Snapshots (webs de pruebas).** Módulo apagado de serie; encendido, aparece
-FC Core > Snapshots: crea hasta 5 snapshots con nombre de la web (filtro `fcc_snapshot_max`) y vuelve al
-que se elija. Cada snapshot está en `wp-content/fcc-snapshot/<id>/`: copia comprimida de cada tabla (`db/*.sql.gz`) y
-de temas, plugins y uploads (`files/`); lo que no cambia desde el snapshot anterior se enlaza y no ocupa más. La base
-de datos de la web no lleva nada de los snapshots. Al volver, las tablas se cargan en tablas temporales y los archivos
-se preparan aparte, y todo se cambia de golpe al final; si algo falla, avisa en todo el escritorio. Los dos procesos van por pasos, con barra de progreso y el paso en curso, y si se cortan se
-pueden seguir desde donde se quedaron. No toca FC Core, Novamira ni su conexión MCP, los usuarios ni los registros.
-Antes de clonar la web (Installatron), «Borrar todos»; si se olvida, en la web clonada salen como «De otra
-dirección» y se borran igual. También
-`wp fcc snapshots lista | guardar [--nombre=…] | volver --confirmar=RESTORE [--snapshot=…] | borrar --snapshot=… | borrar --todas`,
-o `fcc_snapshot_save( $nombre )` y `fcc_snapshot_restore( 'RESTORE', $id )`.
-
-**Reset para importaciones.** Módulo apagado de serie, solo para la web donde se importan los diseños; encendido,
-aparece FC Core > Reset. Se guarda una **receta** (plugins activos, páginas y snippets de WPCode que se conservan) y se
-lanza escribiendo RESET. Primero guarda el snapshot «Antes del reset» (necesita Snapshots encendido y un hueco
-libre); después borra contenido, adjuntos y carpetas de año de uploads, términos, comentarios, formularios de Gravity
-Forms, grupos y opciones de ACF, snippets fuera de la receta y lo guardado con Pencilino (`pencil_values`, registro de
-campos, comentarios y actividad: un ID repetido enseñaría el texto de la web anterior); desactiva los plugins que no
-están en la receta, instala FC Base y borra los demás temas. Solo funciona si la web pide no ser indexada. No toca
-usuarios, ajustes, Novamira ni FC Core. También `wp fcc reset --confirmar=RESET` o `fcc_reset_run( 'RESET' )`.
-
-**FC Base** (tema base del método FC Pencilino) viaja en `fc-core/templates/fc-base/` y es lo que instala el reset.
-Se cambia solo aquí: lo que se edite en el servidor se pierde en el siguiente reset. Un cambio llega a las webs con
-la siguiente versión de FC Core. PHPCS no lo revisa (es otro proyecto, prefijo `fcb_`); sí la sintaxis.
 
 «De serie» son los que vienen encendidos en una instalación nueva; «Restablecer los de serie» (FC Core >
 Módulos, solo administradores) vuelve a dejar encendidos solo esos, sin tocar sus ajustes. La lista está en

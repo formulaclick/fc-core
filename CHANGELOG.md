@@ -5,7 +5,9 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
-Cambio grande (será la 2.0.0): FC Core pasa a ser el plugin para cualquier WordPress, también webs que no se han
+## [2.0.0] - 2026-12-07
+
+Cambio grande: FC Core pasa a ser el plugin para cualquier WordPress, también webs que no se han
 hecho con el método FC Pencilino. Lo que solo sirve para fabricar webs sale a un plugin aparte.
 
 - Fuera los módulos «Snapshots» y «Reset para importaciones» y el tema FC Base (`templates/fc-base/`): ahora son el

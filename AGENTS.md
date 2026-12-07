@@ -9,6 +9,8 @@
 - El plugin no depende del tema: nada de `get_template_directory()` ni de funciones de ningún tema ni de
   Pencilino. Las plantillas se pueden sustituir desde el tema en `fc-core/<archivo>.php`.
 - El estilo propio, mínimo y con variables de LWPR con valores de respaldo.
+- FC Core es para cualquier WordPress, también webs existentes que no se han hecho con el método. Lo que solo sirve
+  para fabricar webs (snapshots, reset, FC Base, importación) va en formulaclick/fc-factory, no aquí.
 - Nunca se modifica el repositorio formulaclick/fc-origin desde aquí.
 - Antes de cada push: `composer check` (sintaxis + funciones repetidas + PHPCS). Trabajo en `develop`; a `main` solo por PR,
   con la versión subida en la cabecera de `fc-core/fc-core.php`, `FC_CORE_VERSION` y `CHANGELOG.md`.

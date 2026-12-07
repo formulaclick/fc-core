@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       FC Core by Formula Click
  * Plugin URI:        https://github.com/formulaclick/fc-core
- * Description:       Funcionalidad común de las webs de Formula Click: modo mantenimiento, páginas legales y más, en módulos que se activan por web.
+ * Description:       Mejoras para cualquier web WordPress, nueva o existente: seguridad, emails, escritorio, medios, modo mantenimiento, páginas legales y más, en módulos que se activan por web.
  * Version:           1.8.1
  * Requires at least: 6.5
  * Requires PHP:      7.4

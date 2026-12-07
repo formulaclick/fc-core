@@ -5,6 +5,15 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+Cambio grande (será la 2.0.0): FC Core pasa a ser el plugin para cualquier WordPress, también webs que no se han
+hecho con el método FC Pencilino. Lo que solo sirve para fabricar webs sale a un plugin aparte.
+
+- Fuera los módulos «Snapshots» y «Reset para importaciones» y el tema FC Base (`templates/fc-base/`): ahora son el
+  plugin [FC Factory](https://github.com/formulaclick/fc-factory), solo para webs de desarrollo. Los comandos
+  `wp fcc snapshots` y `wp fcc reset` pasan a `wp factory snapshots` y `wp factory reset`.
+- Las webs que los tenían encendidos ven un aviso para instalar FC Factory, que al activarse recupera los snapshots
+  y la receta del reset.
+
 ## [1.8.1] - 2026-12-04
 
 - Cada web tiene su propia clave aunque sea un clon: FC Core apunta el dominio junto a la clave y, si la web

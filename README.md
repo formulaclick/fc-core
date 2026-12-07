@@ -85,7 +85,7 @@ fc-core/                    El plugin (lo que se instala en las webs)
   modules/legal/            Páginas legales (lógica y textos de la casa)
   modules/<clave>/          Un módulo por carpeta (seguridad, escritorio, medios, herramientas…)
   vendor/plugin-update-checker/
-.github/workflows/          Revisión, despliegue en la web de ensayo y publicación de versiones
+.github/workflows/          Revisión y publicación de versiones
 AGENTS.md                   Reglas para Claude Code, Cursor y cualquier agente que toque el código
 ```
 
@@ -97,15 +97,14 @@ develop ─▶ fc-core.fcdev.es (ensayo) ─▶ main ─▶ release vX.Y.Z ─�
 
 1. **Cambio en `develop`**: commit y push directamente.
 2. **Revisión automática** en cada push: sintaxis PHP 7.4 y 8.4, normas de WordPress (PHPCS) y versión.
-3. **Despliegue automático** en fc-core.fcdev.es si todo está en verde (por SSH, con los secretos
-   `STAGING_SSH_KEY`, `STAGING_HOST`, `STAGING_PORT`, `STAGING_USER` y `STAGING_PLUGINS_PATH`, que acaba
-   en `/wp-content/plugins`). Sin secretos, el paso se salta con un aviso.
+3. **Web de ensayo**: Claude instala `develop` en fc-core.fcdev.es por MCP (Novamira) cuando hace falta probar. No hay
+   despliegue automático ni secretos de SSH en el repositorio (decisión de Igor).
 4. **PR de `develop` a `main`** con la versión subida en la cabecera de `fc-core/fc-core.php`, en
    `FC_CORE_VERSION` y en `CHANGELOG.md`. La revisión comprueba que la versión sube.
 5. **Igor fusiona la PR**: la Action crea sola la release `vX.Y.Z` con `fc-core.zip` y las webs lo ven
    como «Actualización disponible». Si la versión no cambió, no publica nada.
 
-Nadie edita archivos del plugin directamente en un servidor: el siguiente despliegue los pisa.
+Nadie edita archivos del plugin directamente en un servidor: la siguiente instalación los pisa.
 
 ### En local
 

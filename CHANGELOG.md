@@ -5,6 +5,11 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+- Permisos más sencillos: FC Core > Permisos ya no va por áreas y roles, solo dice quién ve FC Core: el administrador
+  principal (se elige), todos los administradores (de serie) o administradores y editores. Quien entra lo ve entero;
+  la pantalla Permisos es solo para administradores. Los permisos por rol guardados antes dejan de usarse.
+- «Actualizaciones solo para Formula Click» usa el administrador principal de Permisos (antes, siempre el usuario 1).
+
 ## [2.0.0] - 2026-12-07
 
 Cambio grande: FC Core pasa a ser el plugin para cualquier WordPress, también webs que no se han

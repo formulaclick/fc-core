@@ -1,7 +1,7 @@
 <?php
 /**
  * Módulo «Actualizaciones solo para Formula Click»: en el escritorio, solo el
- * usuario 1 (o los del filtro fcc_updates_owner_ids) ve y hace actualizaciones
+ * administrador principal de FC Core > Permisos, el usuario 1 si no se ha elegido (o los del filtro fcc_updates_owner_ids) ve y hace actualizaciones
  * e instala plugins o temas. Al resto no le salen avisos, contadores ni el menú
  * Actualizaciones.
  *
@@ -30,7 +30,7 @@ function fcc_updates_is_owner( $user_id = 0 ) {
 	 *
 	 * @param int[] $ids Por defecto, el usuario 1.
 	 */
-	$owners = array_map( 'intval', (array) apply_filters( 'fcc_updates_owner_ids', array( 1 ) ) );
+	$owners = array_map( 'intval', (array) apply_filters( 'fcc_updates_owner_ids', array( function_exists( 'fcc_access_owner_id' ) ? fcc_access_owner_id() : 1 ) ) );
 
 	return in_array( $user_id, $owners, true );
 }

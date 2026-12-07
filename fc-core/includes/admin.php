@@ -203,7 +203,7 @@ function fcc_admin_menu() {
 		add_submenu_page( $pages['inicio'], __( 'Registros', 'fc-core' ), $title, 'fcc_logs_any', $pages['registros'], 'fcc_logs_render' );
 	}
 
-	add_submenu_page( $pages['inicio'], __( 'Permisos', 'fc-core' ), __( 'Permisos', 'fc-core' ), fcc_settings_capability(), $pages['permisos'], 'fcc_access_render' );
+	add_submenu_page( $pages['inicio'], __( 'Permisos', 'fc-core' ), __( 'Permisos', 'fc-core' ), 'fcc_manage', $pages['permisos'], 'fcc_access_render' );
 }
 add_action( 'admin_menu', 'fcc_admin_menu' );
 

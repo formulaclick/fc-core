@@ -5,6 +5,8 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+## [2.1.0] - 2026-12-07
+
 - Permisos más sencillos: FC Core > Permisos ya no va por áreas y roles, solo dice quién ve FC Core: el administrador
   principal (se elige), todos los administradores (de serie) o administradores y editores. Quien entra lo ve entero;
   la pantalla Permisos es solo para administradores. Los permisos por rol guardados antes dejan de usarse.

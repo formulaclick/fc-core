@@ -7,8 +7,8 @@
  * - mode: 'all' (todos los tipos que usan el editor) o 'selected'.
  * - types: tipos elegidos cuando mode es 'selected'.
  *
- * Solo toca el editor de entradas: los widgets y el editor del sitio siguen
- * como estén.
+ * Solo toca el editor de contenido: los widgets, el editor del sitio y los tipos
+ * internos de WordPress (wp_block, wp_navigation…) siguen con bloques.
  *
  * @package FC_Core
  */
@@ -40,7 +40,8 @@ function fcc_classic_editor_post_types() {
 	$out = array();
 
 	foreach ( get_post_types( array( 'show_ui' => true ), 'objects' ) as $type ) {
-		if ( 'attachment' === $type->name || empty( $type->show_in_rest ) || ! post_type_supports( $type->name, 'editor' ) ) {
+		// Los tipos internos de WordPress (patrones, menús de navegación…) se quedan con bloques.
+		if ( 'attachment' === $type->name || 0 === strpos( $type->name, 'wp_' ) || empty( $type->show_in_rest ) || ! post_type_supports( $type->name, 'editor' ) ) {
 			continue;
 		}
 
@@ -57,9 +58,15 @@ function fcc_classic_editor_post_types() {
  * @return bool
  */
 function fcc_classic_editor_applies( $post_type ) {
+	$post_type = (string) $post_type;
+
+	if ( 0 === strpos( $post_type, 'wp_' ) ) {
+		return false;
+	}
+
 	$settings = fcc_classic_editor_settings();
 
-	return 'all' === $settings['mode'] || in_array( (string) $post_type, $settings['types'], true );
+	return 'all' === $settings['mode'] || in_array( $post_type, $settings['types'], true );
 }
 
 /**

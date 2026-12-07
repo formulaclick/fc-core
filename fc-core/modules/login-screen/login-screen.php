@@ -4,7 +4,7 @@
  * comparten este archivo:
  *
  * - login-design: pantalla partida al 50 %. A la derecha, el formulario con el
- *   nombre de la web; a la izquierda, un panel oscuro con textura, el nombre de la
+ *   nombre de la web; a la izquierda, un panel claro con textura, el nombre de la
  *   web (y su icono) en grande y, abajo, el aviso de que Formula Click lleva el
  *   mantenimiento («Sitio web mantenido por» y su logo, enlazado a su web); en el
  *   móvil solo queda el aviso, al pie. La

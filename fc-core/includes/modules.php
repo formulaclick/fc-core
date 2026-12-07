@@ -270,7 +270,7 @@ function fcc_modules() {
 			'category'    => 'escritorio',
 			'group'       => 'acceso',
 			'details'     => array(
-				__( 'En el ordenador, la pantalla se parte en dos: a la derecha, el nombre de la web (con su icono si está encendido «Icono de la web en la pantalla de acceso»), el título «Accede a tu web» y el formulario; a la izquierda, un panel oscuro con textura y el nombre de la web en grande (con su icono si está encendido «Icono de la web en la pantalla de acceso») y, abajo, «Sitio web mantenido por» y el logo de Formula Click (enlazado a formulaclick.com). Cada mitad ocupa el 50 %.', 'fc-core' ),
+				__( 'En el ordenador, la pantalla se parte en dos: a la derecha, el nombre de la web (con su icono si está encendido «Icono de la web en la pantalla de acceso»), el título «Accede a tu web» y el formulario; a la izquierda, un panel claro con textura y el nombre de la web en grande (con su icono si está encendido «Icono de la web en la pantalla de acceso») y, abajo, «Sitio web mantenido por» y el logo de Formula Click (enlazado a formulaclick.com). Cada mitad ocupa el 50 %.', 'fc-core' ),
 				__( 'En el móvil, el aviso de mantenimiento va al pie.', 'fc-core' ),
 				__( 'La pestaña del navegador dice «Acceder · Nombre de la web» en lugar de terminar en «WordPress».', 'fc-core' ),
 				__( 'El nombre de la web enlaza a su portada. Funciona igual con la URL de acceso propia.', 'fc-core' ),

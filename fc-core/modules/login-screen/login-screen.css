@@ -192,7 +192,13 @@ body.login:not(.interim-login) .language-switcher {
 	padding: 0 24px 24px;
 }
 
-/* Escritorio: pantalla partida. */
+/* Textura y nombre de la web: solo en el panel del ordenador. */
+.fcc-login-texture,
+.fcc-login-site {
+	display: none;
+}
+
+/* Escritorio: pantalla partida al 50 %. */
 @media (min-width: 900px) {
 	body.login:not(.interim-login) {
 		justify-content: center;
@@ -203,21 +209,83 @@ body.login:not(.interim-login) .language-switcher {
 		top: 0;
 		bottom: 0;
 		left: 0;
+		box-sizing: border-box;
 		width: 50%;
 		justify-content: flex-end;
 		gap: 14px;
 		margin: 0;
 		padding: 56px 64px;
+		overflow: hidden;
 		border: 0;
-		border-right: 1px solid #e6e3da;
+		background:
+			radial-gradient(circle at 18% 12%, rgba(255, 135, 0, 0.3), transparent 42%),
+			radial-gradient(circle at 88% 92%, rgba(207, 204, 194, 0.16), transparent 48%),
+			linear-gradient(160deg, #3b3733 0%, #262321 100%);
+		color: rgba(255, 255, 255, 0.78);
 		font-size: 14px;
 	}
+
+	/* Textura: anillos finos, rejilla de puntos y grano. */
+	.fcc-login-texture {
+		display: block;
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background:
+			repeating-radial-gradient(circle at 100% 0, transparent 0 46px, rgba(255, 255, 255, 0.055) 46px 47px),
+			radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.6px) 0 0 / 22px 22px;
+		-webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, rgba(0, 0, 0, 0.25) 75%, transparent 100%);
+		mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, rgba(0, 0, 0, 0.25) 75%, transparent 100%);
+	}
+	.fcc-login-texture::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		opacity: 0.18;
+		mix-blend-mode: overlay;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	}
+
+	/* Nombre de la web en grande, centrado en el panel. */
+	.fcc-login-site {
+		display: flex;
+		position: absolute;
+		inset: 0;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 20px;
+		padding: 64px;
+		text-align: center;
+	}
+	.fcc-login-site-icon {
+		width: 96px;
+		height: 96px;
+		object-fit: contain;
+		border-radius: 20px;
+	}
+	.fcc-login-site-name {
+		max-width: 14em;
+		color: #fff;
+		font-size: clamp(32px, 3.4vw, 52px);
+		font-weight: 700;
+		line-height: 1.05;
+		letter-spacing: -0.025em;
+		text-wrap: balance;
+	}
 	.fcc-login-maint {
+		position: relative;
 		flex-direction: column;
 		align-items: flex-start;
 	}
 	.fcc-login-logo {
 		width: 140px;
+		filter: brightness(0) invert(1);
+		opacity: 0.75;
+	}
+	.fcc-login-maint a:focus-visible {
+		outline: 2px solid var(--fcc-naranja);
+		outline-offset: 4px;
 	}
 	body.login:not(.interim-login) #login {
 		max-width: 420px;

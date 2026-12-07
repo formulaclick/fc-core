@@ -3,10 +3,11 @@
  * La pantalla de acceso (wp-login.php) sin aspecto de WordPress. Dos módulos
  * comparten este archivo:
  *
- * - login-design: pantalla partida. A la derecha, el formulario con el nombre
- *   de la web; a la izquierda, un panel discreto que dice que Formula Click lleva
- *   el mantenimiento («Sitio web mantenido por» y su logo, enlazado a su web); en
- *   el móvil va al pie. La
+ * - login-design: pantalla partida al 50 %. A la derecha, el formulario con el
+ *   nombre de la web; a la izquierda, un panel oscuro con textura, el nombre de la
+ *   web (y su icono) en grande y, abajo, el aviso de que Formula Click lleva el
+ *   mantenimiento («Sitio web mantenido por» y su logo, enlazado a su web); en el
+ *   móvil solo queda el aviso, al pie. La
  *   pestaña del navegador dice «Acceder · Nombre de la web», sin «WordPress».
  * - login-logo: el icono de la web (Ajustes > Generales > Icono del sitio) o, si
  *   no hay, el logo del tema. Con login-design sale encima del nombre de la web;
@@ -50,8 +51,16 @@ function fcc_login_design_panel() {
 	if ( fcc_login_is_interim() ) {
 		return;
 	}
+	$image = fcc_module_active( 'login-logo' ) ? fcc_login_screen_image() : '';
 	?>
 	<aside class="fcc-login-brand">
+		<div class="fcc-login-texture" aria-hidden="true"></div>
+		<div class="fcc-login-site" aria-hidden="true">
+			<?php if ( '' !== $image ) : ?>
+				<img class="fcc-login-site-icon" src="<?php echo esc_url( $image ); ?>" alt="" width="96" height="96">
+			<?php endif; ?>
+			<span class="fcc-login-site-name"><?php echo esc_html( get_bloginfo( 'name', 'display' ) ); ?></span>
+		</div>
 		<div class="fcc-login-maint">
 			<span><?php esc_html_e( 'Sitio web mantenido por', 'fc-core' ); ?></span>
 			<a href="https://formulaclick.com/" target="_blank" rel="noopener"><img class="fcc-login-logo" src="<?php echo esc_url( FC_CORE_URL . 'modules/login-screen/logo-formula-click.svg' ); ?>" alt="<?php esc_attr_e( 'Formula Click', 'fc-core' ); ?>" width="218" height="28"></a>

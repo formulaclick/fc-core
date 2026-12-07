@@ -5,6 +5,8 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+## [2.2.0] - 2026-12-07
+
 - Pantalla de acceso con el diseño de Formula Click: el panel de la izquierda deja de ser liso. Ahora es claro y neutro, con
   textura de letras y símbolos sueltos en gris y el nombre de la web en grande en el centro, con su icono si está
   encendido «Icono de la web en la pantalla de acceso». Las dos mitades ocupan justo el 50 % (antes el panel se

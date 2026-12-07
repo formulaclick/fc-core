@@ -5,6 +5,10 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+- Módulo nuevo «Editor clásico» (Escritorio > Edición de contenido): cambia el editor de bloques por el clásico en
+  todos los tipos de contenido o solo en los que se marquen en su ficha. Avisa si el plugin «Classic Editor» sigue
+  activo.
+
 ## [2.2.0] - 2026-12-07
 
 - Pantalla de acceso con el diseño de Formula Click: el panel de la izquierda deja de ser liso. Ahora es claro y neutro, con

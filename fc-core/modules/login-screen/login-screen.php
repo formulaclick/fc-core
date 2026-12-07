@@ -11,7 +11,8 @@
  *   pestaña del navegador dice «Acceder · Nombre de la web», sin «WordPress».
  * - login-logo: el icono de la web (Ajustes > Generales > Icono del sitio) o, si
  *   no hay, el logo del tema. Con login-design sale encima del nombre de la web;
- *   sin él, sustituye al logo de WordPress. Sin icono ni logo no cambia nada.
+ *   sin él, sustituye al logo de WordPress. En el ordenador, con login-design,
+ *   solo sale en el panel izquierdo. Sin icono ni logo no cambia nada.
  * - login-language: sin el selector de idioma.
  *
  * Sustituye a los snippets de WPCode «Mostrar favicon como imagen en

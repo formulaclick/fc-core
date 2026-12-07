@@ -8,7 +8,8 @@ sección es el de su release en GitHub.
 - Pantalla de acceso con el diseño de Formula Click: el panel de la izquierda deja de ser liso. Ahora es oscuro, con
   textura (anillos finos, rejilla de puntos y grano) y el nombre de la web en grande en el centro, con su icono si está
   encendido «Icono de la web en la pantalla de acceso». Las dos mitades ocupan justo el 50 % (antes el panel se
-  comía algo más por el relleno).
+  comía algo más por el relleno). En el ordenador, el icono ya no se repite encima del formulario; en el móvil sigue
+  ahí.
 
 ## [2.1.0] - 2026-12-07
 

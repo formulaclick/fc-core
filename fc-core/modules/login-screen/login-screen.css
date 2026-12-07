@@ -287,6 +287,10 @@ body.login:not(.interim-login) .language-switcher {
 		outline: 2px solid var(--fcc-naranja);
 		outline-offset: 4px;
 	}
+	/* El icono ya sale grande en el panel: a la derecha solo el nombre. */
+	body.login:not(.interim-login) #login h1 a::before {
+		display: none;
+	}
 	body.login:not(.interim-login) #login {
 		max-width: 420px;
 		padding: 48px 32px;

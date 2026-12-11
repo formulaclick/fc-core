@@ -5,6 +5,10 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+- Plantilla de emails: nueva opción «Cabecera» en FC Core > Emails para elegir qué sale encima del mensaje: solo el
+  logo (como hasta ahora), solo el nombre de la web, o logo a la izquierda y nombre a la derecha. Si la web no tiene
+  logo, sale el nombre.
+
 ## [2.3.0] - 2026-12-11
 
 - Plantilla de emails: los avisos de Gravity Forms ya salen dentro de la plantilla. Antes llegaban con el

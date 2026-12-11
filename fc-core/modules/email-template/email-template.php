@@ -13,7 +13,7 @@
  *   WooCommerce o los boletines, no se tocan.
  * - Cada email lleva también su versión en texto, para que no se marque como spam.
  *
- * Logo, color y pie se cambian en la pestaña «Emails», con vista previa y un
+ * Cabecera (logo, nombre de la web o los dos), logo, color y pie se cambian en la pestaña «Emails», con vista previa y un
  * botón para mandar un email de prueba.
  *
  * @package FC_Core
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Ajustes guardados, con sus valores por defecto.
  *
- * @return array logo (ID de adjunto), color (hex) y footer (texto).
+ * @return array header (logo, name o both), logo (ID de adjunto), color (hex) y footer (texto).
  */
 function fcc_email_settings() {
 	$saved = get_option( 'fcc_email', array() );
@@ -32,11 +32,59 @@ function fcc_email_settings() {
 	return wp_parse_args(
 		is_array( $saved ) ? $saved : array(),
 		array(
+			'header' => 'logo',
 			'logo'   => 0,
 			'color'  => '#312e2b',
 			'footer' => '',
 		)
 	);
+}
+
+/**
+ * Opciones de la cabecera.
+ *
+ * @return array clave => etiqueta.
+ */
+function fcc_email_header_options() {
+	return array(
+		'logo' => __( 'Solo el logo', 'fc-core' ),
+		'name' => __( 'Solo el nombre de la web', 'fc-core' ),
+		'both' => __( 'Logo y nombre (logo a la izquierda, nombre a la derecha)', 'fc-core' ),
+	);
+}
+
+/**
+ * HTML de la cabecera del email, según la opción elegida. Sin logo, sale
+ * siempre el nombre.
+ *
+ * @param string $color Color de la plantilla.
+ * @return string
+ */
+function fcc_email_header_html( $color ) {
+	$s    = fcc_email_settings();
+	$mode = array_key_exists( $s['header'], fcc_email_header_options() ) ? $s['header'] : 'logo';
+	$logo = 'name' === $mode ? '' : fcc_email_logo_url();
+	$name = get_bloginfo( 'name' );
+	$home = esc_url( home_url( '/' ) );
+	$font = '-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif';
+
+	$name_link = '<a href="' . $home . '" style="color:' . esc_attr( $color ) . ';font:700 20px/1.3 ' . $font . ';text-decoration:none">' . esc_html( $name ) . '</a>';
+
+	if ( '' === $logo ) {
+		return $name_link;
+	}
+
+	if ( 'both' !== $mode ) {
+		return '<a href="' . $home . '"><img src="' . esc_url( $logo ) . '" alt="' . esc_attr( $name ) . '" style="display:block;max-width:180px;max-height:72px;width:auto;height:auto;border:0"></a>';
+	}
+
+	// Logo a la izquierda y nombre a la derecha, en tabla (lo único fiable en todos los clientes de correo).
+	$img = '<a href="' . $home . '"><img src="' . esc_url( $logo ) . '" alt="" style="display:block;max-width:120px;max-height:56px;width:auto;height:auto;border:0"></a>';
+
+	return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
+		. '<td valign="middle" align="left" style="padding:0">' . $img . '</td>'
+		. '<td valign="middle" align="right" style="padding:0 0 0 16px">' . $name_link . '</td>'
+		. '</tr></table>';
 }
 
 /**
@@ -176,15 +224,9 @@ function fcc_email_text_to_html( $text ) {
  * @return string
  */
 function fcc_email_wrap( $content, $subject = '' ) {
-	$s     = fcc_email_settings();
-	$color = sanitize_hex_color( $s['color'] ) ? $s['color'] : '#312e2b';
-	$logo  = fcc_email_logo_url();
-	$name  = get_bloginfo( 'name' );
-	$home  = home_url( '/' );
-
-	$header = $logo
-		? '<a href="' . esc_url( $home ) . '"><img src="' . esc_url( $logo ) . '" alt="' . esc_attr( $name ) . '" style="display:block;max-width:180px;max-height:72px;width:auto;height:auto;border:0"></a>'
-		: '<a href="' . esc_url( $home ) . '" style="color:' . esc_attr( $color ) . ';font-size:20px;font-weight:700;text-decoration:none">' . esc_html( $name ) . '</a>';
+	$s      = fcc_email_settings();
+	$color  = sanitize_hex_color( $s['color'] ) ? $s['color'] : '#312e2b';
+	$header = fcc_email_header_html( $color );
 
 	$html  = '<!DOCTYPE html><html lang="' . esc_attr( get_bloginfo( 'language' ) ) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . esc_html( $subject ) . '</title></head>';
 	$html .= '<body style="margin:0;padding:0;background:#f3f2ef">';
@@ -331,10 +373,12 @@ add_filter( 'fcc_settings_tabs', 'fcc_email_settings_tab', 8 );
  * @return array
  */
 function fcc_email_sanitize( $value ) {
-	$value = is_array( $value ) ? $value : array();
-	$color = isset( $value['color'] ) ? sanitize_hex_color( $value['color'] ) : '';
+	$value  = is_array( $value ) ? $value : array();
+	$color  = isset( $value['color'] ) ? sanitize_hex_color( $value['color'] ) : '';
+	$header = isset( $value['header'] ) ? sanitize_key( $value['header'] ) : 'logo';
 
 	return array(
+		'header' => array_key_exists( $header, fcc_email_header_options() ) ? $header : 'logo',
 		'logo'   => isset( $value['logo'] ) ? absint( $value['logo'] ) : 0,
 		'color'  => $color ? $color : '#312e2b',
 		'footer' => isset( $value['footer'] ) ? sanitize_textarea_field( $value['footer'] ) : '',
@@ -358,6 +402,7 @@ function fcc_email_register_settings() {
 	);
 
 	add_settings_section( 'fcc_email', __( 'Plantilla de los emails', 'fc-core' ), 'fcc_email_section_intro', $page );
+	add_settings_field( 'fcc_email_header', __( 'Cabecera', 'fc-core' ), 'fcc_email_field_header', $page, 'fcc_email' );
 	add_settings_field( 'fcc_email_logo', __( 'Logo', 'fc-core' ), 'fcc_email_field_logo', $page, 'fcc_email' );
 	add_settings_field( 'fcc_email_color', __( 'Color', 'fc-core' ), 'fcc_email_field_color', $page, 'fcc_email', array( 'label_for' => 'fcc_email_color' ) );
 	add_settings_field( 'fcc_email_footer', __( 'Pie', 'fc-core' ), 'fcc_email_field_footer', $page, 'fcc_email', array( 'label_for' => 'fcc_email_footer' ) );
@@ -370,6 +415,26 @@ add_action( 'fcc_register_settings', 'fcc_email_register_settings' );
  */
 function fcc_email_section_intro() {
 	echo '<p>' . esc_html__( 'Todos los emails que manda la web salen con esta plantilla. Los que ya traen su propio diseño completo (WooCommerce, boletines…) no se tocan.', 'fc-core' ) . '</p>';
+}
+
+/**
+ * Campo: qué sale encima del mensaje.
+ */
+function fcc_email_field_header() {
+	$s = fcc_email_settings();
+
+	echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Cabecera', 'fc-core' ) . '</legend>';
+
+	foreach ( fcc_email_header_options() as $key => $label ) {
+		printf(
+			'<label style="display:block;margin-bottom:6px"><input type="radio" name="fcc_email[header]" value="%s"%s> %s</label>',
+			esc_attr( $key ),
+			checked( $s['header'], $key, false ),
+			esc_html( $label )
+		);
+	}
+
+	echo '</fieldset><p class="description">' . esc_html__( 'Lo que sale encima del mensaje. Si la web no tiene logo, sale el nombre.', 'fc-core' ) . '</p>';
 }
 
 /**

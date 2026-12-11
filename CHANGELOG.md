@@ -9,7 +9,7 @@ sección es el de su release en GitHub.
   Google Analytics 4, Tag Manager, Google Ads, Meta Pixel, Microsoft Clarity, Microsoft Ads, LinkedIn o TikTok, y hay
   dos cajas de scripts propios (Analítica y Marketing). Nada se carga hasta aceptar; Google, con Consent Mode v2 en
   modo básico. Tarjeta abajo a la izquierda con Aceptar y Rechazar al mismo nivel y panel por categorías (guía de la
-  AEPD), con los colores del tema, accesible y compatible con caché y TranslatePress. Se reabre con cualquier
+  AEPD), con el color de marca del tema o el que se elija en sus ajustes, accesible y compatible con caché y TranslatePress. Se reabre con cualquier
   enlace a `#fcc-cookies-consent` (por ejemplo, en el menú) o `[fcc_cookies_link]`. Avisa si GDPR Cookie Compliance u otros plugins de medición siguen activos.
 - Páginas legales: con el módulo Cookies, la política de cookies lleva la tabla de cookies de los servicios activos,
   «Herramientas de terceros» se completa sola y el enlace para cambiar la elección abre el panel del módulo.

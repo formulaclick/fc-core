@@ -182,11 +182,13 @@ function fcc_cookies_settings() {
 			'marketing' => '',
 			'text'      => '',
 			'float'     => false,
+			'color'     => '',
 		)
 	);
 
 	$data['ids']   = is_array( $data['ids'] ) ? $data['ids'] : array();
 	$data['float'] = (bool) $data['float'];
+	$data['color'] = (string) sanitize_hex_color( (string) $data['color'] );
 
 	return $data;
 }
@@ -426,6 +428,68 @@ function fcc_cookies_clear_prefixes() {
 }
 
 /**
+ * Luminancia relativa de un color (WCAG 2.2).
+ *
+ * @param string $hex Color #rrggbb o #rgb.
+ * @return float De 0 (negro) a 1 (blanco).
+ */
+function fcc_cookies_luminance( $hex ) {
+	$hex = ltrim( $hex, '#' );
+
+	if ( 3 === strlen( $hex ) ) {
+		$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+	}
+
+	$out = array();
+
+	foreach ( str_split( $hex, 2 ) as $part ) {
+		$c     = hexdec( $part ) / 255;
+		$out[] = $c <= 0.04045 ? $c / 12.92 : pow( ( $c + 0.055 ) / 1.055, 2.4 );
+	}
+
+	return 0.2126 * $out[0] + 0.7152 * $out[1] + 0.0722 * $out[2];
+}
+
+/**
+ * Contraste entre dos colores (WCAG 2.2).
+ *
+ * @param string $a Color.
+ * @param string $b Color.
+ * @return float De 1 a 21.
+ */
+function fcc_cookies_contrast( $a, $b ) {
+	$la = fcc_cookies_luminance( $a );
+	$lb = fcc_cookies_luminance( $b );
+
+	return ( max( $la, $lb ) + 0.05 ) / ( min( $la, $lb ) + 0.05 );
+}
+
+/**
+ * CSS del color de marca elegido: botones, interruptores, contorno de foco
+ * y botón flotante. El texto sobre el color, blanco o casi negro, el que
+ * contraste más. Sin color elegido, el del tema.
+ *
+ * @return string
+ */
+function fcc_cookies_color_css() {
+	$color = fcc_cookies_settings()['color'];
+
+	if ( '' === $color ) {
+		return '';
+	}
+
+	$on  = fcc_cookies_contrast( $color, '#ffffff' ) >= fcc_cookies_contrast( $color, '#1d1d1b' ) ? '#ffffff' : '#1d1d1b';
+	$mix = '#ffffff' === $on ? '#000' : '#fff';
+
+	return sprintf(
+		'.fcc-cookies{--fcc-c-brand:%1$s;--fcc-c-brand-2:color-mix(in srgb,%1$s 82%%,%3$s);--fcc-c-on-brand:%2$s}',
+		$color,
+		$on,
+		$mix
+	);
+}
+
+/**
  * Consent Mode v2 en la cabecera, antes que cualquier etiqueta: todo denegado y,
  * si el visitante ya eligió (y la revisión es la misma), su elección.
  */
@@ -464,12 +528,13 @@ function fcc_cookies_assets() {
 
 	$url = FC_CORE_URL . 'modules/cookies/';
 
-	wp_enqueue_style( 'fcc-cookies', $url . 'cookies.css', array(), FC_CORE_VERSION );
+	wp_enqueue_style( 'fcc-cookies', $url . 'cookies.css', array(), FC_CORE_VERSION . '.' . filemtime( __DIR__ . '/cookies.css' ) );
+	wp_add_inline_style( 'fcc-cookies', fcc_cookies_color_css() );
 	wp_enqueue_script(
 		'fcc-cookies',
 		$url . 'cookies.js',
 		array(),
-		FC_CORE_VERSION,
+		FC_CORE_VERSION . '.' . filemtime( __DIR__ . '/cookies.js' ),
 		array(
 			'in_footer' => true,
 			'strategy'  => 'defer',
@@ -627,6 +692,7 @@ function fcc_cookies_sanitize( $value ) {
 		'ids'   => array(),
 		'text'  => isset( $value['text'] ) ? sanitize_textarea_field( $value['text'] ) : '',
 		'float' => ! empty( $value['float'] ),
+		'color' => isset( $value['color'] ) ? (string) sanitize_hex_color( trim( (string) $value['color'] ) ) : '',
 	);
 
 	foreach ( fcc_cookies_integrations() as $key => $integration ) {
@@ -699,6 +765,7 @@ function fcc_cookies_register_settings() {
 
 	add_settings_section( 'fcc_cookies_notice', __( 'Aviso', 'fc-core' ), 'fcc_cookies_section_notice', $page );
 	add_settings_field( 'fcc_cookies_text', __( 'Texto', 'fc-core' ), 'fcc_cookies_field_text', $page, 'fcc_cookies_notice', array( 'label_for' => 'fcc_cookies_text' ) );
+	add_settings_field( 'fcc_cookies_color', __( 'Color de marca', 'fc-core' ), 'fcc_cookies_field_color', $page, 'fcc_cookies_notice', array( 'label_for' => 'fcc_cookies_color' ) );
 	add_settings_field( 'fcc_cookies_float', __( 'Botón flotante', 'fc-core' ), 'fcc_cookies_field_float', $page, 'fcc_cookies_notice', array( 'label_for' => 'fcc_cookies_float' ) );
 }
 
@@ -767,7 +834,7 @@ function fcc_cookies_field_script( $args ) {
  * Introducción: aviso.
  */
 function fcc_cookies_section_notice() {
-	echo '<p>' . esc_html__( 'El aviso sale abajo a la izquierda con Aceptar, Rechazar y Configurar, y toma los colores y la tipografía del tema. Para que el visitante pueda cambiar su elección, pon un enlace a #fcc-cookies-consent donde quieras (por ejemplo, un enlace personalizado en el menú del pie) o el shortcode [fcc_cookies_link]; la política de cookies ya lo lleva.', 'fc-core' ) . '</p>';
+	echo '<p>' . esc_html__( 'El aviso sale abajo a la izquierda con Aceptar, Rechazar y Configurar, y toma la tipografía y, si no eliges otro, el color de marca del tema. Para que el visitante pueda cambiar su elección, pon un enlace a #fcc-cookies-consent donde quieras (por ejemplo, un enlace personalizado en el menú del pie) o el shortcode [fcc_cookies_link]; la política de cookies ya lo lleva.', 'fc-core' ) . '</p>';
 }
 
 /**
@@ -780,6 +847,36 @@ function fcc_cookies_field_text() {
 	);
 	/* translators: %s: texto por defecto. */
 	echo '<p class="description">' . esc_html( sprintf( __( 'Vacío, se usa: «%s». Detrás sale siempre el enlace a la política de cookies.', 'fc-core' ), fcc_cookies_default_text() ) ) . '</p>';
+}
+
+/**
+ * Campo: color de marca.
+ */
+function fcc_cookies_field_color() {
+	$color = fcc_cookies_settings()['color'];
+
+	printf(
+		'<input type="text" class="fcc-color-field" id="fcc_cookies_color" name="fcc_cookies[color]" value="%s" data-default-color="">',
+		esc_attr( $color )
+	);
+	echo '<p class="description">' . esc_html__( 'Color de los botones, los interruptores y el botón flotante del aviso y del panel. Vacío, se usa el color de marca del tema. El texto de los botones se pone blanco o negro según contraste mejor.', 'fc-core' ) . '</p>';
+
+	if ( '' !== $color && fcc_cookies_contrast( $color, '#ffffff' ) < 3 ) {
+		echo '<p class="description" style="color:#b32d2e">' . esc_html__( 'Este color destaca poco sobre el fondo blanco del aviso (contraste menor de 3:1): los botones sin relleno y los interruptores se verán poco. Mejor uno más oscuro.', 'fc-core' ) . '</p>';
+	}
+}
+
+/**
+ * Selector de color de WordPress en la ficha del módulo.
+ */
+function fcc_cookies_admin_assets() {
+	if ( ! function_exists( 'fcc_admin_is_settings_screen' ) || ! fcc_admin_is_settings_screen( 'cookies' ) ) {
+		return;
+	}
+
+	wp_enqueue_style( 'wp-color-picker' );
+	wp_enqueue_script( 'wp-color-picker' );
+	wp_add_inline_script( 'wp-color-picker', 'jQuery(function($){$(".fcc-color-field").wpColorPicker();});' );
 }
 
 /**
@@ -856,5 +953,6 @@ function fcc_cookies_init() {
 	add_filter( 'fcc_legal_data', 'fcc_cookies_legal_data' );
 	add_filter( 'fcc_settings_tabs', 'fcc_cookies_settings_tab' );
 	add_action( 'fcc_register_settings', 'fcc_cookies_register_settings' );
+	add_action( 'admin_enqueue_scripts', 'fcc_cookies_admin_assets' );
 }
 fcc_cookies_init();

@@ -641,7 +641,7 @@ function fcc_cookies_sanitize( $value ) {
 
 		if ( ! preg_match( $integration['pattern'], $id ) ) {
 			/* translators: 1: integración, 2: ejemplo de ID. */
-			add_settings_error( 'fcc_cookies', 'fcc_cookies_' . $key, sprintf( __( 'El ID de %1$s no tiene el formato esperado (por ejemplo, %2$s). No se ha guardado.', 'fc-core' ), $integration['label'], $integration['placeholder'] ) );
+			add_settings_error( 'fcc_cookies', 'fcc_cookies_' . $key, sprintf( __( 'El ID de %1$s no tiene el formato esperado (por ejemplo, %2$s): se mantiene el anterior.', 'fc-core' ), $integration['label'], $integration['placeholder'] ) );
 			$id = isset( $old['ids'][ $key ] ) ? (string) $old['ids'][ $key ] : '';
 		}
 

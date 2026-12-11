@@ -317,6 +317,22 @@ function fcc_modules() {
 			'group'       => 'edicion',
 			'snippet'     => array( 'fc_duplicate_post_link' ),
 		),
+		'classic-editor'   => array(
+			'label'       => __( 'Editor clásico', 'fc-core' ),
+			'description' => __( 'Cambia el editor de bloques (Gutenberg) por el clásico en todos los tipos de contenido o solo en los que elijas en su ficha.', 'fc-core' ),
+			'details'     => array(
+				__( 'En su ficha se elige: todos los tipos de contenido (entradas, páginas y tipos propios) o solo los que se marquen.', 'fc-core' ),
+				__( 'Lo que ya está hecho con bloques no se pierde: en el editor clásico se ve como HTML con comentarios <!-- wp:… -->.', 'fc-core' ),
+				__( 'Solo cambia el editor de contenido: los widgets y el editor del sitio siguen igual.', 'fc-core' ),
+				__( 'Sustituye al plugin «Classic Editor»: si sigue activo, sale un aviso para desactivarlo.', 'fc-core' ),
+			),
+			'file'        => $dir . 'classic-editor/classic-editor.php',
+			'category'    => 'escritorio',
+			'group'       => 'edicion',
+			'settings'    => 'editor-clasico',
+			'status'      => 'fcc_classic_editor_status',
+			'alert'       => 'fcc_classic_editor_alert',
+		),
 		'username-change'  => array(
 			'label'       => __( 'Cambiar el nombre de usuario', 'fc-core' ),
 			'description' => __( 'En el perfil de cada usuario aparece «Nuevo nombre de usuario», que WordPress no deja cambiar. Solo para administradores.', 'fc-core' ),

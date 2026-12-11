@@ -9,6 +9,7 @@
  *             'label'  => 'Pedidos',
  *             'render' => 'mi_registro_render', // Pinta el contenido (sin cabecera).
  *             'badge'  => 'mi_registro_errores', // Opcional: número para el globo del menú.
+ *             'clear'  => 'mi_registro_vaciar', // Opcional: borra todo; devuelve cuántas filas. Saca el botón «Borrar todo».
  *         );
  *         return $tabs;
  *     } );
@@ -38,7 +39,13 @@ function fcc_log_tabs() {
 		$key = sanitize_key( $key );
 
 		if ( 0 === strpos( $key, 'registro-' ) && ! empty( $tab['label'] ) && ! empty( $tab['render'] ) && is_callable( $tab['render'] ) ) {
-			$out[ $key ] = wp_parse_args( $tab, array( 'badge' => null ) );
+			$out[ $key ] = wp_parse_args(
+				$tab,
+				array(
+					'badge' => null,
+					'clear' => null,
+				)
+			);
 		}
 	}
 
@@ -114,9 +121,11 @@ function fcc_logs_render() {
 			</a>
 		<?php endforeach; ?>
 	</nav>
+	<?php fcc_logs_cleared_notice(); ?>
 	<div class="fcc-log">
 		<?php call_user_func( $tabs[ $current ]['render'] ); ?>
 	</div>
+	<?php fcc_logs_clear_button( $current, $tabs[ $current ] ); ?>
 	<p class="fcc-muted"><?php esc_html_e( 'Cada registro sale aquí mientras su módulo está encendido.', 'fc-core' ); ?></p>
 	<?php
 	fcc_admin_footer();
@@ -130,4 +139,80 @@ function fcc_logs_render() {
 function fcc_logs_filter_fields( $tab ) {
 	printf( '<input type="hidden" name="page" value="%s">', esc_attr( fcc_admin_pages()['registros'] ) );
 	printf( '<input type="hidden" name="registro" value="%s">', esc_attr( $tab ) );
+}
+
+/**
+ * Botón «Borrar todo» de un registro (si el registro sabe vaciarse).
+ *
+ * @param string $key Clave del registro.
+ * @param array  $tab Campos del registro.
+ */
+function fcc_logs_clear_button( $key, $tab ) {
+	if ( empty( $tab['clear'] ) || ! is_callable( $tab['clear'] ) ) {
+		return;
+	}
+
+	$confirm = sprintf(
+		/* translators: %s: nombre del registro. */
+		__( '¿Borrar todo el registro «%s»? No se puede deshacer.', 'fc-core' ),
+		$tab['label']
+	);
+	?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:16px" onsubmit="return window.confirm(<?php echo esc_attr( wp_json_encode( $confirm ) ); ?>);">
+		<input type="hidden" name="action" value="fcc_logs_clear">
+		<input type="hidden" name="registro" value="<?php echo esc_attr( $key ); ?>">
+		<?php wp_nonce_field( 'fcc_logs_clear_' . $key ); ?>
+		<button type="submit" class="button button-link-delete"><?php esc_html_e( 'Borrar todo el registro', 'fc-core' ); ?></button>
+	</form>
+	<?php
+}
+
+/**
+ * Vacía un registro desde su botón.
+ */
+function fcc_logs_clear() {
+	$key  = isset( $_POST['registro'] ) ? sanitize_key( wp_unslash( $_POST['registro'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- se comprueba justo después.
+	$tabs = fcc_log_tabs();
+
+	check_admin_referer( 'fcc_logs_clear_' . $key );
+
+	if ( ! isset( $tabs[ $key ] ) || empty( $tabs[ $key ]['clear'] ) || ! is_callable( $tabs[ $key ]['clear'] ) || ! current_user_can( fcc_section_capability( $key ) ) ) {
+		wp_die( esc_html__( 'No tienes permiso para hacer esto.', 'fc-core' ) );
+	}
+
+	$deleted = max( 0, (int) call_user_func( $tabs[ $key ]['clear'] ) );
+
+	/**
+	 * Tras vaciar un registro desde FC Core > Registros.
+	 *
+	 * @param string $key     Clave del registro.
+	 * @param int    $deleted Filas borradas.
+	 */
+	do_action( 'fcc_log_cleared', $key, $deleted );
+
+	wp_safe_redirect( fcc_logs_url( $key, array( 'borrado' => $deleted ) ) );
+	exit;
+}
+add_action( 'admin_post_fcc_logs_clear', 'fcc_logs_clear' );
+
+/**
+ * Aviso tras vaciar un registro.
+ */
+function fcc_logs_cleared_notice() {
+	if ( ! isset( $_GET['borrado'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return;
+	}
+
+	$deleted = absint( $_GET['borrado'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+	printf(
+		'<div class="notice notice-success is-dismissible"><p>%s</p></div>',
+		esc_html(
+			sprintf(
+				/* translators: %s: número de entradas. */
+				_n( 'Registro borrado (%s entrada).', 'Registro borrado (%s entradas).', $deleted, 'fc-core' ),
+				number_format_i18n( $deleted )
+			)
+		)
+	);
 }

@@ -214,11 +214,31 @@ function fcc_mail_log_tab( $tabs ) {
 		'label'  => __( 'Emails', 'fc-core' ),
 		'render' => 'fcc_mail_log_render',
 		'badge'  => 'fcc_mail_log_failed_count',
+		'clear'  => 'fcc_mail_log_clear',
 	);
 
 	return $tabs;
 }
 add_filter( 'fcc_log_tabs', 'fcc_mail_log_tab', 20 );
+
+/**
+ * Borra todo el registro (botón de FC Core > Registros).
+ *
+ * @return int Filas borradas.
+ */
+function fcc_mail_log_clear() {
+	global $wpdb;
+
+	fcc_mail_log_install();
+	$table = fcc_mail_log_table();
+
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- tabla propia.
+	$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
+	$wpdb->query( "TRUNCATE TABLE {$table}" );
+	// phpcs:enable
+
+	return $total;
+}
 
 /**
  * Emails de los últimos días: cuántos y cuántos con error.

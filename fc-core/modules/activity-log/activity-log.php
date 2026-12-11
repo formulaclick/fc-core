@@ -10,7 +10,7 @@
  * (MCP, Modular…), cron o WP-CLI.
  *
  * Se guarda en la tabla {prefijo}fcc_activity y se borra lo que tiene más de
- * 90 días (filtro fcc_activity_days). Se ve en FC Core > Registro de
+ * 365 días (filtro fcc_activity_days); se puede vaciar con un botón. Se ve en FC Core > Registro de
  * actividad, solo administradores.
  *
  * @package FC_Core
@@ -83,23 +83,51 @@ function fcc_activity_schedule() {
 add_action( 'admin_init', 'fcc_activity_schedule' );
 
 /**
- * Borra lo que tiene más de 90 días.
+ * Días que se guarda el registro de actividad.
+ *
+ * @return int
+ */
+function fcc_activity_days() {
+	/**
+	 * Días que se guarda el registro de actividad.
+	 *
+	 * @param int $days 365 por defecto.
+	 */
+	return max( 1, (int) apply_filters( 'fcc_activity_days', 365 ) );
+}
+
+/**
+ * Borra lo que tiene más de un año.
  */
 function fcc_activity_prune() {
 	global $wpdb;
 
-	/**
-	 * Días que se guarda el registro de actividad.
-	 *
-	 * @param int $days 90 por defecto.
-	 */
-	$days  = max( 1, (int) apply_filters( 'fcc_activity_days', 90 ) );
+	$days  = fcc_activity_days();
 	$table = fcc_activity_table();
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- tabla propia.
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE created < %s", gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) ) );
 }
 add_action( 'fcc_activity_prune', 'fcc_activity_prune' );
+
+/**
+ * Borra todo el registro (botón de FC Core > Registros).
+ *
+ * @return int Filas borradas.
+ */
+function fcc_activity_clear() {
+	global $wpdb;
+
+	fcc_activity_install();
+	$table = fcc_activity_table();
+
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- tabla propia.
+	$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
+	$wpdb->query( "TRUNCATE TABLE {$table}" );
+	// phpcs:enable
+
+	return $total;
+}
 
 /**
  * Acciones que se apuntan, por grupo.
@@ -711,6 +739,7 @@ function fcc_activity_log_tab( $tabs ) {
 	$tabs['registro-actividad'] = array(
 		'label'  => __( 'Actividad', 'fc-core' ),
 		'render' => 'fcc_activity_render',
+		'clear'  => 'fcc_activity_clear',
 	);
 
 	return $tabs;
@@ -778,7 +807,7 @@ function fcc_activity_render() {
 	$rows  = $wpdb->get_results( $wpdb->prepare( $list, array_merge( $args, array( $per, ( $paged - 1 ) * $per ) ) ) );
 	// phpcs:enable
 
-	$days = max( 1, (int) apply_filters( 'fcc_activity_days', 90 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- filtro documentado en fcc_activity_prune().
+	$days = fcc_activity_days();
 	?>
 		<p class="description">
 			<?php

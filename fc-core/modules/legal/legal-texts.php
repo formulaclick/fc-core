@@ -262,7 +262,7 @@ function fcc_legal_text_cookies( $d ) {
 	$html .= '<p>' . sprintf(
 		/* translators: %s: enlace al panel de cookies. */
 		esc_html__( 'Puedes cambiar tu elección cuando quieras desde la %s. También puedes bloquear o borrar las cookies desde tu navegador:', 'fc-core' ),
-		'<a href="' . ( function_exists( 'fcc_cookies_policy_table' ) ? '#cookies' : '#moove_gdpr_cookie_modal' ) . '">' . esc_html__( 'configuración de cookies', 'fc-core' ) . '</a>'
+		'<a href="' . ( function_exists( 'fcc_cookies_policy_table' ) ? '#fcc-cookies-consent' : '#moove_gdpr_cookie_modal' ) . '">' . esc_html__( 'configuración de cookies', 'fc-core' ) . '</a>'
 	) . '</p>';
 	$html .= '<ul>';
 	$html .= '<li><a href="https://support.google.com/chrome/answer/95647?hl=es" target="_blank" rel="noopener">Google Chrome</a></li>';

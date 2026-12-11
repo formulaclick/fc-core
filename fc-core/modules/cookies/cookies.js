@@ -351,9 +351,10 @@
 		}
 	} );
 
-	// Enlaces a #cookies o con la clase fcc-cookies-open, estén donde estén.
+	// Enlaces a #fcc-cookies-consent o #cookies (también en menús), o con la
+	// clase fcc-cookies-open, estén donde estén.
 	document.addEventListener( 'click', function ( e ) {
-		var a = e.target.closest( 'a[href$="#cookies"], .fcc-cookies-open' );
+		var a = e.target.closest( 'a[href$="#fcc-cookies-consent"], a[href$="#cookies"], .fcc-cookies-open' );
 
 		if ( a && ! root.contains( a ) ) {
 			e.preventDefault();
@@ -393,7 +394,7 @@
 		apply( choice );
 	}
 
-	if ( '#cookies' === location.hash ) {
+	if ( '#fcc-cookies-consent' === location.hash || '#cookies' === location.hash ) {
 		openPanel();
 	}
 }() );

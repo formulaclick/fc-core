@@ -422,7 +422,7 @@ function fcc_modules() {
 				__( 'Integraciones con solo el ID: Google Analytics 4, Tag Manager, Google Ads, Meta Pixel, Microsoft Clarity, Microsoft Ads, LinkedIn y TikTok. Google, con Consent Mode v2 en modo básico.', 'fc-core' ),
 				__( 'Dos cajas de scripts propios que se cargan al aceptar Analítica o Marketing.', 'fc-core' ),
 				__( 'Rellena «Herramientas de terceros» y la tabla de cookies de la política de cookies de Páginas legales.', 'fc-core' ),
-				__( 'Toma los colores y la tipografía del tema, funciona con caché de páginas y lo traduce TranslatePress. Para reabrirlo: enlace a #cookies o shortcode [fcc_cookies_link].', 'fc-core' ),
+				__( 'Toma los colores y la tipografía del tema, funciona con caché de páginas y lo traduce TranslatePress. Para reabrirlo: un enlace a #fcc-cookies-consent (también en el menú) o el shortcode [fcc_cookies_link].', 'fc-core' ),
 			),
 			'file'        => $dir . 'cookies/cookies.php',
 			'category'    => 'web',

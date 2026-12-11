@@ -19,7 +19,8 @@
  *   pinta en el HTML (oculto), así que TranslatePress lo traduce.
  * - El tema puede poner su propio aviso con fc-core/cookies.php.
  *
- * Para reabrir el panel: cualquier enlace a #cookies, la clase fcc-cookies-open
+ * Para reabrir el panel: cualquier enlace a #fcc-cookies-consent o #cookies (por
+ * ejemplo, un enlace personalizado del menú), la clase fcc-cookies-open
  * o el shortcode [fcc_cookies_link]. En JS: fccConsent.has( 'analitica' ),
  * fccConsent.open() y el evento fcc:consent en document.
  *
@@ -521,7 +522,7 @@ function fcc_cookies_footer() {
 function fcc_cookies_link_shortcode( $atts ) {
 	$atts = shortcode_atts( array( 'texto' => __( 'Configurar cookies', 'fc-core' ) ), $atts, 'fcc_cookies_link' );
 
-	return '<a href="#cookies" class="fcc-cookies-open">' . esc_html( $atts['texto'] ) . '</a>';
+	return '<a href="#fcc-cookies-consent" class="fcc-cookies-open">' . esc_html( $atts['texto'] ) . '</a>';
 }
 
 /**
@@ -766,7 +767,7 @@ function fcc_cookies_field_script( $args ) {
  * Introducción: aviso.
  */
 function fcc_cookies_section_notice() {
-	echo '<p>' . esc_html__( 'El aviso sale abajo a la izquierda con Aceptar, Rechazar y Configurar, y toma los colores y la tipografía del tema. Para que el visitante pueda cambiar su elección, pon en el pie un enlace a #cookies o el shortcode [fcc_cookies_link]; la política de cookies ya lo lleva.', 'fc-core' ) . '</p>';
+	echo '<p>' . esc_html__( 'El aviso sale abajo a la izquierda con Aceptar, Rechazar y Configurar, y toma los colores y la tipografía del tema. Para que el visitante pueda cambiar su elección, pon un enlace a #fcc-cookies-consent donde quieras (por ejemplo, un enlace personalizado en el menú del pie) o el shortcode [fcc_cookies_link]; la política de cookies ya lo lleva.', 'fc-core' ) . '</p>';
 }
 
 /**

@@ -414,6 +414,22 @@ function fcc_modules() {
 			'category'    => 'web',
 			'settings'    => 'legal',
 		),
+		'cookies'          => array(
+			'label'       => __( 'Cookies', 'fc-core' ),
+			'description' => __( 'Aviso de cookies propio: se pega el ID de Google Analytics, Meta Pixel u otros servicios y no se cargan hasta que el visitante los acepta. Sustituye a GDPR Cookie Compliance.', 'fc-core' ),
+			'details'     => array(
+				__( 'Aviso abajo a la izquierda con Aceptar y Rechazar al mismo nivel y Configurar por categorías (Analítica y Marketing), según la guía de la AEPD. Vuelve a preguntar a los 12 meses o al cambiar los servicios.', 'fc-core' ),
+				__( 'Integraciones con solo el ID: Google Analytics 4, Tag Manager, Google Ads, Meta Pixel, Microsoft Clarity, Microsoft Ads, LinkedIn y TikTok. Google, con Consent Mode v2 en modo básico.', 'fc-core' ),
+				__( 'Dos cajas de scripts propios que se cargan al aceptar Analítica o Marketing.', 'fc-core' ),
+				__( 'Rellena «Herramientas de terceros» y la tabla de cookies de la política de cookies de Páginas legales.', 'fc-core' ),
+				__( 'Toma los colores y la tipografía del tema, funciona con caché de páginas y lo traduce TranslatePress. Para reabrirlo: enlace a #cookies o shortcode [fcc_cookies_link].', 'fc-core' ),
+			),
+			'file'        => $dir . 'cookies/cookies.php',
+			'category'    => 'web',
+			'settings'    => 'cookies',
+			'status'      => 'fcc_cookies_status',
+			'alert'       => 'fcc_cookies_alert',
+		),
 		'disable-blog'     => array(
 			'label'       => __( 'Desactivar blog', 'fc-core' ),
 			'description' => __( 'Para webs sin noticias: quita Entradas del escritorio, lleva los archivos del blog a la portada y desactiva su feed. No toca robots.txt, llms.txt, sitemaps ni la API REST.', 'fc-core' ),

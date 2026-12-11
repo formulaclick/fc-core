@@ -5,6 +5,17 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+## [2.5.0] - 2026-12-11
+
+- Módulo nuevo «Cookies» (Web): aviso de cookies propio para dejar GDPR Cookie Compliance. Se pega solo el ID de
+  Google Analytics 4, Tag Manager, Google Ads, Meta Pixel, Microsoft Clarity, Microsoft Ads, LinkedIn o TikTok, y hay
+  dos cajas de scripts propios (Analítica y Marketing). Nada se carga hasta aceptar; Google, con Consent Mode v2 en
+  modo básico. Tarjeta abajo a la izquierda con Aceptar y Rechazar al mismo nivel y panel por categorías (guía de la
+  AEPD), con el color de marca del tema o el que se elija en sus ajustes, accesible y compatible con caché y TranslatePress. Se reabre con cualquier
+  enlace a `#fcc-cookies-consent` (por ejemplo, en el menú) o `[fcc_cookies_link]`. Avisa si GDPR Cookie Compliance u otros plugins de medición siguen activos.
+- Páginas legales: con el módulo Cookies, la política de cookies lleva la tabla de cookies de los servicios activos,
+  «Herramientas de terceros» se completa sola y el enlace para cambiar la elección abre el panel del módulo.
+
 ## [2.4.0] - 2026-12-11
 
 - Plantilla de emails: nueva opción «Cabecera» en FC Core > Emails para elegir qué sale encima del mensaje: solo el

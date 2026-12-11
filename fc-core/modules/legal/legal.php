@@ -903,7 +903,7 @@ function fcc_legal_field_tools() {
 	$value = isset( $saved['terceros'] ) ? (string) $saved['terceros'] : 'Google Analytics (Google Ireland Limited)';
 
 	printf( '<textarea class="large-text" rows="4" id="fcc_legal_terceros" name="fcc_legal[terceros]">%s</textarea>', esc_textarea( $value ) );
-	echo '<p class="description">' . esc_html__( 'Una por línea, con la empresa que la presta. Salen en la política de privacidad y en la de cookies.', 'fc-core' ) . '</p>';
+	echo '<p class="description">' . esc_html__( 'Una por línea, con la empresa que la presta. Salen en la política de privacidad y en la de cookies. Las que tenga puestas el módulo Cookies se añaden solas.', 'fc-core' ) . '</p>';
 }
 
 /**

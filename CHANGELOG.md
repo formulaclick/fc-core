@@ -5,6 +5,8 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+## [2.5.0] - 2026-12-11
+
 - Módulo nuevo «Cookies» (Web): aviso de cookies propio para dejar GDPR Cookie Compliance. Se pega solo el ID de
   Google Analytics 4, Tag Manager, Google Ads, Meta Pixel, Microsoft Clarity, Microsoft Ads, LinkedIn o TikTok, y hay
   dos cajas de scripts propios (Analítica y Marketing). Nada se carga hasta aceptar; Google, con Consent Mode v2 en

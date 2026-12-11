@@ -8,6 +8,9 @@ sección es el de su release en GitHub.
 - Plantilla de emails: nueva opción «Cabecera» en FC Core > Emails para elegir qué sale encima del mensaje: solo el
   logo (como hasta ahora), solo el nombre de la web, o logo a la izquierda y nombre a la derecha. Si la web no tiene
   logo, sale el nombre.
+- Registros: botón «Borrar todo el registro» en FC Core > Registros > Actividad y > Emails, con confirmación.
+- El registro de actividad se guarda ahora 1 año (antes 90 días); lo más antiguo se borra solo cada día. El de
+  emails sigue en 30 días, porque guarda datos personales de los formularios.
 
 ## [2.3.0] - 2026-12-11
 

@@ -234,7 +234,7 @@ function fcc_modules() {
 				__( 'Instalar, actualizar, activar, desactivar y borrar plugins y temas, y actualizar WordPress.', 'fc-core' ),
 				__( 'Cambios en los ajustes principales (título, direcciones, email, registro, enlaces permanentes, visibilidad…) y en los módulos de FC Core.', 'fc-core' ),
 				__( 'Cada línea dice el usuario, la IP y si llegó por la API (MCP, Modular), de forma automática o por WP-CLI.', 'fc-core' ),
-				__( 'Se guardan los últimos 90 días. Solo lo ven los administradores.', 'fc-core' ),
+				__( 'Se guarda un año y se puede borrar entero con un botón. Solo lo ven los administradores.', 'fc-core' ),
 			),
 			'file'        => $dir . 'activity-log/activity-log.php',
 			'category'    => 'seguridad',
@@ -505,7 +505,7 @@ function fcc_modules() {
 			'details'     => array(
 				__( 'Apunta el email tal como sale, con la plantilla si está encendida, y sus adjuntos (solo el nombre).', 'fc-core' ),
 				__( 'Estado: Enviado, Error (con el motivo) o Sin confirmar, si otro plugin se encarga del envío y no avisa.', 'fc-core' ),
-				__( 'Se guardan 30 días: el contenido puede llevar datos personales de los formularios. Solo lo ven los administradores.', 'fc-core' ),
+				__( 'Se guardan 30 días: el contenido puede llevar datos personales de los formularios. Se puede borrar entero con un botón. Solo lo ven los administradores.', 'fc-core' ),
 			),
 			'file'        => $dir . 'mail-log/mail-log.php',
 			'category'    => 'emails',

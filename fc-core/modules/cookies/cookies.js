@@ -320,9 +320,12 @@
 		}
 	}
 
+	// Al cerrar, el foco vuelve a donde estaba o, si eso ya no se ve, al botón flotante.
 	panel.addEventListener( 'close', function () {
-		if ( lastFocus && document.contains( lastFocus ) ) {
-			lastFocus.focus();
+		var target = lastFocus && document.contains( lastFocus ) && lastFocus.offsetParent ? lastFocus : floatBtn;
+
+		if ( target && ! target.hidden ) {
+			target.focus();
 		}
 	} );
 
@@ -382,6 +385,11 @@
 		showBanner();
 	} else {
 		hideBanner();
+		// Borra lo que haya quedado de categorías no aceptadas (un script puede
+		// reescribir su cookie justo antes de recargar al retirar el consentimiento).
+		clearCookies( config.categories.filter( function ( c ) {
+			return choice.indexOf( c ) < 0;
+		} ) );
 		apply( choice );
 	}
 

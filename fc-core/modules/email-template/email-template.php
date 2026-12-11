@@ -7,7 +7,8 @@
  * - Los emails de texto (los de WordPress) pasan a HTML: se respetan los saltos
  *   de línea y los enlaces se vuelven clicables.
  * - Los emails que ya son HTML (Gravity Forms, por ejemplo) se meten dentro de
- *   la plantilla tal cual.
+ *   la plantilla tal cual. Gravity Forms envuelve sus avisos en un documento
+ *   completo (<html>…): se le pide que mande solo el contenido.
  * - Los que ya traen su propia plantilla completa (<html>…), como los de
  *   WooCommerce o los boletines, no se tocan.
  * - Cada email lleva también su versión en texto, para que no se marque como spam.
@@ -289,6 +290,22 @@ function fcc_email_alt_body( $mailer ) {
 
 add_filter( 'wp_mail', 'fcc_email_filter', 999 );
 add_action( 'phpmailer_init', 'fcc_email_alt_body' );
+
+/**
+ * Gravity Forms: sin su envoltorio <html>, que haría que la plantilla dejara el
+ * aviso sin tocar (lo tomaría por un email con diseño propio).
+ *
+ * @param string $template Plantilla de Gravity Forms, con {message}.
+ * @return string
+ */
+function fcc_email_gravity_template( $template ) {
+	if ( ! is_string( $template ) || false === strpos( $template, '{message}' ) ) {
+		return $template;
+	}
+
+	return '{message}';
+}
+add_filter( 'gform_html_message_template_pre_send_email', 'fcc_email_gravity_template' );
 
 /*
  * Pestaña «Emails».

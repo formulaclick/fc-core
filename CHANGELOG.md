@@ -5,6 +5,9 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+- Plantilla de emails: los avisos de Gravity Forms ya salen dentro de la plantilla. Antes llegaban con el
+  diseño de Gravity, porque Gravity los envuelve en un documento `<html>` completo y la plantilla los tomaba por
+  emails con diseño propio.
 - Módulo nuevo «Editor clásico» (Escritorio > Edición de contenido): cambia el editor de bloques por el clásico en
   todos los tipos de contenido o solo en los que se marquen en su ficha. Avisa si el plugin «Classic Editor» sigue
   activo.

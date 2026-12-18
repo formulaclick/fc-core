@@ -107,7 +107,9 @@ function fcc_post_order_tax_on( $taxonomy ) {
  * @param WP_Query $query Consulta.
  */
 function fcc_post_order_pre_get_posts( $query ) {
-	if ( '' !== (string) $query->get( 'orderby' ) && 'menu_order' !== $query->get( 'orderby' ) ) {
+	$orderby = $query->get( 'orderby' );
+
+	if ( ! empty( $orderby ) && 'menu_order' !== $orderby ) {
 		return;
 	}
 

@@ -132,14 +132,14 @@ algo en las webs (quitar o renombrar funciones, filtros u opciones). Estos últi
    clave de ese dominio y desde entonces solo acepta esa), con un enlace de descarga temporal. La web no guarda
    ningún token de GitHub. Si se da de baja el mantenimiento, la web deja de actualizarse (el plugin sigue
    funcionando con su versión). Si se reinstala o se clona una web y el panel la tiene enlazada con otra clave,
-   en Panel FC se pulsa «Olvidar la clave». El estado se ve en FC Core > Inicio, panel «Actualizaciones de FC Core».
+   en Panel FC se pulsa «Olvidar la clave». El estado se ve en la franja de estado de FC Core, tarjeta «Actualizaciones».
    Cómo hablan FC Core y el panel: cabecera de `includes/license.php`. El servidor es
    `https://panel.formulaclick.com/api/fc-core/update`; se cambia (p. ej. al de staging del panel) con
    `FC_CORE_LICENSE_SERVER` o el filtro `fcc_license_server`.
 
    Webs de desarrollo y de ensayo: con `define( 'FC_GITHUB_TOKEN', 'github_pat_...' );` en `wp-config.php` (token
    de GitHub de solo lectura para este repositorio) se actualizan directamente desde GitHub, sin pasar por el panel.
-   La tarjeta «Actualizaciones de FC Core» de FC Core > Inicio lo avisa y tiene un botón para quitarlo de
+   La tarjeta «Actualizaciones» de la franja de estado de FC Core lo avisa y tiene un botón para quitarlo de
    `wp-config.php` al pasar la web a producción.
 
    En la web de ensayo, que se actualiza desde `develop`, se apaga con `define( 'FC_CORE_DISABLE_UPDATER', true );`.
@@ -156,10 +156,9 @@ algo en las webs (quitar o renombrar funciones, filtros u opciones). Estos últi
 - En Pencilino, el texto legal se pinta como región gestionada con `provider: wordpress`; no se copia a Pencilino.
 
 Para crecer sin tocar el menú, cada módulo puede declarar en `fcc_modules()` su `status` (línea de estado), `alert`
-(aviso para «Con avisos» y para Inicio), `settings` (pestaña de ajustes de su ficha), `screen` (pantalla propia en su
+(aviso para «Con avisos»), `settings` (pestaña de ajustes de su ficha), `screen` (pantalla propia en su
 ficha), `menu` (con `screen`: entrada propia en el menú mientras está encendido) o `link` (pantalla fuera de FC Core). Además: `fcc_log_tabs` (una pestaña en Registros),
-`fcc_dashboard_cards` y `fcc_dashboard_alerts` (cifras y avisos de Inicio), y las acciones `fcc_dashboard_panels`
-y `fcc_module_detail_side` (paneles en Inicio y en las fichas).
+`fcc_dashboard_cards` (cifras de la franja de estado) y la acción `fcc_module_detail_side` (paneles en las fichas).
 
 Varios módulos pequeños pueden compartir archivo (por ejemplo `admin-branding/`): cada parte comprueba
 `fcc_module_active( 'clave' )` antes de engancharse.

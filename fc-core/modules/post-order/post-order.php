@@ -517,8 +517,8 @@ function fcc_post_order_status() {
  * @return string
  */
 function fcc_post_order_alert() {
-	if ( class_exists( 'SCPO_Engine', false ) || function_exists( 'scporder_doing_ajax' ) || class_exists( 'CPTO', false ) || class_exists( 'Intuitive_Custom_Post_Order', false ) || ( class_exists( 'MK_Admin_Menu', false ) && get_option( 'mk_ame_order' ) ) ) {
-		return esc_html__( 'Hay otro plugin que también ordena contenidos (Simple Custom Post Order, Post Types Order, Intuitive Custom Post Order o el orden de Adminino): desactiva su orden, este módulo lo sustituye.', 'fc-core' );
+	if ( class_exists( 'SCPO_Engine', false ) || function_exists( 'scporder_doing_ajax' ) || class_exists( 'CPTO', false ) || class_exists( 'Intuitive_Custom_Post_Order', false ) || class_exists( 'MK_AME_Order', false ) ) {
+		return esc_html__( 'Hay otro plugin que también ordena contenidos (Simple Custom Post Order, Post Types Order, Intuitive Custom Post Order o Adminino, que trae su propio orden): desactiva su orden, este módulo lo sustituye.', 'fc-core' );
 	}
 
 	return '';

@@ -471,6 +471,7 @@ if ( fcc_module_active( 'svg-uploads' ) ) {
 	add_filter( 'upload_mimes', 'fcc_svg_mimes', 20, 2 );
 	add_filter( 'wp_check_filetype_and_ext', 'fcc_svg_check_filetype', 20, 3 );
 	add_filter( 'wp_handle_upload_prefilter', 'fcc_svg_prefilter', 5 );
+	add_filter( 'wp_handle_sideload_prefilter', 'fcc_svg_prefilter', 5 );
 	add_filter( 'wp_generate_attachment_metadata', 'fcc_svg_metadata', 10, 2 );
 	add_filter( 'wp_prepare_attachment_for_js', 'fcc_svg_media_js', 10, 2 );
 	add_action( 'admin_head', 'fcc_svg_admin_css' );

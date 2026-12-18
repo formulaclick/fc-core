@@ -11,8 +11,8 @@ El menú «FC Core» del escritorio tiene siempre cuatro entradas:
 
 - **Inicio**: ¿va todo bien? Estado de la web, cifras (seguridad, emails con error, accesos bloqueados), lo que hay
   que revisar, los módulos encendidos por área y la última actividad.
-- **Módulos**: catálogo con buscador, filtros por área y «Con avisos». Cada función es un **módulo** con su
-  tarjeta (interruptor y estado) y su ficha (ajustes, estado, «Qué hace» y su actividad).
+- **Módulos**: barra lateral con buscador, áreas, grupos y «Con avisos», y a la derecha las tarjetas. Cada función es un **módulo** con su
+  tarjeta (ilustración, interruptor que guarda al momento y estado) y su ficha (ajustes, estado, «Qué hace» y su actividad).
 - **Registros**: actividad, emails y accesos, una pestaña por registro encendido.
 - **Permisos**: quién ve FC Core (el administrador principal, todos los administradores o también los editores).
 
@@ -42,7 +42,9 @@ y el escritorio avisa para desactivarlo.
 | Escritorio | Cambiar el nombre de usuario | Campo «Nuevo nombre de usuario» en el perfil (solo administradores; filtro `fcc_username_capability`). Comprueba que sea válido y libre, cambia con él la URL de autor si era la suya y no cierra la sesión propia. Se apunta en el registro. | No |
 | Escritorio | Último acceso en la lista de usuarios | Columna ordenable «Último acceso» en Usuarios. Al encenderlo toma los accesos que ya tenga el registro de actividad. | Sí |
 | Escritorio | Duplicar contenido | Enlace «Duplicar» en las listas: borrador con contenido, campos y taxonomías. | Sí |
+| Escritorio | Orden manual | Arrastrar filas para ordenar los tipos de contenido y taxonomías elegidos (menu_order y metadato `fcc_order`). Se usa también en la web, salvo «Solo en el escritorio». | No |
 | Escritorio | Quitar la barra de administración en la web | La barra solo sale en el escritorio. | Sí |
+| Escritorio | Avisos agrupados | Los avisos del escritorio en una caja plegable «Avisos (N)»; errores y mensajes de guardado, fuera. | No |
 | Escritorio | Quitar la librería de fuentes del editor | Las fuentes las pone el tema. | No |
 | Escritorio | No instalar los temas nuevos de WordPress al actualizar | Sin temas Twenty… nuevos tras cada actualización. | Sí |
 | Escritorio | Quitar el gestor de enlaces | Sin el menú «Enlaces» del escritorio. | Sí |
@@ -54,6 +56,7 @@ y el escritorio avisa para desactivarlo.
 | Medios | Nombres de archivo limpios | Al subir: minúsculas, sin tildes ni símbolos, con guiones. Conserva el nombre y no añade marca de tiempo. | Sí |
 | Medios | Nombre del contenido delante del archivo | «post-mi-entrada-foto.jpg», la taxonomía o el campo de ACF delante del nombre. | No |
 | Medios | Tamaños de imagen a la vista | Tamaños registrados en el escritorio y miniaturas generadas en la ficha de cada imagen. | No |
+| Medios | Subidas SVG | Solo los roles elegidos (de serie, administradores) suben SVG, limpiados de scripts al subir. | No |
 | Herramientas | Diagnóstico hosting | FC Core > Diagnóstico hosting: mide load, CPU, disco, MySQL, estático, REST y portada, y dice si la lentitud es del servidor o de WordPress. | No |
 | Emails | Plantilla para los emails de la web | Logo, tarjeta y pie en todos los emails (los de texto pasan a HTML). Ficha con vista previa y email de prueba. Los logos WebP o AVIF se mandan como PNG. | Sí |
 | Emails | Registro de emails | FC Core > Registros > Emails: destinatario, asunto, contenido y estado (enviado, error o sin confirmar). 30 días, con botón para borrarlo entero. | No |

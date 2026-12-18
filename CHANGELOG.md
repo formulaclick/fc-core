@@ -5,6 +5,15 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+- Pantalla «Módulos» nueva: a la izquierda las áreas y sus grupos (con buscador y «Con avisos»); a la derecha, tarjetas
+  con una ilustración y el icono de cada módulo. El interruptor de cada tarjeta guarda al momento, sin botón de guardar.
+- Módulo nuevo «Subidas SVG» (Medios): solo los roles elegidos (de serie, administradores) pueden subir SVG; cada
+  archivo se limpia de scripts, eventos, enlaces javascript: y referencias externas al subirlo, también por la API REST.
+- Módulo nuevo «Orden manual» (Escritorio): ordenar arrastrando las filas los tipos de contenido y las taxonomías que
+  se elijan; el orden se usa también en la web salvo con «Solo en el escritorio».
+- Módulo nuevo «Avisos agrupados» (Escritorio): los avisos de WordPress y de los plugins en una caja plegable
+  «Avisos (N)»; los errores y los mensajes de «guardado» quedan fuera.
+
 ## [2.5.0] - 2026-12-11
 
 - Módulo nuevo «Cookies» (Web): aviso de cookies propio para dejar GDPR Cookie Compliance. Se pega solo el ID de

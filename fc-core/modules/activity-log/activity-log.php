@@ -947,28 +947,6 @@ function fcc_activity_feed( $rows ) {
 }
 
 /**
- * Panel «Última actividad» en FC Core > Inicio.
- */
-function fcc_activity_dashboard_panel() {
-	if ( ! current_user_can( fcc_section_capability( 'registro-actividad' ) ) ) {
-		return;
-	}
-
-	$rows = fcc_activity_latest( 8 );
-	?>
-	<div class="fcc-panel">
-		<h2><?php esc_html_e( 'Última actividad', 'fc-core' ); ?> <a href="<?php echo esc_url( fcc_logs_url( 'registro-actividad' ) ); ?>"><?php esc_html_e( 'Registro completo', 'fc-core' ); ?></a></h2>
-		<?php if ( $rows ) : ?>
-			<?php fcc_activity_feed( $rows ); ?>
-		<?php else : ?>
-			<p class="fcc-muted"><?php esc_html_e( 'Todavía no hay nada apuntado.', 'fc-core' ); ?></p>
-		<?php endif; ?>
-	</div>
-	<?php
-}
-add_action( 'fcc_dashboard_panels', 'fcc_activity_dashboard_panel', 10 );
-
-/**
  * Panel «Actividad de este módulo» en la ficha: cuándo se encendió o apagó y,
  * si sus ajustes se apuntan, cuándo cambiaron.
  *

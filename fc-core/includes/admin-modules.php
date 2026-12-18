@@ -1,6 +1,6 @@
 <?php
 /**
- * FC Core > Módulos: el catálogo (buscador, filtros por área y tarjetas con
+ * FC Core (portada): la franja de estado y el catálogo (buscador, filtros por área y tarjetas con
  * interruptor) y la ficha de cada módulo (ajustes, estado, «Qué hace» y su
  * actividad). Las pestañas de ajustes del tema salen como fichas sueltas del
  * área «Web».
@@ -67,7 +67,15 @@ function fcc_module_state( $key, $module ) {
  * Pinta FC Core > Módulos (catálogo o ficha).
  */
 function fcc_modules_render() {
+	if ( ! current_user_can( 'fcc_menu' ) ) {
+		return;
+	}
+
+	// Quien ve FC Core pero ninguna área (solo registros) ve solo la franja de estado.
 	if ( ! current_user_can( 'fcc_areas_any' ) ) {
+		fcc_admin_header( __( 'FC Core', 'fc-core' ) );
+		fcc_status_strip();
+		fcc_admin_footer();
 		return;
 	}
 
@@ -142,7 +150,8 @@ function fcc_modules_catalog_render() {
 		'count' => __( '%1$d módulos · %2$d encendidos', 'fc-core' ),
 	);
 
-	fcc_admin_header( __( 'Módulos', 'fc-core' ), '', array(), '<span class="fcc-count" data-fcc-total>' . esc_html( $count ) . '</span>' . $reset );
+	fcc_admin_header( __( 'FC Core', 'fc-core' ), '', array(), '<span class="fcc-count" data-fcc-total>' . esc_html( $count ) . '</span>' . $reset );
+	fcc_status_strip();
 	?>
 	<div class="fcc-cat">
 		<nav class="fcc-side" aria-label="<?php esc_attr_e( 'Áreas de módulos', 'fc-core' ); ?>">

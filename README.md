@@ -7,12 +7,12 @@ vive aquí y se actualiza en todas a la vez; lo propio de cada cliente va en su 
 Las herramientas para **fabricar** webs con el método (Snapshots, Reset para importaciones y el tema FC Base) están en
 [FC Factory](https://github.com/formulaclick/fc-factory), solo para webs de desarrollo.
 
-El menú «FC Core» del escritorio tiene siempre cuatro entradas:
+El menú «FC Core» del escritorio tiene siempre tres entradas:
 
-- **Inicio**: ¿va todo bien? Estado de la web, cifras (seguridad, emails con error, accesos bloqueados), lo que hay
-  que revisar, los módulos encendidos por área y la última actividad.
-- **Módulos**: barra lateral con buscador, áreas, grupos y «Con avisos», y a la derecha las tarjetas. Cada función es un **módulo** con su
-  tarjeta (ilustración, interruptor que guarda al momento y estado) y su ficha (ajustes, estado, «Qué hace» y su actividad).
+- **Módulos** (la portada): arriba, la franja de estado (estado de la web, emails con error, accesos bloqueados y
+  actualizaciones de FC Core); debajo, una barra lateral con buscador, áreas, grupos y «Con avisos», y las tarjetas.
+  Cada función es un **módulo** con su tarjeta (ilustración, interruptor que guarda al momento y estado) y su ficha
+  (ajustes, estado, «Qué hace» y su actividad).
 - **Registros**: actividad, emails y accesos, una pestaña por registro encendido.
 - **Permisos**: quién ve FC Core (el administrador principal, todos los administradores o también los editores).
 

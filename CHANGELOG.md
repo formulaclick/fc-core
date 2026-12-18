@@ -5,6 +5,11 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+- Inicio y Módulos son ahora una sola página, la portada de FC Core: arriba, la franja de estado (estado de la web,
+  emails con error, accesos bloqueados y actualizaciones de FC Core) y debajo el catálogo. Fuera «Revisar», «Funciones
+  por área» y «Última actividad» (los avisos de los módulos siguen en «Con avisos»). Las direcciones antiguas de
+  Módulos llevan a la nueva.
+
 - Pantalla «Módulos» nueva: a la izquierda las áreas y sus grupos (con buscador y «Con avisos»); a la derecha, tarjetas
   con una ilustración y el icono de cada módulo. El interruptor de cada tarjeta guarda al momento, sin botón de guardar.
 - Módulo nuevo «Subidas SVG» (Medios): solo los roles elegidos (de serie, administradores) pueden subir SVG; cada

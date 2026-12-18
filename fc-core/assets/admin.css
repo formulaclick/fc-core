@@ -1,4 +1,4 @@
-/* FC Core: Inicio, Módulos, Registros y Permisos. Colores del escritorio de WordPress. */
+/* FC Core: portada (estado y módulos), Registros y Permisos. Colores del escritorio de WordPress. */
 .fcc-wrap{--fcc-acc:var(--wp-admin-theme-color,#2271b1);--fcc-line:#dcdcde;--fcc-soft:#f6f7f7;--fcc-muted:#646970;--fcc-ok:#00a32a;--fcc-warn:#dba617;--fcc-error:#d63638;max-width:1280px}
 .fcc-wrap *{box-sizing:border-box}
 .fcc-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 4px}
@@ -23,8 +23,9 @@
 .fcc-state-error:before{background:var(--fcc-error)}
 .fcc-state-off{color:var(--fcc-muted)}
 
-/* Inicio. */
-.fcc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+/* Franja de estado. */
+.fcc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0 4px}
+.fcc-kpi-license .fcc-kpi-note{line-height:1.45}.fcc-kpi-license form{margin:4px 0 0}.fcc-kpi-license .button-link{font-size:12px}.fcc-kpi-license p{margin:4px 0 0;font-size:12px}
 .fcc-kpi{background:#fff;border:1px solid var(--fcc-line);border-top:3px solid #a7aaad;border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
 .fcc-kpi-ok{border-top-color:var(--fcc-ok)}.fcc-kpi-warn{border-top-color:var(--fcc-warn)}.fcc-kpi-error{border-top-color:var(--fcc-error)}
 .fcc-kpi-label{color:var(--fcc-muted);font-size:12px}

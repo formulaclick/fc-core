@@ -15,7 +15,7 @@
  *    guarda ningún token de GitHub ni hay que hacer nada en ella.
  * 2. Token de GitHub: si wp-config.php define FC_GITHUB_TOKEN, se actualiza
  *    siempre desde GitHub, con mantenimiento o sin él. Es para webs de
- *    desarrollo y de ensayo: FC Core > Inicio avisa para quitarlo en producción.
+ *    desarrollo y de ensayo: la portada de FC Core avisa para quitarlo en producción.
 
  * En la web de ensayo, que se actualiza desde la rama develop, se puede apagar con:
  *
@@ -44,7 +44,7 @@ function fcc_updater() {
 	}
 
 	// Con el token de GitHub en wp-config.php se actualiza siempre desde GitHub, sin pasar por el panel
-	// (webs de desarrollo y de ensayo). FC Core > Inicio avisa para quitarlo en producción.
+	// (webs de desarrollo y de ensayo). la portada de FC Core avisa para quitarlo en producción.
 	$token  = fcc_github_token();
 	$server = '' === $token ? fcc_license_server() : '';
 

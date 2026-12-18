@@ -223,9 +223,9 @@ function fcc_license_status_text( $license ) {
 }
 
 /**
- * Panel «Actualizaciones» en FC Core > Inicio (solo administradores).
+ * Tarjeta «Actualizaciones de FC Core» en la franja de estado de FC Core (solo administradores).
  */
-function fcc_license_panel() {
+function fcc_license_tile() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
@@ -234,43 +234,45 @@ function fcc_license_panel() {
 	$token   = '' !== fcc_github_token();
 	$server  = ! $token && '' !== fcc_license_server();
 	$state   = $token ? 'warn' : ( ! $server || 'valid' === $license['status'] ? 'ok' : ( '' === $license['status'] || 'error' === $license['status'] ? 'warn' : 'error' ) );
+	$detail  = trim( $license['client'] . ( '' !== $license['client'] && '' !== $license['message'] ? ' · ' : '' ) . $license['message'] );
+	$title   = __( 'Solo se actualizan las webs con el mantenimiento activo en Panel FC. Si deja de tenerlo, FC Core sigue funcionando con la versión que tenga.', 'fc-core' );
 	?>
-	<div class="fcc-panel fcc-license">
-		<h2><?php esc_html_e( 'Actualizaciones de FC Core', 'fc-core' ); ?></h2>
-		<p><?php echo fcc_admin_state( $state, esc_html( fcc_license_status_text( $license ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado. ?></p>
+	<div class="fcc-kpi fcc-kpi-<?php echo esc_attr( $state ); ?> fcc-kpi-license" title="<?php echo esc_attr( $title ); ?>">
+		<span class="fcc-kpi-label">
+			<?php
+			/* translators: %s: versión. */
+			echo esc_html( sprintf( __( 'FC Core %s · actualizaciones', 'fc-core' ), FC_CORE_VERSION ) );
+			?>
+		</span>
+		<span class="fcc-kpi-note"><?php echo esc_html( fcc_license_status_text( $license ) ); ?></span>
 		<?php fcc_license_token_result(); ?>
+		<?php if ( '' !== $detail ) : ?>
+			<span class="fcc-kpi-note fcc-muted"><?php echo esc_html( $detail ); ?></span>
+		<?php endif; ?>
 		<?php if ( $token ) : ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm(<?php echo esc_attr( wp_json_encode( fcc_license_token_confirm_text() ) ); ?>);">
 				<input type="hidden" name="action" value="fcc_license_token_remove">
 				<?php wp_nonce_field( 'fcc_license_token_remove' ); ?>
-				<p><?php submit_button( __( 'Quitar el token de wp-config.php', 'fc-core' ), 'secondary', 'submit', false ); ?></p>
+				<button type="submit" class="button-link"><?php esc_html_e( 'Quitar el token de wp-config.php', 'fc-core' ); ?></button>
 			</form>
-		<?php endif; ?>
-		<?php if ( '' !== $license['message'] || '' !== $license['client'] ) : ?>
-			<p class="fcc-muted"><?php echo esc_html( trim( $license['client'] . ( '' !== $license['client'] && '' !== $license['message'] ? ' · ' : '' ) . $license['message'] ) ); ?></p>
-		<?php endif; ?>
-		<?php if ( $server ) : ?>
+		<?php elseif ( $server ) : ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="fcc_license_check">
 				<?php wp_nonce_field( 'fcc_license_check' ); ?>
-				<p>
-					<?php submit_button( __( 'Comprobar ahora', 'fc-core' ), 'secondary', 'submit', false ); ?>
-					<?php if ( $license['checked'] ) : ?>
-						<span class="fcc-muted">
-							<?php
-							/* translators: %s: fecha. */
-							echo esc_html( sprintf( __( 'Última comprobación: %s.', 'fc-core' ), wp_date( 'd/m/Y H:i', (int) $license['checked'] ) ) );
-							?>
-						</span>
-					<?php endif; ?>
-				</p>
+				<button type="submit" class="button-link"><?php esc_html_e( 'Comprobar ahora', 'fc-core' ); ?></button>
+				<?php if ( $license['checked'] ) : ?>
+					<span class="fcc-muted">
+						<?php
+						/* translators: %s: fecha. */
+						echo esc_html( sprintf( __( '(última: %s)', 'fc-core' ), wp_date( 'd/m H:i', (int) $license['checked'] ) ) );
+						?>
+					</span>
+				<?php endif; ?>
 			</form>
 		<?php endif; ?>
-		<p class="fcc-muted"><?php esc_html_e( 'Solo se actualizan las webs con el mantenimiento activo en Panel FC. Si deja de tenerlo, FC Core sigue funcionando con la versión que tenga.', 'fc-core' ); ?></p>
 	</div>
 	<?php
 }
-add_action( 'fcc_dashboard_panels', 'fcc_license_panel', 5 );
 
 /**
  * «Comprobar ahora».
@@ -284,7 +286,7 @@ function fcc_license_handle_check() {
 
 	fcc_license_check();
 
-	wp_safe_redirect( fcc_admin_url( 'inicio' ) );
+	wp_safe_redirect( fcc_admin_url() );
 	exit;
 }
 add_action( 'admin_post_fcc_license_check', 'fcc_license_handle_check' );
@@ -399,7 +401,7 @@ function fcc_license_handle_token_remove() {
 		delete_site_transient( 'update_plugins' );
 	}
 
-	wp_safe_redirect( fcc_admin_url( 'inicio', array( 'fcc_token' => $result ) ) );
+	wp_safe_redirect( fcc_admin_url( 'modulos', array( 'fcc_token' => $result ) ) );
 	exit;
 }
 add_action( 'admin_post_fcc_license_token_remove', 'fcc_license_handle_token_remove' );
@@ -420,32 +422,6 @@ function fcc_license_token_result() {
 		echo '<p>' . fcc_admin_state( $texts[ $result ][0], esc_html( $texts[ $result ][1] ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado.
 	}
 }
-
-/**
- * Aviso en «Revisar» si Panel FC no da las actualizaciones a esta web.
- *
- * @param array $alerts Avisos.
- * @return array
- */
-function fcc_license_alert( $alerts ) {
-	$license = fcc_license();
-
-	// Con FC_GITHUB_TOKEN el aviso ya sale en la tarjeta «Actualizaciones de FC Core»; no se repite aquí.
-	if ( '' !== fcc_github_token() ) {
-		return $alerts;
-	}
-
-	if ( '' !== fcc_license_server() && in_array( $license['status'], array( 'unknown', 'inactive', 'mismatch', 'error' ), true ) && ! ( defined( 'FC_CORE_DISABLE_UPDATER' ) && FC_CORE_DISABLE_UPDATER ) ) {
-		$alerts[] = array(
-			'text'  => '<strong>' . esc_html__( 'Actualizaciones:', 'fc-core' ) . '</strong> ' . esc_html( fcc_license_status_text( $license ) ),
-			'level' => 'error' === $license['status'] ? 'warn' : 'error',
-			'cap'   => 'manage_options',
-		);
-	}
-
-	return $alerts;
-}
-add_filter( 'fcc_dashboard_alerts', 'fcc_license_alert' );
 
 /**
  * Vuelve a comprobar una vez al día, para que el estado esté al día y para

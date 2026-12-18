@@ -36,6 +36,7 @@ require FC_CORE_DIR . 'includes/updater.php';
 require FC_CORE_DIR . 'includes/htaccess.php';
 require FC_CORE_DIR . 'includes/admin.php';
 require FC_CORE_DIR . 'includes/admin-home.php';
+require FC_CORE_DIR . 'includes/admin-art.php';
 require FC_CORE_DIR . 'includes/admin-modules.php';
 require FC_CORE_DIR . 'includes/admin-logs.php';
 

@@ -45,6 +45,7 @@ y el escritorio avisa para desactivarlo.
 | Escritorio | Orden manual | Arrastrar filas para ordenar los tipos de contenido y taxonomías elegidos (menu_order y metadato `fcc_order`). Se usa también en la web, salvo «Solo en el escritorio». | No |
 | Escritorio | Quitar la barra de administración en la web | La barra solo sale en el escritorio. | Sí |
 | Escritorio | Avisos agrupados | Los avisos del escritorio en una caja plegable «Avisos (N)»; errores y mensajes de guardado, fuera. | No |
+| Escritorio | Menú del escritorio por rol | Para cada rol (o «Para todos»): ordenar, renombrar y ocultar elementos del menú lateral y de sus submenús, con bloqueo opcional del acceso a lo oculto. Nunca bloquea a administradores ni les oculta FC Core. | No |
 | Escritorio | Quitar la librería de fuentes del editor | Las fuentes las pone el tema. | No |
 | Escritorio | No instalar los temas nuevos de WordPress al actualizar | Sin temas Twenty… nuevos tras cada actualización. | Sí |
 | Escritorio | Quitar el gestor de enlaces | Sin el menú «Enlaces» del escritorio. | Sí |

@@ -5,6 +5,11 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+- Módulo nuevo «Menú del escritorio por rol» (Escritorio): en su ficha se elige el rol (o «Para todos») y se ordena
+  arrastrando, se renombra y se oculta cada elemento del menú lateral y de sus submenús. «Bloquear también el acceso»
+  hace que entrar por la dirección a lo oculto dé «Sin acceso». A los administradores nunca se les bloquea nada ni se
+  les oculta FC Core.
+
 - Inicio y Módulos son ahora una sola página, la portada de FC Core: arriba, la franja de estado (estado de la web,
   emails con error, accesos bloqueados y actualizaciones de FC Core) y debajo el catálogo. Fuera «Revisar», «Funciones
   por área» y «Última actividad» (los avisos de los módulos siguen en «Con avisos»). Las direcciones antiguas de

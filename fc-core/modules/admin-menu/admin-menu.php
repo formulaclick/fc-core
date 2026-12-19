@@ -463,6 +463,16 @@ function fcc_admin_menu_screen() {
 		}
 	}
 
+	// Quien no puede ver la lista de usuarios tiene «Perfil» en su lugar (así lo hace WordPress).
+	if ( isset( $slugs['users.php'] ) && ! fcc_admin_menu_role_can( $role, 'list_users' ) ) {
+		$keys  = array_keys( $slugs );
+		$pos   = array_search( 'users.php', $keys, true );
+		$users = $slugs['users.php'];
+		$slugs = array_slice( $slugs, 0, $pos, true )
+			+ array( 'profile.php' => array( __( 'Perfil', 'fc-core' ), 'read', 'profile.php', '', isset( $users[4] ) ? $users[4] : '' ) )
+			+ array_slice( $slugs, $pos + 1, null, true );
+	}
+
 	$order = fcc_admin_menu_merge_order( array_keys( $slugs ), array_values( array_intersect( $set['order'], array_keys( $slugs ) ) ) );
 
 	wp_enqueue_script( 'jquery-ui-sortable' );

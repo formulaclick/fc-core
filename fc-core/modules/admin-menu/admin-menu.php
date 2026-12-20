@@ -523,7 +523,7 @@ function fcc_admin_menu_screen() {
 
 			<p class="fcc-muted"><?php esc_html_e( 'Arrastra para ordenar, cambia los nombres y desmarca el ojo para ocultar. Abre cada elemento para ver su submenú. Los elementos en gris son de pantallas que este rol no puede abrir de todos modos.', 'fc-core' ); ?></p>
 
-			<ul class="fcc-menu-tree" data-fcc-menu-top>
+			<ul class="fcc-menu-tree" data-fcc-menu-top data-fcc-native="<?php echo esc_attr( wp_json_encode( array_map( 'strval', array_keys( $slugs ) ) ) ); ?>">
 				<?php foreach ( $order as $slug ) : ?>
 					<?php
 					$item   = $slugs[ $slug ];
@@ -568,10 +568,9 @@ function fcc_admin_menu_screen() {
 								<span class="screen-reader-text"><?php echo esc_html( sprintf( /* translators: %s: elemento. */ __( 'Mostrar «%s»', 'fc-core' ), $label ) ); ?></span>
 							</label>
 							<input type="hidden" name="order[]" value="<?php echo esc_attr( $slug ); ?>">
-							<input type="hidden" name="all[]" value="<?php echo esc_attr( $slug ); ?>">
 						</div>
 						<?php if ( $sub_slugs ) : ?>
-							<ul class="fcc-menu-sub" data-parent="<?php echo esc_attr( $slug ); ?>" hidden>
+							<ul class="fcc-menu-sub" data-parent="<?php echo esc_attr( $slug ); ?>" data-fcc-native="<?php echo esc_attr( wp_json_encode( array_map( 'strval', array_keys( $sub_slugs ) ) ) ); ?>" hidden>
 								<?php foreach ( $sub_order as $sslug ) : ?>
 									<?php
 									$s      = $sub_slugs[ $sslug ];
@@ -593,15 +592,21 @@ function fcc_admin_menu_screen() {
 												<span class="screen-reader-text"><?php echo esc_html( sprintf( /* translators: %s: elemento. */ __( 'Mostrar «%s»', 'fc-core' ), $slabel ) ); ?></span>
 											</label>
 											<input type="hidden" name="sub[<?php echo esc_attr( $slug ); ?>][order][]" value="<?php echo esc_attr( $sslug ); ?>">
-											<input type="hidden" name="sub[<?php echo esc_attr( $slug ); ?>][all][]" value="<?php echo esc_attr( $sslug ); ?>">
 										</div>
 									</li>
 								<?php endforeach; ?>
 							</ul>
+							<?php foreach ( array_keys( $sub_slugs ) as $sslug ) : ?>
+								<input type="hidden" name="sub[<?php echo esc_attr( $slug ); ?>][all][]" value="<?php echo esc_attr( $sslug ); ?>">
+							<?php endforeach; ?>
 						<?php endif; ?>
 					</li>
 				<?php endforeach; ?>
 			</ul>
+			<?php // Orden de WordPress: con él se sabe si se ha cambiado el orden y qué se ha ocultado. ?>
+			<?php foreach ( array_keys( $slugs ) as $nslug ) : ?>
+				<input type="hidden" name="all[]" value="<?php echo esc_attr( $nslug ); ?>">
+			<?php endforeach; ?>
 
 			<?php if ( 'administrator' !== $role ) : ?>
 				<p>
@@ -659,7 +664,7 @@ function fcc_admin_menu_screen() {
 				return;
 			}
 
-			var data = { order: [], all: [], visible: [], titles: {}, sub: {}, block: $form.find( 'input[name="block"]' ).is( ':checked' ) };
+			var data = { order: [], all: $form.find( '[data-fcc-menu-top]' ).data( 'fccNative' ) || [], visible: [], titles: {}, sub: {}, block: $form.find( 'input[name="block"]' ).is( ':checked' ) };
 
 			$form.find( '[data-fcc-menu-top] > li' ).each( function () {
 				var $li = $( this );
@@ -669,7 +674,6 @@ function fcc_admin_menu_screen() {
 				var title = $row.find( '.fcc-menu-title' ).val();
 
 				data.order.push( slug );
-				data.all.push( slug );
 
 				if ( $eye.is( ':checked' ) || $eye.is( ':disabled' ) ) {
 					data.visible.push( slug );
@@ -680,7 +684,7 @@ function fcc_admin_menu_screen() {
 				}
 
 				$li.children( '.fcc-menu-sub' ).each( function () {
-					var sub = { order: [], all: [], visible: [], titles: {} };
+					var sub = { order: [], all: $( this ).data( 'fccNative' ) || [], visible: [], titles: {} };
 
 					$( this ).children( 'li' ).each( function () {
 						var sslug = String( $( this ).data( 'slug' ) );
@@ -688,7 +692,6 @@ function fcc_admin_menu_screen() {
 						var stitle = $srow.find( '.fcc-menu-title' ).val();
 
 						sub.order.push( sslug );
-						sub.all.push( sslug );
 
 						if ( $srow.find( '.fcc-menu-eye input' ).is( ':checked' ) ) {
 							sub.visible.push( sslug );
@@ -704,8 +707,13 @@ function fcc_admin_menu_screen() {
 			} );
 
 			$form.find( '[data-fcc-menu-data]' ).val( window.btoa( unescape( encodeURIComponent( JSON.stringify( data ) ) ) ) );
-			$form.find( '[data-fcc-menu-top] [name]' ).prop( 'disabled', true );
-			$form.find( 'input[name="block"]' ).prop( 'disabled', true );
+			$form.find( '[name]' ).not( '[name="action"], [name="rol"], [name="_wpnonce"], [name="_wp_http_referer"], [data-fcc-menu-data]' ).prop( 'disabled', true );
+		} );
+		// Al volver con «Atrás», los campos desactivados al enviar se quedarían así.
+		window.addEventListener( 'pageshow', function ( e ) {
+			if ( e.persisted ) {
+				window.location.reload();
+			}
 		} );
 		$( '.fcc-menu-toggle' ).on( 'click', function () {
 			var $ul = $( this ).closest( 'li' ).children( '.fcc-menu-sub' );

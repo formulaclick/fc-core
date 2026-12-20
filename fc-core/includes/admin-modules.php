@@ -74,7 +74,7 @@ function fcc_modules_render() {
 	// Quien ve FC Core pero ninguna área (solo registros) ve solo la franja de estado.
 	if ( ! current_user_can( 'fcc_areas_any' ) ) {
 		fcc_admin_header( __( 'FC Core', 'fc-core' ) );
-		fcc_status_strip();
+		fcc_status_strip( true );
 		fcc_admin_footer();
 		return;
 	}
@@ -145,6 +145,7 @@ function fcc_modules_catalog_render() {
 	fcc_status_strip();
 	?>
 	<div class="fcc-cat">
+		<div class="fcc-side-col">
 		<nav class="fcc-side" aria-label="<?php esc_attr_e( 'Áreas de módulos', 'fc-core' ); ?>">
 			<label class="screen-reader-text" for="fcc-search"><?php esc_html_e( 'Buscar módulos', 'fc-core' ); ?></label>
 			<input type="search" id="fcc-search" class="fcc-search" placeholder="<?php esc_attr_e( 'Buscar módulos…', 'fc-core' ); ?>">
@@ -171,6 +172,12 @@ function fcc_modules_catalog_render() {
 				</p>
 			<?php endforeach; ?>
 		</nav>
+		<?php
+		if ( function_exists( 'fcc_license_tile' ) ) {
+			fcc_license_tile();
+		}
+		?>
+		</div>
 
 		<form action="options.php" method="post" class="fcc-catalog" data-fcc-catalog data-fcc-config="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
 			<?php settings_fields( fcc_settings_page( 'modulos' ) ); ?>

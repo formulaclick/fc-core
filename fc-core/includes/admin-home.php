@@ -56,12 +56,14 @@ function fcc_dashboard_cards() {
 
 /**
  * Pinta la franja de estado.
+ *
+ * @param bool $with_license Con la tarjeta de actualizaciones de FC Core (en el catálogo va bajo la barra lateral).
  */
-function fcc_status_strip() {
+function fcc_status_strip( $with_license = false ) {
 	$cards = fcc_dashboard_cards();
 
 	ob_start();
-	if ( function_exists( 'fcc_license_tile' ) ) {
+	if ( $with_license && function_exists( 'fcc_license_tile' ) ) {
 		fcc_license_tile();
 	}
 	$license = trim( (string) ob_get_clean() );

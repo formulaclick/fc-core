@@ -183,12 +183,12 @@ function fcc_admin_menu_apply() {
 		$by_slug = array();
 
 		foreach ( $items as $pos => $item ) {
-			$by_slug[ (string) $item[2] ][] = $pos;
+			$by_slug[ fcc_admin_menu_key( $item[2] ) ][] = $pos;
 		}
 
 		// Nombres y ocultos se aplican en su sitio.
 		foreach ( $items as $pos => $item ) {
-			$slug = (string) $item[2];
+			$slug = fcc_admin_menu_key( $item[2] );
 
 			if ( isset( $titles[ $slug ] ) && '' !== $titles[ $slug ] ) {
 				$items[ $pos ][0] = fcc_admin_menu_retitle( $item[0], $titles[ $slug ] );
@@ -226,6 +226,20 @@ function fcc_admin_menu_apply() {
 
 		$submenu[ $parent ] = $out; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- así es como se cambia el menú.
 	}
+}
+
+/**
+ * Clave estable de un elemento del submenú. «Personalizar» lleva en su enlace
+ * la pantalla desde la que se abre (customize.php?return=...), así que cambia
+ * en cada página: se guarda solo como customize.php.
+ *
+ * @param string $slug Enlace del elemento.
+ * @return string
+ */
+function fcc_admin_menu_key( $slug ) {
+	$slug = (string) $slug;
+
+	return 0 === strpos( $slug, 'customize.php' ) ? 'customize.php' : $slug;
 }
 
 /**
@@ -504,6 +518,7 @@ function fcc_admin_menu_screen() {
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-fcc-menu-form>
 			<input type="hidden" name="action" value="fcc_admin_menu_save">
 			<input type="hidden" name="rol" value="<?php echo esc_attr( $role ); ?>">
+			<input type="hidden" name="fcc_menu" value="" data-fcc-menu-data>
 			<?php wp_nonce_field( 'fcc_admin_menu_save' ); ?>
 
 			<p class="fcc-muted"><?php esc_html_e( 'Arrastra para ordenar, cambia los nombres y desmarca el ojo para ocultar. Abre cada elemento para ver su submenú. Los elementos en gris son de pantallas que este rol no puede abrir de todos modos.', 'fc-core' ); ?></p>
@@ -523,7 +538,7 @@ function fcc_admin_menu_screen() {
 					$sub_slugs = array();
 
 					foreach ( $items as $s ) {
-						$sub_slugs[ (string) $s[2] ] = $s;
+						$sub_slugs[ fcc_admin_menu_key( $s[2] ) ] = $s;
 					}
 
 					$sub_order = fcc_admin_menu_merge_order( array_keys( $sub_slugs ), array_values( array_intersect( isset( $sub['order'] ) ? (array) $sub['order'] : array(), array_keys( $sub_slugs ) ) ) );
@@ -633,6 +648,65 @@ function fcc_admin_menu_screen() {
 		var opts = { handle: '.fcc-menu-handle', axis: 'y', tolerance: 'pointer', placeholder: 'ui-sortable-placeholder' };
 		$( '[data-fcc-menu-top]' ).sortable( $.extend( { items: '> li' }, opts ) );
 		$( '.fcc-menu-sub' ).sortable( $.extend( { items: '> li' }, opts ) );
+		// Todo el menú viaja en un solo campo: con cientos de campos sueltos (y con
+		// nombres como edit.php?post_type=page) algunos cortafuegos del hosting
+		// recortan el envío y se guardaba vacío.
+		$( '[data-fcc-menu-form]' ).on( 'submit', function ( e ) {
+			var $form = $( this );
+			var submitter = e.originalEvent && e.originalEvent.submitter;
+
+			if ( submitter && 'reset' === submitter.name ) {
+				return;
+			}
+
+			var data = { order: [], all: [], visible: [], titles: {}, sub: {}, block: $form.find( 'input[name="block"]' ).is( ':checked' ) };
+
+			$form.find( '[data-fcc-menu-top] > li' ).each( function () {
+				var $li = $( this );
+				var slug = String( $li.data( 'slug' ) );
+				var $row = $li.children( '.fcc-menu-row' );
+				var $eye = $row.find( '.fcc-menu-eye input' );
+				var title = $row.find( '.fcc-menu-title' ).val();
+
+				data.order.push( slug );
+				data.all.push( slug );
+
+				if ( $eye.is( ':checked' ) || $eye.is( ':disabled' ) ) {
+					data.visible.push( slug );
+				}
+
+				if ( title ) {
+					data.titles[ slug ] = title;
+				}
+
+				$li.children( '.fcc-menu-sub' ).each( function () {
+					var sub = { order: [], all: [], visible: [], titles: {} };
+
+					$( this ).children( 'li' ).each( function () {
+						var sslug = String( $( this ).data( 'slug' ) );
+						var $srow = $( this ).children( '.fcc-menu-row' );
+						var stitle = $srow.find( '.fcc-menu-title' ).val();
+
+						sub.order.push( sslug );
+						sub.all.push( sslug );
+
+						if ( $srow.find( '.fcc-menu-eye input' ).is( ':checked' ) ) {
+							sub.visible.push( sslug );
+						}
+
+						if ( stitle ) {
+							sub.titles[ sslug ] = stitle;
+						}
+					} );
+
+					data.sub[ slug ] = sub;
+				} );
+			} );
+
+			$form.find( '[data-fcc-menu-data]' ).val( window.btoa( unescape( encodeURIComponent( JSON.stringify( data ) ) ) ) );
+			$form.find( '[data-fcc-menu-top] [name]' ).prop( 'disabled', true );
+			$form.find( 'input[name="block"]' ).prop( 'disabled', true );
+		} );
 		$( '.fcc-menu-toggle' ).on( 'click', function () {
 			var $ul = $( this ).closest( 'li' ).children( '.fcc-menu-sub' );
 			var open = $ul.prop( 'hidden' );
@@ -670,13 +744,35 @@ function fcc_admin_menu_save() {
 			return array_values( array_filter( array_map( 'sanitize_text_field', (array) $values ), 'strlen' ) );
 		};
 
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- se limpia en $clean y abajo.
-		$order   = $clean( isset( $_POST['order'] ) ? wp_unslash( $_POST['order'] ) : array() );
-		$every   = $clean( isset( $_POST['all'] ) ? wp_unslash( $_POST['all'] ) : array() );
-		$visible = $clean( isset( $_POST['visible'] ) ? wp_unslash( $_POST['visible'] ) : array() );
-		$titles  = isset( $_POST['titles'] ) && is_array( $_POST['titles'] ) ? wp_unslash( $_POST['titles'] ) : array();
-		$subs    = isset( $_POST['sub'] ) && is_array( $_POST['sub'] ) ? wp_unslash( $_POST['sub'] ) : array();
-		// phpcs:enable
+		// El editor manda todo en un solo campo (JSON en base64); sin JavaScript llegan los campos sueltos.
+		$data = array();
+
+		if ( ! empty( $_POST['fcc_menu'] ) ) {
+			$raw  = base64_decode( sanitize_text_field( wp_unslash( $_POST['fcc_menu'] ) ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- transporte del formulario, no código.
+			$data = false !== $raw ? json_decode( $raw, true ) : null;
+
+			if ( ! is_array( $data ) ) {
+				wp_die( esc_html__( 'El menú no ha llegado bien al servidor. Recarga la página y vuelve a guardar.', 'fc-core' ), 400 );
+			}
+		} else {
+			// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- se limpia en $clean y abajo.
+			foreach ( array( 'order', 'all', 'visible', 'titles', 'sub' ) as $field ) {
+				$data[ $field ] = isset( $_POST[ $field ] ) ? wp_unslash( $_POST[ $field ] ) : array();
+			}
+			$data['block'] = ! empty( $_POST['block'] );
+			// phpcs:enable
+		}
+
+		$order   = $clean( isset( $data['order'] ) ? $data['order'] : array() );
+		$every   = $clean( isset( $data['all'] ) ? $data['all'] : array() );
+		$visible = $clean( isset( $data['visible'] ) ? $data['visible'] : array() );
+		$titles  = isset( $data['titles'] ) && is_array( $data['titles'] ) ? $data['titles'] : array();
+		$subs    = isset( $data['sub'] ) && is_array( $data['sub'] ) ? $data['sub'] : array();
+
+		// Sin la lista de elementos no se sabe qué se ocultó: mejor no guardar que guardar vacío.
+		if ( ! $every ) {
+			wp_die( esc_html__( 'El menú no ha llegado completo al servidor, así que no se ha guardado nada. Recarga la página y vuelve a intentarlo.', 'fc-core' ), 400 );
+		}
 
 		$hidden = array_values( array_diff( $every, $visible ) );
 
@@ -691,7 +787,7 @@ function fcc_admin_menu_save() {
 			'hidden' => $hidden,
 			'titles' => array(),
 			'sub'    => array(),
-			'block'  => 'administrator' !== $role && ! empty( $_POST['block'] ),
+			'block'  => 'administrator' !== $role && ! empty( $data['block'] ),
 		);
 
 		foreach ( $titles as $slug => $title ) {

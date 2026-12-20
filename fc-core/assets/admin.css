@@ -50,7 +50,7 @@
 .fcc-feed li:first-child{border-top:0}
 .fcc-feed-time{color:var(--fcc-muted);white-space:nowrap}
 
-/* Catálogo: barra lateral con áreas y grupos, y tarjetas con ilustración. */
+/* Catálogo: barra lateral con áreas, y tarjetas con ilustración. */
 .fcc-cat{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:start;margin-top:14px}
 @media (max-width:960px){.fcc-cat{grid-template-columns:minmax(0,1fr)}}
 .fcc-side{position:sticky;top:46px;background:#fff;border:1px solid var(--fcc-line);border-radius:8px;padding:12px 0 14px;max-height:calc(100vh - 70px);overflow:auto}

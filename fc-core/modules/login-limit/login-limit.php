@@ -432,7 +432,7 @@ function fcc_login_limit_render() {
  * Desbloquea una IP o todas.
  */
 function fcc_login_limit_unlock() {
-	if ( ! current_user_can( fcc_section_capability( 'registro-accesos' ) ) && ! current_user_can( fcc_section_capability( 'seguridad' ) ) ) {
+	if ( ! current_user_can( fcc_section_capability( 'registro-accesos' ) ) && ! current_user_can( fcc_section_capability( 'acceso' ) ) ) {
 		wp_die( esc_html__( 'No tienes permiso para hacer esto.', 'fc-core' ), 403 );
 	}
 

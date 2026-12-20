@@ -94,32 +94,23 @@ function fcc_modules_render() {
 }
 
 /**
- * Catálogo: a la izquierda las áreas y sus grupos (con buscador); a la derecha
+ * Catálogo: a la izquierda las áreas (con buscador); a la derecha
  * las tarjetas, cada una con su ilustración y su interruptor. El interruptor
  * guarda al momento (AJAX); sin JavaScript, la barra «Guardar cambios» lo hace.
  */
 function fcc_modules_catalog_render() {
-	$areas  = fcc_modules_visible_areas();
-	$groups = fcc_module_groups();
-	$theme  = fcc_settings_theme_tabs();
-	$total  = 0;
-	$on     = 0;
-	$warn   = 0;
-	$tree   = array();
+	$areas = fcc_modules_visible_areas();
+	$theme = fcc_settings_theme_tabs();
+	$total = 0;
+	$on    = 0;
+	$warn  = 0;
 
 	foreach ( $areas as $area => $data ) {
-		$by_group = array_fill_keys( array_keys( $groups ), array() ) + array( '' => array() );
-
 		foreach ( $data['modules'] as $key => $module ) {
 			++$total;
 			$on   += fcc_module_counts_on( $key ) ? 1 : 0;
 			$warn += fcc_module_alerts( $key ) ? 1 : 0;
-
-			$group                      = isset( $module['group'], $groups[ $module['group'] ] ) ? $module['group'] : '';
-			$by_group[ $group ][ $key ] = $module;
 		}
-
-		$tree[ $area ] = array_filter( $by_group );
 	}
 
 	$count = sprintf(
@@ -165,7 +156,7 @@ function fcc_modules_catalog_render() {
 			</ul>
 			<?php foreach ( $areas as $area => $data ) : ?>
 				<?php
-				if ( ! $tree[ $area ] && ! ( 'web' === $area && $theme ) ) {
+				if ( ! $data['modules'] && ! ( 'web' === $area && $theme ) ) {
 					continue;
 				}
 				$area_on = count( array_filter( array_keys( $data['modules'] ), 'fcc_module_counts_on' ) );
@@ -178,13 +169,6 @@ function fcc_modules_catalog_render() {
 						<?php endif; ?>
 					</a>
 				</p>
-				<?php if ( count( $tree[ $area ] ) > 1 ) : ?>
-					<ul class="fcc-nav fcc-nav-sub">
-						<?php foreach ( $tree[ $area ] as $group => $modules ) : ?>
-							<li><a href="#grupo-<?php echo esc_attr( $area . '-' . ( '' === $group ? 'otros' : $group ) ); ?>" class="fcc-nav-link" data-filter="<?php echo esc_attr( $area . '/' . ( '' === $group ? 'otros' : $group ) ); ?>"><?php echo esc_html( '' === $group ? __( 'Otros', 'fc-core' ) : $groups[ $group ] ); ?></a></li>
-						<?php endforeach; ?>
-					</ul>
-				<?php endif; ?>
 			<?php endforeach; ?>
 		</nav>
 
@@ -197,26 +181,21 @@ function fcc_modules_catalog_render() {
 				<?php
 				$extra = 'web' === $area ? $theme : array();
 
-				if ( ! $tree[ $area ] && ! $extra ) {
+				if ( ! $data['modules'] && ! $extra ) {
 					continue;
 				}
 				?>
 				<section class="fcc-area" id="area-<?php echo esc_attr( $area ); ?>" data-area="<?php echo esc_attr( $area ); ?>">
 					<h2><?php echo esc_html( $data['label'] ); ?></h2>
-					<?php foreach ( $tree[ $area ] as $group => $modules ) : ?>
-						<div class="fcc-group" data-group="<?php echo esc_attr( $area . '/' . ( '' === $group ? 'otros' : $group ) ); ?>">
-							<?php if ( count( $tree[ $area ] ) > 1 ) : ?>
-								<h3><?php echo esc_html( '' === $group ? __( 'Otros', 'fc-core' ) : $groups[ $group ] ); ?></h3>
-							<?php endif; ?>
-							<div class="fcc-grid">
-								<?php
-								foreach ( $modules as $key => $module ) {
-									fcc_module_card( $key, $module, $area, $area . '/' . ( '' === $group ? 'otros' : $group ) );
-								}
-								?>
-							</div>
+					<?php if ( $data['modules'] ) : ?>
+						<div class="fcc-grid">
+							<?php
+							foreach ( $data['modules'] as $key => $module ) {
+								fcc_module_card( $key, $module, $area, $area );
+							}
+							?>
 						</div>
-					<?php endforeach; ?>
+					<?php endif; ?>
 					<?php if ( $extra ) : ?>
 						<div class="fcc-group" data-group="web/tema">
 							<h3><?php esc_html_e( 'Ajustes del tema', 'fc-core' ); ?></h3>

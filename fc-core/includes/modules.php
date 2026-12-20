@@ -14,58 +14,24 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Áreas de módulos (antes, categorías). Ordenan el catálogo de FC Core >
- * Módulos y son la unidad de los permisos por rol.
+ * Áreas de módulos (antes, categorías), de un solo nivel. Ordenan el catálogo
+ * de FC Core > Módulos.
  *
  * @return array Clave => nombre, en el orden del catálogo.
  */
 function fcc_module_categories() {
 	return array(
 		'web'          => __( 'Web', 'fc-core' ),
+		'acceso'       => __( 'Acceso', 'fc-core' ),
 		'seguridad'    => __( 'Seguridad', 'fc-core' ),
-		'emails'       => __( 'Emails', 'fc-core' ),
+		'usuarios'     => __( 'Usuarios', 'fc-core' ),
 		'escritorio'   => __( 'Escritorio', 'fc-core' ),
 		'contenido'    => __( 'Contenido', 'fc-core' ),
 		'medios'       => __( 'Medios', 'fc-core' ),
+		'emails'       => __( 'Emails', 'fc-core' ),
+		'wordpress'    => __( 'WordPress', 'fc-core' ),
 		'herramientas' => __( 'Herramientas', 'fc-core' ),
 	);
-}
-
-/**
- * Grupos de módulos dentro de un área, en el orden en que se muestran. Un
- * módulo sin grupo va al final del área.
- *
- * @return array Clave => nombre.
- */
-function fcc_module_groups() {
-	return array(
-		'entrada'    => __( 'Entrada a la web', 'fc-core' ),
-		'proteccion' => __( 'Protección de la instalación', 'fc-core' ),
-		'registros'  => __( 'Registros', 'fc-core' ),
-		'acceso'    => __( 'Pantalla de acceso', 'fc-core' ),
-		'cliente'   => __( 'Escritorio del cliente', 'fc-core' ),
-		'usuarios'  => __( 'Usuarios', 'fc-core' ),
-		'edicion'   => __( 'Edición de contenido', 'fc-core' ),
-		'wordpress' => __( 'Actualizaciones y extras de WordPress', 'fc-core' ),
-	);
-}
-
-/**
- * Módulos de una categoría repartidos por grupos, en el orden de los grupos.
- *
- * @param string $category Categoría.
- * @return array Clave del grupo ('' sin grupo) => módulos.
- */
-function fcc_category_groups( $category ) {
-	$out = array_fill_keys( array_keys( fcc_module_groups() ), array() );
-
-	foreach ( fcc_category_modules( $category ) as $key => $module ) {
-		$group = isset( $module['group'] ) && isset( $out[ $module['group'] ] ) ? $module['group'] : '';
-
-		$out[ $group ][ $key ] = $module;
-	}
-
-	return array_filter( $out );
 }
 
 /**
@@ -75,7 +41,6 @@ function fcc_category_groups( $category ) {
  * - label, description: lo que se ve en su tarjeta del catálogo y en su ficha.
  * - file: archivo principal.
  * - category: área, clave de fcc_module_categories().
- * - group: clave de fcc_module_groups(); agrupa los módulos dentro de su área.
  * - snippet: funciones, clases o constantes del snippet de WPCode al que sustituye.
  *   Si alguna existe, el módulo no se carga y se avisa para desactivar el snippet.
  * - always: siempre cargado; su tarjeta no tiene interruptor (se maneja desde
@@ -113,7 +78,6 @@ function fcc_modules() {
 			'art'         => array( 'shield', 'shield' ),
 			'file'        => $dir . 'hardening/hardening.php',
 			'category'    => 'seguridad',
-			'group'       => 'proteccion',
 			'snippet'     => array( 'fc_hardening_asset_version' ),
 		),
 		'login-url'        => array(
@@ -128,8 +92,7 @@ function fcc_modules() {
 			),
 			'art'         => array( 'login', 'admin-links' ),
 			'file'        => $dir . 'login-url/login-url.php',
-			'category'    => 'seguridad',
-			'group'       => 'entrada',
+			'category'    => 'acceso',
 			'snippet'     => array( 'fc_login_slug' ),
 			'status'      => 'fcc_login_url_status',
 		),
@@ -146,8 +109,7 @@ function fcc_modules() {
 			),
 			'art'         => array( 'login', 'smartphone' ),
 			'file'        => $dir . 'two-factor/two-factor.php',
-			'category'    => 'seguridad',
-			'group'       => 'entrada',
+			'category'    => 'acceso',
 		),
 		'login-session'    => array(
 			'label'       => __( 'Sesión de un año con «Recuérdame»', 'fc-core' ),
@@ -159,8 +121,7 @@ function fcc_modules() {
 			),
 			'art'         => array( 'login', 'clock' ),
 			'file'        => $dir . 'login-session/login-session.php',
-			'category'    => 'seguridad',
-			'group'       => 'entrada',
+			'category'    => 'acceso',
 		),
 		'login-limit'      => array(
 			'label'       => __( 'Límite de intentos de acceso', 'fc-core' ),
@@ -175,8 +136,7 @@ function fcc_modules() {
 			),
 			'art'         => array( 'login', 'lock' ),
 			'file'        => $dir . 'login-limit/login-limit.php',
-			'category'    => 'seguridad',
-			'group'       => 'entrada',
+			'category'    => 'acceso',
 			'status'      => 'fcc_login_limit_status',
 			'alert'       => 'fcc_login_limit_alert',
 		),
@@ -186,7 +146,6 @@ function fcc_modules() {
 			'art'         => array( 'admin', 'editor-code' ),
 			'file'        => $dir . 'protection/protection.php',
 			'category'    => 'seguridad',
-			'group'       => 'proteccion',
 		),
 		'security-headers' => array(
 			'label'       => __( 'Cabeceras de seguridad', 'fc-core' ),
@@ -201,7 +160,6 @@ function fcc_modules() {
 			'art'         => array( 'browser', 'shield-alt' ),
 			'file'        => $dir . 'protection/protection.php',
 			'category'    => 'seguridad',
-			'group'       => 'proteccion',
 		),
 		'block-files'      => array(
 			'label'       => __( 'Archivos sensibles bloqueados', 'fc-core' ),
@@ -215,7 +173,6 @@ function fcc_modules() {
 			'art'         => array( 'shield', 'media-text' ),
 			'file'        => $dir . 'protection/protection.php',
 			'category'    => 'seguridad',
-			'group'       => 'proteccion',
 			'status'      => 'fcc_htaccess_status',
 			'alert'       => 'fcc_htaccess_alert',
 		),
@@ -230,7 +187,6 @@ function fcc_modules() {
 			'art'         => array( 'media', 'dismiss' ),
 			'file'        => $dir . 'protection/protection.php',
 			'category'    => 'seguridad',
-			'group'       => 'proteccion',
 			'status'      => 'fcc_htaccess_status',
 			'alert'       => 'fcc_htaccess_alert',
 		),
@@ -248,8 +204,7 @@ function fcc_modules() {
 			),
 			'art'         => array( 'list', 'list-view' ),
 			'file'        => $dir . 'activity-log/activity-log.php',
-			'category'    => 'seguridad',
-			'group'       => 'registros',
+			'category'    => 'usuarios',
 			'status'      => 'fcc_activity_status',
 		),
 		// Escritorio.
@@ -259,7 +214,6 @@ function fcc_modules() {
 			'art'         => array( 'admin', 'editor-insertmore' ),
 			'file'        => $dir . 'admin-branding/admin-branding.php',
 			'category'    => 'escritorio',
-			'group'       => 'cliente',
 		),
 		'hide-wp-logo'     => array(
 			'label'       => __( 'Quitar el logo de WordPress de la barra', 'fc-core' ),
@@ -267,7 +221,6 @@ function fcc_modules() {
 			'art'         => array( 'admin', 'wordpress' ),
 			'file'        => $dir . 'admin-branding/admin-branding.php',
 			'category'    => 'escritorio',
-			'group'       => 'cliente',
 		),
 		'hide-wp-news'     => array(
 			'label'       => __( 'Quitar las noticias de WordPress del escritorio', 'fc-core' ),
@@ -275,15 +228,13 @@ function fcc_modules() {
 			'art'         => array( 'admin', 'megaphone' ),
 			'file'        => $dir . 'admin-branding/admin-branding.php',
 			'category'    => 'escritorio',
-			'group'       => 'cliente',
 		),
 		'login-design'     => array(
 			'label'       => __( 'Pantalla de acceso con el diseño de Formula Click', 'fc-core' ),
 			'description' => __( 'La pantalla de acceso deja de parecer de WordPress: el formulario con el nombre de la web y, a un lado, un panel con textura y el aviso discreto de que Formula Click lleva el mantenimiento técnico.', 'fc-core' ),
 			'art'         => array( 'login', 'art' ),
 			'file'        => $dir . 'login-screen/login-screen.php',
-			'category'    => 'escritorio',
-			'group'       => 'acceso',
+			'category'    => 'acceso',
 			'details'     => array(
 				__( 'En el ordenador, la pantalla se parte en dos: a la derecha, el nombre de la web (con su icono si está encendido «Icono de la web en la pantalla de acceso»), el título «Accede a tu web» y el formulario; a la izquierda, un panel claro con textura y el nombre de la web en grande (con su icono si está encendido «Icono de la web en la pantalla de acceso») y, abajo, «Sitio web mantenido por» y el logo de Formula Click (enlazado a formulaclick.com). Cada mitad ocupa el 50 %.', 'fc-core' ),
 				__( 'En el móvil, el aviso de mantenimiento va al pie.', 'fc-core' ),
@@ -296,16 +247,14 @@ function fcc_modules() {
 			'description' => __( 'En la pantalla de acceso sale el icono de la web (o su logo), enlazado a la web.', 'fc-core' ),
 			'art'         => array( 'login', 'format-image' ),
 			'file'        => $dir . 'login-screen/login-screen.php',
-			'category'    => 'escritorio',
-			'group'       => 'acceso',
+			'category'    => 'acceso',
 		),
 		'login-language'   => array(
 			'label'       => __( 'Quitar el selector de idioma de la pantalla de acceso', 'fc-core' ),
 			'description' => __( 'Quita el desplegable de idioma que sale debajo del formulario de wp-login.', 'fc-core' ),
 			'art'         => array( 'login', 'translation' ),
 			'file'        => $dir . 'login-screen/login-screen.php',
-			'category'    => 'escritorio',
-			'group'       => 'acceso',
+			'category'    => 'acceso',
 		),
 		'hide-updates'     => array(
 			'label'       => __( 'Actualizaciones solo para Formula Click', 'fc-core' ),
@@ -318,8 +267,7 @@ function fcc_modules() {
 			),
 			'art'         => array( 'admin', 'update' ),
 			'file'        => $dir . 'hide-updates/hide-updates.php',
-			'category'    => 'escritorio',
-			'group'       => 'wordpress',
+			'category'    => 'wordpress',
 			'snippet'     => array( 'FC_HideUpdates_WPCode' ),
 		),
 		'duplicate'        => array(
@@ -332,8 +280,7 @@ function fcc_modules() {
 			),
 			'art'         => array( 'list', 'admin-page' ),
 			'file'        => $dir . 'duplicate/duplicate.php',
-			'category'    => 'escritorio',
-			'group'       => 'edicion',
+			'category'    => 'contenido',
 			'snippet'     => array( 'fc_duplicate_post_link' ),
 		),
 		'classic-editor'   => array(
@@ -347,8 +294,7 @@ function fcc_modules() {
 			),
 			'art'         => array( 'doc', 'edit' ),
 			'file'        => $dir . 'classic-editor/classic-editor.php',
-			'category'    => 'escritorio',
-			'group'       => 'edicion',
+			'category'    => 'contenido',
 			'settings'    => 'editor-clasico',
 			'status'      => 'fcc_classic_editor_status',
 			'alert'       => 'fcc_classic_editor_alert',
@@ -365,8 +311,7 @@ function fcc_modules() {
 			),
 			'art'         => array( 'list', 'sort' ),
 			'file'        => $dir . 'post-order/post-order.php',
-			'category'    => 'escritorio',
-			'group'       => 'edicion',
+			'category'    => 'contenido',
 			'settings'    => 'orden',
 			'status'      => 'fcc_post_order_status',
 			'alert'       => 'fcc_post_order_alert',
@@ -383,8 +328,7 @@ function fcc_modules() {
 			),
 			'art'         => array( 'admin', 'admin-users' ),
 			'file'        => $dir . 'users/users.php',
-			'category'    => 'escritorio',
-			'group'       => 'usuarios',
+			'category'    => 'usuarios',
 		),
 		'last-login'       => array(
 			'label'       => __( 'Último acceso en la lista de usuarios', 'fc-core' ),
@@ -396,8 +340,7 @@ function fcc_modules() {
 			),
 			'art'         => array( 'list', 'clock' ),
 			'file'        => $dir . 'users/users.php',
-			'category'    => 'escritorio',
-			'group'       => 'usuarios',
+			'category'    => 'usuarios',
 		),
 		'hide-admin-bar'   => array(
 			'label'       => __( 'Quitar la barra de administración en la web', 'fc-core' ),
@@ -405,7 +348,6 @@ function fcc_modules() {
 			'art'         => array( 'browser', 'hidden' ),
 			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
 			'category'    => 'escritorio',
-			'group'       => 'cliente',
 		),
 		'admin-menu'       => array(
 			'label'       => __( 'Menú del escritorio por rol', 'fc-core' ),
@@ -420,7 +362,6 @@ function fcc_modules() {
 			'art'         => array( 'admin', 'menu-alt' ),
 			'file'        => $dir . 'admin-menu/admin-menu.php',
 			'category'    => 'escritorio',
-			'group'       => 'cliente',
 			'screen'      => 'fcc_admin_menu_screen',
 			'status'      => 'fcc_admin_menu_status',
 			'alert'       => 'fcc_admin_menu_alert',
@@ -436,31 +377,27 @@ function fcc_modules() {
 			'art'         => array( 'admin', 'bell' ),
 			'file'        => $dir . 'notices/notices.php',
 			'category'    => 'escritorio',
-			'group'       => 'cliente',
 		),
 		'no-font-library'  => array(
 			'label'       => __( 'Quitar la librería de fuentes del editor', 'fc-core' ),
 			'description' => __( 'El editor de bloques no deja instalar fuentes: las fuentes las pone el tema.', 'fc-core' ),
 			'art'         => array( 'doc', 'editor-textcolor' ),
 			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
-			'category'    => 'escritorio',
-			'group'       => 'wordpress',
+			'category'    => 'contenido',
 		),
 		'no-bundled-themes' => array(
 			'label'       => __( 'No instalar los temas nuevos de WordPress al actualizar', 'fc-core' ),
 			'description' => __( 'Al actualizar WordPress no se añaden sus temas por defecto (Twenty…).', 'fc-core' ),
 			'art'         => array( 'admin', 'admin-appearance' ),
 			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
-			'category'    => 'escritorio',
-			'group'       => 'wordpress',
+			'category'    => 'wordpress',
 		),
 		'no-link-manager'  => array(
 			'label'       => __( 'Quitar el gestor de enlaces', 'fc-core' ),
 			'description' => __( 'Quita el menú «Enlaces» del escritorio, el gestor de enlaces antiguo de WordPress.', 'fc-core' ),
 			'art'         => array( 'admin', 'admin-links' ),
 			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
-			'category'    => 'escritorio',
-			'group'       => 'wordpress',
+			'category'    => 'wordpress',
 		),
 		// Contenido.
 		'maintenance'      => array(

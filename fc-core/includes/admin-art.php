@@ -19,11 +19,14 @@ defined( 'ABSPATH' ) || exit;
 function fcc_art_area_defaults() {
 	return array(
 		'web'          => array( 'browser', 'admin-site-alt3' ),
+		'acceso'       => array( 'login', 'lock' ),
 		'seguridad'    => array( 'shield', 'shield' ),
-		'emails'       => array( 'email', 'email-alt' ),
+		'usuarios'     => array( 'admin', 'admin-users' ),
 		'escritorio'   => array( 'admin', 'dashboard' ),
 		'contenido'    => array( 'list', 'admin-post' ),
 		'medios'       => array( 'media', 'format-image' ),
+		'emails'       => array( 'email', 'email-alt' ),
+		'wordpress'    => array( 'admin', 'wordpress' ),
 		'herramientas' => array( 'chart', 'performance' ),
 	);
 }

@@ -1,4 +1,4 @@
-/* FC Core: catálogo de módulos. Barra lateral con áreas y grupos, buscador e interruptores que guardan al momento. */
+/* FC Core: catálogo de módulos. Barra lateral con áreas, buscador e interruptores que guardan al momento. */
 ( function () {
 	'use strict';
 

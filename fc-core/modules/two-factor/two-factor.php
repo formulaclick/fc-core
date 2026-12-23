@@ -208,6 +208,37 @@ function fcc_2fa_disable( $user_id ) {
  */
 
 /**
+ * Recuerda la sesión abierta en esta petición.
+ *
+ * @param string $cookie     Cookie.
+ * @param int    $expire     Caducidad de la cookie.
+ * @param int    $expiration Caducidad de la sesión.
+ * @param int    $user_id    Usuario.
+ * @param string $scheme     Tipo de cookie.
+ * @param string $token      Sesión.
+ */
+function fcc_2fa_session_opened( $cookie, $expire, $expiration, $user_id, $scheme, $token ) {
+	fcc_2fa_session_token( (int) $user_id, (string) $token );
+}
+
+/**
+ * Guarda o devuelve la sesión abierta en esta petición para un usuario.
+ *
+ * @param int    $user_id Usuario.
+ * @param string $token   Sesión ('' para consultar).
+ * @return string
+ */
+function fcc_2fa_session_token( $user_id, $token = '' ) {
+	static $tokens = array();
+
+	if ( '' !== $token ) {
+		$tokens[ $user_id ] = $token;
+	}
+
+	return isset( $tokens[ $user_id ] ) ? $tokens[ $user_id ] : '';
+}
+
+/**
  * Tras la contraseña: si el usuario tiene 2FA, se cierra la sesión recién
  * abierta y se pide el código.
  *
@@ -221,7 +252,13 @@ function fcc_2fa_after_password( $user_login, $user ) {
 		return;
 	}
 
-	// Sin cookies de sesión hasta que pase el segundo paso.
+	// Sin sesión hasta que pase el segundo paso: se anula la recién abierta y se borran sus cookies.
+	$session = fcc_2fa_session_token( $user->ID );
+
+	if ( '' !== $session ) {
+		WP_Session_Tokens::get_instance( $user->ID )->destroy( $session );
+	}
+
 	wp_clear_auth_cookie();
 
 	$token = wp_generate_password( 40, false, false );
@@ -461,6 +498,7 @@ function fcc_2fa_login_messages( $errors ) {
 	return $errors;
 }
 
+add_action( 'set_logged_in_cookie', 'fcc_2fa_session_opened', 10, 6 );
 add_action( 'wp_login', 'fcc_2fa_after_password', 1, 2 );
 add_action( 'login_form_fcc_2fa', 'fcc_2fa_handle_code' );
 add_filter( 'wp_login_errors', 'fcc_2fa_login_messages' );

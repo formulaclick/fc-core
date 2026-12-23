@@ -5,6 +5,8 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+- «Doble autenticación»: mejoras de seguridad en el segundo paso.
+
 - Las áreas de módulos son ahora de un solo nivel, sin grupos dentro: Web, Acceso, Seguridad, Usuarios, Escritorio,
   Contenido, Medios, Emails, WordPress y Herramientas. Lo de la pantalla de acceso y la entrada a la web pasa a
   «Acceso»; el registro de actividad, a «Usuarios»; duplicar, editor clásico, orden manual y librería de fuentes, a

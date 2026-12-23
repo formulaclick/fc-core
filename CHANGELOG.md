@@ -6,6 +6,17 @@ sección es el de su release en GitHub.
 ## [Sin publicar]
 
 - «Doble autenticación»: mejoras de seguridad en el segundo paso.
+- Módulo nuevo «Confirmar el email al registrarse» (Seguridad): quien se crea una cuenta no entra hasta confirmar su
+  email. Las cuentas sin confirmar se ven en Usuarios y se borran solas a los 7 días. No afecta a las que ya había, a las
+  que crea un administrador ni a las compras de WooCommerce en curso.
+- Módulo nuevo «Antibots en los registros» (Seguridad): campo trampa, 5 altas por hora desde la misma IP y sin emails
+  temporales, en WordPress y WooCommerce.
+- Módulo nuevo «Contraseñas seguras» (Seguridad): rechaza las débiles y las que salen en filtraciones conocidas.
+- Módulo nuevo «Doble autenticación obligatoria para administradores» (Acceso).
+- Módulo nuevo «Avisos de seguridad por email» (Seguridad): administrador nuevo, usuario que pasa a serlo y acceso de un
+  administrador desde una IP nueva.
+- «Endurecimiento básico» quita el nombre de usuario de las clases CSS de los comentarios y avisa si alguien que publica
+  lo tiene como nombre visible.
 
 - Las áreas de módulos son ahora de un solo nivel, sin grupos dentro: Web, Acceso, Seguridad, Usuarios, Escritorio,
   Contenido, Medios, Emails, WordPress y Herramientas. Lo de la pantalla de acceso y la entrada a la web pasa a

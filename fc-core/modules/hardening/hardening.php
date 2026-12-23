@@ -9,7 +9,8 @@
  * - Enlaces de la cabecera que sobran: RSD, wlwmanifest y shortlink.
  * - Nombres de usuario: los archivos de autor (/author/…, ?author=N) dan 404,
  *   /wp-json/wp/v2/users pide sesión, sin sitemap de usuarios, oEmbed y Rank
- *   Math no publican el autor.
+ *   Math no publican el autor y los comentarios no lo llevan en sus clases CSS. Avisa
+ *   si alguien que publica tiene como nombre visible su nombre de usuario.
  * - Acceso: el mismo error falle el usuario o la contraseña, y «He olvidado mi
  *   contraseña» responde igual exista o no el usuario.
  * - XML-RPC y pingbacks desactivados (los conectores van por la API REST).
@@ -147,6 +148,53 @@ function fcc_hardening_oembed_author( $data ) {
 }
 
 /**
+ * Los comentarios de usuarios llevan la clase CSS «comment-author-{usuario}»: fuera.
+ *
+ * @param string[] $classes Clases.
+ * @return string[]
+ */
+function fcc_hardening_comment_class( $classes ) {
+	return array_values(
+		array_filter(
+			(array) $classes,
+			function ( $name ) {
+				return 0 !== strpos( (string) $name, 'comment-author-' );
+			}
+		)
+	);
+}
+
+/**
+ * Aviso: usuarios que publican y tienen como nombre visible su nombre de usuario,
+ * que así sale en las entradas y los comentarios.
+ *
+ * @return string HTML.
+ */
+function fcc_hardening_alert() {
+	$users = get_users(
+		array(
+			'capability'  => 'edit_posts',
+			'number'      => 200,
+			'fields'      => array( 'ID', 'user_login', 'display_name' ),
+			'count_total' => false,
+		)
+	);
+	$links = array();
+
+	foreach ( $users as $user ) {
+		if ( 0 === strcasecmp( $user->display_name, $user->user_login ) ) {
+			$links[] = '<a href="' . esc_url( admin_url( 'user-edit.php?user_id=' . (int) $user->ID ) ) . '">' . esc_html( $user->user_login ) . '</a>';
+		}
+	}
+
+	if ( ! $links ) {
+		return '';
+	}
+
+	return esc_html__( 'El nombre visible de estos usuarios es su nombre de usuario, y así se publica. Cámbialo en su perfil («Alias» y «Mostrar este nombre públicamente»):', 'fc-core' ) . ' ' . implode( ', ', $links ) . '.';
+}
+
+/**
  * Mismo mensaje si falla el usuario, el email o la contraseña.
  *
  * @param WP_Error $errors Errores de la pantalla de acceso.
@@ -224,6 +272,7 @@ function fcc_hardening_init() {
 	add_filter( 'rest_pre_dispatch', 'fcc_hardening_rest_users', 10, 3 );
 	add_filter( 'wp_sitemaps_add_provider', 'fcc_hardening_sitemap_users', 10, 2 );
 	add_filter( 'oembed_response_data', 'fcc_hardening_oembed_author', 20 );
+	add_filter( 'comment_class', 'fcc_hardening_comment_class', 99 );
 	add_filter( 'rank_math/opengraph/slack_enhanced_data', '__return_empty_array' );
 
 	// Acceso.

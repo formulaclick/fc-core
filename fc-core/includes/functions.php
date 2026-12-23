@@ -166,6 +166,21 @@ function fcc_client_ip() {
 }
 
 /**
+ * IP para comparar o contar visitantes: en IPv6, la red (/64), porque cada equipo
+ * cambia de dirección dentro de ella; en IPv4, la propia IP.
+ *
+ * @param string $ip IP.
+ * @return string
+ */
+function fcc_ip_group( $ip ) {
+	if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
+		return (string) $ip;
+	}
+
+	return inet_ntop( substr( inet_pton( $ip ), 0, 8 ) . str_repeat( "\0", 8 ) ) . '/64';
+}
+
+/**
  * Desde dónde llega la petición: escritorio o web (''), API REST, cron o WP-CLI.
  *
  * @return string rest, cron, cli, ajax o ''.

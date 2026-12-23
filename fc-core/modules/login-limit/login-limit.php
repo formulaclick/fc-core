@@ -170,7 +170,8 @@ function fcc_login_limit_authenticate( $user ) {
  * @param WP_Error|null $error    Error del intento.
  */
 function fcc_login_limit_failed( $username, $error = null ) {
-	if ( is_wp_error( $error ) && in_array( 'fcc_login_locked', $error->get_error_codes(), true ) ) {
+	// Ni con la IP ya bloqueada ni si la contraseña era buena y solo falta confirmar el email.
+	if ( is_wp_error( $error ) && array_intersect( array( 'fcc_login_locked', 'fcc_email_unverified' ), $error->get_error_codes() ) ) {
 		return;
 	}
 

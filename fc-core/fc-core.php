@@ -50,5 +50,9 @@ function fcc_deactivate() {
 	wp_clear_scheduled_hook( 'fcc_activity_prune' );
 	wp_clear_scheduled_hook( 'fcc_mail_log_prune' );
 	wp_clear_scheduled_hook( 'fcc_license_daily' );
+
+	if ( function_exists( 'fcc_verify_release_all' ) ) {
+		fcc_verify_release_all();
+	}
 }
 register_deactivation_hook( __FILE__, 'fcc_deactivate' );

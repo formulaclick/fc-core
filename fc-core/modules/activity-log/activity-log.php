@@ -168,6 +168,7 @@ function fcc_activity_events() {
 				'user_role'     => __( 'Ha cambiado el rol de', 'fc-core' ),
 				'user_password' => __( 'Ha cambiado la contraseña de', 'fc-core' ),
 				'user_renamed'  => __( 'Ha cambiado el nombre de usuario', 'fc-core' ),
+				'user_verified' => __( 'Email confirmado de', 'fc-core' ),
 			),
 		),
 		'sistema'   => array(
@@ -996,3 +997,17 @@ function fcc_activity_user_renamed( $user_id, $old, $login ) {
 	fcc_activity_add( 'user_renamed', 'user', $user_id, $old . ' → ' . $login );
 }
 add_action( 'fcc_username_changed', 'fcc_activity_user_renamed', 10, 3 );
+
+/**
+ * Email confirmado (módulo «Confirmar el email al registrarse»).
+ *
+ * @param int $user_id Usuario.
+ */
+function fcc_activity_user_verified( $user_id ) {
+	$user = get_userdata( $user_id );
+
+	if ( $user ) {
+		fcc_activity_add( 'user_verified', 'user', $user->ID, $user->user_login, is_user_logged_in() ? null : $user );
+	}
+}
+add_action( 'fcc_email_verified', 'fcc_activity_user_verified' );

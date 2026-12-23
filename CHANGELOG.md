@@ -5,7 +5,6 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
-- «Doble autenticación»: mejoras de seguridad en el segundo paso.
 - Módulo nuevo «Confirmar el email al registrarse» (Seguridad): quien se crea una cuenta no entra hasta confirmar su
   email. Las cuentas sin confirmar se ven en Usuarios y se borran solas a los 7 días. No afecta a las que ya había, a las
   que crea un administrador ni a las compras de WooCommerce en curso.
@@ -41,6 +40,10 @@ sección es el de su release en GitHub.
   se elijan; el orden se usa también en la web salvo con «Solo en el escritorio».
 - Módulo nuevo «Avisos agrupados» (Escritorio): los avisos de WordPress y de los plugins en una caja plegable
   «Avisos (N)»; los errores y los mensajes de «guardado» quedan fuera.
+
+## [2.5.1] - 2026-12-23
+
+- «Doble autenticación»: mejoras de seguridad en el segundo paso. Actualización recomendada.
 
 ## [2.5.0] - 2026-12-11
 

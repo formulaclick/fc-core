@@ -1,13 +1,14 @@
 <?php
 /**
- * Menú de FC Core en el escritorio: Inicio, Módulos, Registros y Permisos.
+ * Menú de FC Core en el escritorio: Módulos (la portada, con la franja de
+ * estado encima del catálogo), Registros y Permisos.
  *
- * El menú tiene siempre esas cuatro entradas, más una por cada herramienta
+ * El menú tiene siempre esas tres entradas, más una por cada herramienta
  * encendida que tenga pantalla propia, justo después de Módulos (campo menu del módulo, como el
  * diagnóstico del hosting). El resto de funciones no
  * añaden entradas: son una tarjeta más en el catálogo de módulos (con su ficha), una
- * pestaña más en Registros (filtro fcc_log_tabs) o una cifra o un aviso más
- * en Inicio (filtros fcc_dashboard_cards y fcc_dashboard_alerts).
+ * pestaña más en Registros (filtro fcc_log_tabs) o una cifra más en la
+ * franja de estado (filtro fcc_dashboard_cards).
  *
  * @package FC_Core
  */
@@ -21,8 +22,7 @@ defined( 'ABSPATH' ) || exit;
  */
 function fcc_admin_pages() {
 	return array(
-		'inicio'    => FC_CORE_SETTINGS_SLUG,
-		'modulos'   => FC_CORE_SETTINGS_SLUG . '-modulos',
+		'modulos'   => FC_CORE_SETTINGS_SLUG,
 		'registros' => FC_CORE_SETTINGS_SLUG . '-registros',
 		'permisos'  => FC_CORE_SETTINGS_SLUG . '-permisos',
 	);
@@ -35,9 +35,9 @@ function fcc_admin_pages() {
  * @param array  $args   Parámetros de la URL.
  * @return string
  */
-function fcc_admin_url( $screen = 'inicio', $args = array() ) {
+function fcc_admin_url( $screen = 'modulos', $args = array() ) {
 	$pages = fcc_admin_pages();
-	$page  = isset( $pages[ $screen ] ) ? $pages[ $screen ] : $pages['inicio'];
+	$page  = isset( $pages[ $screen ] ) ? $pages[ $screen ] : $pages['modulos'];
 
 	return add_query_arg( array_merge( array( 'page' => $page ), $args ), admin_url( 'admin.php' ) );
 }
@@ -184,12 +184,11 @@ function fcc_settings_menu_icon() {
 function fcc_admin_menu() {
 	$pages = fcc_admin_pages();
 
-	add_menu_page( __( 'FC Core', 'fc-core' ), __( 'FC Core', 'fc-core' ), 'fcc_menu', $pages['inicio'], 'fcc_home_render', fcc_settings_menu_icon(), 81 );
-	add_submenu_page( $pages['inicio'], __( 'FC Core', 'fc-core' ), __( 'Inicio', 'fc-core' ), 'fcc_menu', $pages['inicio'], 'fcc_home_render' );
-	add_submenu_page( $pages['inicio'], __( 'Módulos', 'fc-core' ), __( 'Módulos', 'fc-core' ), 'fcc_areas_any', $pages['modulos'], 'fcc_modules_render' );
+	add_menu_page( __( 'FC Core', 'fc-core' ), __( 'FC Core', 'fc-core' ), 'fcc_menu', $pages['modulos'], 'fcc_modules_render', fcc_settings_menu_icon(), 81 );
+	add_submenu_page( $pages['modulos'], __( 'Módulos', 'fc-core' ), __( 'Módulos', 'fc-core' ), 'fcc_menu', $pages['modulos'], 'fcc_modules_render' );
 
 	foreach ( fcc_tools() as $key => $tool ) {
-		add_submenu_page( $pages['inicio'], $tool['menu'], $tool['menu'], fcc_section_capability( $key ), FC_CORE_SETTINGS_SLUG . '-' . $key, 'fcc_tool_render' );
+		add_submenu_page( $pages['modulos'], $tool['menu'], $tool['menu'], fcc_section_capability( $key ), FC_CORE_SETTINGS_SLUG . '-' . $key, 'fcc_tool_render' );
 	}
 
 	if ( fcc_log_tabs() ) {
@@ -200,10 +199,10 @@ function fcc_admin_menu() {
 			$title .= ' <span class="awaiting-mod"><span class="pending-count">' . number_format_i18n( $badge ) . '</span></span>';
 		}
 
-		add_submenu_page( $pages['inicio'], __( 'Registros', 'fc-core' ), $title, 'fcc_logs_any', $pages['registros'], 'fcc_logs_render' );
+		add_submenu_page( $pages['modulos'], __( 'Registros', 'fc-core' ), $title, 'fcc_logs_any', $pages['registros'], 'fcc_logs_render' );
 	}
 
-	add_submenu_page( $pages['inicio'], __( 'Permisos', 'fc-core' ), __( 'Permisos', 'fc-core' ), 'fcc_manage', $pages['permisos'], 'fcc_access_render' );
+	add_submenu_page( $pages['modulos'], __( 'Permisos', 'fc-core' ), __( 'Permisos', 'fc-core' ), 'fcc_manage', $pages['permisos'], 'fcc_access_render' );
 }
 add_action( 'admin_menu', 'fcc_admin_menu' );
 
@@ -226,6 +225,17 @@ function fcc_admin_legacy_redirect() {
 		} else {
 			$to = fcc_settings_url( '', $tab );
 		}
+	} elseif ( FC_CORE_SETTINGS_SLUG . '-modulos' === $page ) {
+		// Módulos tenía su propia página hasta la 2.6.0; ahora es la portada de FC Core.
+		$args = array();
+
+		foreach ( array( 'modulo', 'ajustes', 'settings-updated' ) as $arg ) {
+			if ( isset( $_GET[ $arg ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$args[ $arg ] = sanitize_key( wp_unslash( $_GET[ $arg ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			}
+		}
+
+		$to = fcc_admin_url( 'modulos', $args );
 	} elseif ( 'fcc-activity' === $page ) {
 		$to = fcc_logs_url( 'registro-actividad' );
 	} elseif ( 'fcc-mail-log' === $page ) {

@@ -5,6 +5,46 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+## [2.6.0] - 2026-12-24
+
+- Se quita el módulo «Sesión de un año con Recuérdame»: las sesiones vuelven a durar 14 días como mucho. En las webs que lo
+  tenían encendido, las sesiones largas abiertas se cierran solas al actualizar y hay que volver a entrar una vez.
+- Módulo nuevo «Confirmar el email al registrarse» (Seguridad): quien se crea una cuenta no entra hasta confirmar su
+  email. Las cuentas sin confirmar se ven en Usuarios y se borran solas a los 7 días. No afecta a las que ya había, a las
+  que crea un administrador ni a las compras de WooCommerce en curso.
+- Módulo nuevo «Antibots en los registros» (Seguridad): campo trampa, 5 altas por hora desde la misma IP y sin emails
+  temporales, en WordPress y WooCommerce.
+- Módulo nuevo «Contraseñas seguras» (Seguridad): rechaza las débiles y las que salen en filtraciones conocidas.
+- Módulo nuevo «Doble autenticación obligatoria para administradores» (Acceso).
+- Módulo nuevo «Avisos de seguridad por email» (Seguridad): administrador nuevo, usuario que pasa a serlo y acceso de un
+  administrador desde una IP nueva.
+- «Endurecimiento básico» quita el nombre de usuario de las clases CSS de los comentarios y avisa si alguien que publica
+  lo tiene como nombre visible.
+
+- Las áreas de módulos son ahora de un solo nivel, sin grupos dentro: Web, Acceso, Seguridad, Usuarios, Escritorio,
+  Contenido, Medios, Emails, WordPress y Herramientas. Lo de la pantalla de acceso y la entrada a la web pasa a
+  «Acceso»; el registro de actividad, a «Usuarios»; duplicar, editor clásico, orden manual y librería de fuentes, a
+  «Contenido», y lo de actualizaciones y extras de WordPress, a «WordPress».
+
+- Módulo nuevo «Menú del escritorio por rol» (Escritorio): en su ficha se elige el rol (o «Para todos») y se ordena
+  arrastrando, se renombra y se oculta cada elemento del menú lateral y de sus submenús. «Bloquear también el acceso»
+  hace que entrar por la dirección a lo oculto dé «Sin acceso». A los administradores nunca se les bloquea nada ni se
+  les oculta FC Core.
+
+- Inicio y Módulos son ahora una sola página, la portada de FC Core: arriba, la franja de estado (estado de la web,
+  emails con error, accesos bloqueados y actualizaciones de FC Core) y debajo el catálogo. Fuera «Revisar», «Funciones
+  por área» y «Última actividad» (los avisos de los módulos siguen en «Con avisos»). Las direcciones antiguas de
+  Módulos llevan a la nueva.
+
+- Pantalla «Módulos» nueva: a la izquierda las áreas (con buscador y «Con avisos»); a la derecha, tarjetas
+  con una ilustración y el icono de cada módulo. El interruptor de cada tarjeta guarda al momento, sin botón de guardar.
+- Módulo nuevo «Subidas SVG» (Medios): solo los roles elegidos (de serie, administradores) pueden subir SVG; cada
+  archivo se limpia de scripts, eventos, enlaces javascript: y referencias externas al subirlo, también por la API REST.
+- Módulo nuevo «Orden manual» (Contenido): ordenar arrastrando las filas los tipos de contenido y las taxonomías que
+  se elijan; el orden se usa también en la web salvo con «Solo en el escritorio».
+- Módulo nuevo «Avisos agrupados» (Escritorio): los avisos de WordPress y de los plugins en una caja plegable
+  «Avisos (N)»; los errores y los mensajes de «guardado» quedan fuera.
+
 ## [2.5.1] - 2026-12-23
 
 - «Doble autenticación»: mejoras de seguridad en el segundo paso. Actualización recomendada.

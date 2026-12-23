@@ -14,58 +14,24 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Áreas de módulos (antes, categorías). Ordenan el catálogo de FC Core >
- * Módulos y son la unidad de los permisos por rol.
+ * Áreas de módulos (antes, categorías), de un solo nivel. Ordenan el catálogo
+ * de FC Core > Módulos.
  *
  * @return array Clave => nombre, en el orden del catálogo.
  */
 function fcc_module_categories() {
 	return array(
 		'web'          => __( 'Web', 'fc-core' ),
+		'acceso'       => __( 'Acceso', 'fc-core' ),
 		'seguridad'    => __( 'Seguridad', 'fc-core' ),
-		'emails'       => __( 'Emails', 'fc-core' ),
+		'usuarios'     => __( 'Usuarios', 'fc-core' ),
 		'escritorio'   => __( 'Escritorio', 'fc-core' ),
 		'contenido'    => __( 'Contenido', 'fc-core' ),
 		'medios'       => __( 'Medios', 'fc-core' ),
+		'emails'       => __( 'Emails', 'fc-core' ),
+		'wordpress'    => __( 'WordPress', 'fc-core' ),
 		'herramientas' => __( 'Herramientas', 'fc-core' ),
 	);
-}
-
-/**
- * Grupos de módulos dentro de un área, en el orden en que se muestran. Un
- * módulo sin grupo va al final del área.
- *
- * @return array Clave => nombre.
- */
-function fcc_module_groups() {
-	return array(
-		'entrada'    => __( 'Entrada a la web', 'fc-core' ),
-		'proteccion' => __( 'Protección de la instalación', 'fc-core' ),
-		'registros'  => __( 'Registros', 'fc-core' ),
-		'acceso'    => __( 'Pantalla de acceso', 'fc-core' ),
-		'cliente'   => __( 'Escritorio del cliente', 'fc-core' ),
-		'usuarios'  => __( 'Usuarios', 'fc-core' ),
-		'edicion'   => __( 'Edición de contenido', 'fc-core' ),
-		'wordpress' => __( 'Actualizaciones y extras de WordPress', 'fc-core' ),
-	);
-}
-
-/**
- * Módulos de una categoría repartidos por grupos, en el orden de los grupos.
- *
- * @param string $category Categoría.
- * @return array Clave del grupo ('' sin grupo) => módulos.
- */
-function fcc_category_groups( $category ) {
-	$out = array_fill_keys( array_keys( fcc_module_groups() ), array() );
-
-	foreach ( fcc_category_modules( $category ) as $key => $module ) {
-		$group = isset( $module['group'] ) && isset( $out[ $module['group'] ] ) ? $module['group'] : '';
-
-		$out[ $group ][ $key ] = $module;
-	}
-
-	return array_filter( $out );
 }
 
 /**
@@ -75,7 +41,6 @@ function fcc_category_groups( $category ) {
  * - label, description: lo que se ve en su tarjeta del catálogo y en su ficha.
  * - file: archivo principal.
  * - category: área, clave de fcc_module_categories().
- * - group: clave de fcc_module_groups(); agrupa los módulos dentro de su área.
  * - snippet: funciones, clases o constantes del snippet de WPCode al que sustituye.
  *   Si alguna existe, el módulo no se carga y se avisa para desactivar el snippet.
  * - always: siempre cargado; su tarjeta no tiene interruptor (se maneja desde
@@ -91,6 +56,7 @@ function fcc_category_groups( $category ) {
  * - menu: nombre corto para una entrada propia en el menú FC Core mientras
  *   está encendido (herramientas con pantalla, como el diagnóstico).
  * - link: array( url, texto ) si tiene una pantalla fuera de FC Core.
+ * - art: array( escena, dashicon ) de la ilustración de su tarjeta (fcc_module_art()).
  *
  * @return array Clave => campos.
  */
@@ -105,14 +71,16 @@ function fcc_modules() {
 				__( 'Oculta la versión de WordPress: quita la etiqueta «generator» de la web y de los feeds y cambia el «?ver=» de los CSS y JS del núcleo por un código propio (sigue renovando la caché al actualizar).', 'fc-core' ),
 				__( 'Quita los emojis de WordPress (los navegadores ya los muestran solos) y los enlaces RSD, wlwmanifest y shortlink de la cabecera.', 'fc-core' ),
 				__( 'Impide sacar los nombres de usuario: /author/… y ?author=N dan 404, /wp-json/wp/v2/users pide sesión, no hay sitemap de usuarios y ni oEmbed ni Rank Math publican el autor.', 'fc-core' ),
+				__( 'Quita el nombre de usuario de las clases CSS de los comentarios y avisa si alguien que publica lo tiene también como nombre visible.', 'fc-core' ),
 				__( 'Acceso: el error es el mismo falle el usuario o la contraseña, y «He olvidado mi contraseña» responde igual exista o no el usuario.', 'fc-core' ),
 				__( 'Desactiva XML-RPC y los pingbacks (los conectores y MCP van por la API REST).', 'fc-core' ),
 				__( 'Los administradores con sesión iniciada lo ven todo como siempre.', 'fc-core' ),
 			),
+			'art'         => array( 'shield', 'shield' ),
 			'file'        => $dir . 'hardening/hardening.php',
 			'category'    => 'seguridad',
-			'group'       => 'proteccion',
 			'snippet'     => array( 'fc_hardening_asset_version' ),
+			'alert'       => 'fcc_hardening_alert',
 		),
 		'login-url'        => array(
 			'label'       => __( 'URL de acceso propia', 'fc-core' ),
@@ -124,9 +92,9 @@ function fcc_modules() {
 				__( 'Siguen funcionando formularios (admin-ajax, admin-post), API REST y MCP, cron, entradas con contraseña e Installatron.', 'fc-core' ),
 				__( 'Si algo falla, se entra quitando la línea de wp-config.php.', 'fc-core' ),
 			),
+			'art'         => array( 'login', 'admin-links' ),
 			'file'        => $dir . 'login-url/login-url.php',
-			'category'    => 'seguridad',
-			'group'       => 'entrada',
+			'category'    => 'acceso',
 			'snippet'     => array( 'fc_login_slug' ),
 			'status'      => 'fcc_login_url_status',
 		),
@@ -141,21 +109,25 @@ function fcc_modules() {
 				__( 'Los administradores que no la tienen activada ven un aviso en el escritorio.', 'fc-core' ),
 				__( 'No afecta a la API REST, al MCP ni a las contraseñas de aplicación.', 'fc-core' ),
 			),
+			'art'         => array( 'login', 'smartphone' ),
 			'file'        => $dir . 'two-factor/two-factor.php',
-			'category'    => 'seguridad',
-			'group'       => 'entrada',
+			'category'    => 'acceso',
 		),
-		'login-session'    => array(
-			'label'       => __( 'Sesión de un año con «Recuérdame»', 'fc-core' ),
-			'description' => __( 'Al entrar con «Recuérdame», la sesión dura un año en lugar de 14 días. Solo para webs en las que entra Formula Click, no el cliente.', 'fc-core' ),
+		'two-factor-required' => array(
+			'label'       => __( 'Doble autenticación obligatoria para administradores', 'fc-core' ),
+			'description' => __( 'Los administradores que no tienen la doble autenticación van a su perfil hasta que la activan. Necesita el módulo «Doble autenticación».', 'fc-core' ),
 			'details'     => array(
-				__( 'La casilla «Recuérdame» sale marcada de serie en la pantalla de acceso; se puede desmarcar.', 'fc-core' ),
-				__( 'Sin «Recuérdame», la sesión termina al cerrar el navegador, como siempre.', 'fc-core' ),
-				__( 'Afecta a todos los usuarios de la web. Una sesión larga en un ordenador compartido es un riesgo: no lo enciendas si el cliente entra a la web.', 'fc-core' ),
+				__( 'Al entrar sin ella, el escritorio lleva siempre al perfil para elegir app de autenticación o código por email.', 'fc-core' ),
+				__( 'Después se puede cambiar de método, pero no quitársela uno mismo. Otro administrador sí puede quitársela a quien pierda el móvil.', 'fc-core' ),
+				__( 'Avisa antes al cliente: le afecta la próxima vez que entre.', 'fc-core' ),
+				__( 'No afecta a la API REST, al MCP ni a las contraseñas de aplicación.', 'fc-core' ),
+				__( 'Emergencia: define( \'FC_CORE_2FA_OPTIONAL\', true ) en wp-config.php la deja en voluntaria.', 'fc-core' ),
 			),
-			'file'        => $dir . 'login-session/login-session.php',
-			'category'    => 'seguridad',
-			'group'       => 'entrada',
+			'art'         => array( 'login', 'privacy' ),
+			'file'        => $dir . 'two-factor/two-factor-required.php',
+			'category'    => 'acceso',
+			'status'      => 'fcc_2fa_required_status',
+			'alert'       => 'fcc_2fa_required_alert',
 		),
 		'login-limit'      => array(
 			'label'       => __( 'Límite de intentos de acceso', 'fc-core' ),
@@ -168,18 +140,18 @@ function fcc_modules() {
 				__( 'No afecta a la API REST, al MCP ni a las contraseñas de aplicación.', 'fc-core' ),
 				__( 'En FC Core > Registros > Accesos se ven las IP con fallos y bloqueadas, y se pueden desbloquear.', 'fc-core' ),
 			),
+			'art'         => array( 'login', 'lock' ),
 			'file'        => $dir . 'login-limit/login-limit.php',
-			'category'    => 'seguridad',
-			'group'       => 'entrada',
+			'category'    => 'acceso',
 			'status'      => 'fcc_login_limit_status',
 			'alert'       => 'fcc_login_limit_alert',
 		),
 		'no-file-edit'     => array(
 			'label'       => __( 'Sin editor de archivos', 'fc-core' ),
 			'description' => __( 'Quita «Editor de archivos de temas» y «Editor de archivos de plugins» del escritorio, la vía típica para meter código si alguien consigue una contraseña.', 'fc-core' ),
+			'art'         => array( 'admin', 'editor-code' ),
 			'file'        => $dir . 'protection/protection.php',
 			'category'    => 'seguridad',
-			'group'       => 'proteccion',
 		),
 		'security-headers' => array(
 			'label'       => __( 'Cabeceras de seguridad', 'fc-core' ),
@@ -191,9 +163,9 @@ function fcc_modules() {
 				__( 'Permissions-Policy: sin cámara ni micrófono; la ubicación, solo la propia web.', 'fc-core' ),
 				__( 'Una web que necesite otra cosa la cambia con el filtro fcc_security_headers.', 'fc-core' ),
 			),
+			'art'         => array( 'browser', 'shield-alt' ),
 			'file'        => $dir . 'protection/protection.php',
 			'category'    => 'seguridad',
-			'group'       => 'proteccion',
 		),
 		'block-files'      => array(
 			'label'       => __( 'Archivos sensibles bloqueados', 'fc-core' ),
@@ -204,9 +176,9 @@ function fcc_modules() {
 				__( 'Deja pasar /.well-known/ (certificados y verificaciones).', 'fc-core' ),
 				__( 'Solo en Apache o LiteSpeed. En Nginx avisa de que no aplica.', 'fc-core' ),
 			),
+			'art'         => array( 'shield', 'media-text' ),
 			'file'        => $dir . 'protection/protection.php',
 			'category'    => 'seguridad',
-			'group'       => 'proteccion',
 			'status'      => 'fcc_htaccess_status',
 			'alert'       => 'fcc_htaccess_alert',
 		),
@@ -218,11 +190,73 @@ function fcc_modules() {
 				__( 'Al apagar el módulo o desactivar el plugin, la regla se quita sola.', 'fc-core' ),
 				__( 'Solo en Apache o LiteSpeed. En Nginx avisa de que no aplica.', 'fc-core' ),
 			),
+			'art'         => array( 'media', 'dismiss' ),
 			'file'        => $dir . 'protection/protection.php',
 			'category'    => 'seguridad',
-			'group'       => 'proteccion',
 			'status'      => 'fcc_htaccess_status',
 			'alert'       => 'fcc_htaccess_alert',
+		),
+		'email-verify'     => array(
+			'label'       => __( 'Confirmar el email al registrarse', 'fc-core' ),
+			'description' => __( 'Quien se crea una cuenta no puede entrar hasta confirmar su email con un enlace. Las cuentas sin confirmar se borran solas a los 7 días.', 'fc-core' ),
+			'details'     => array(
+				__( 'Vale para el registro de WordPress, el de WooCommerce y los formularios que crean usuarios.', 'fc-core' ),
+				__( 'No afecta a las cuentas que ya había ni a las que crea un administrador.', 'fc-core' ),
+				__( 'En el registro de WordPress no se manda otro email: elegir la contraseña con el enlace que ya envía confirma la dirección.', 'fc-core' ),
+				__( 'Al comprar en WooCommerce la compra no se corta: la confirmación se pide la próxima vez que el cliente entre.', 'fc-core' ),
+				__( 'En Usuarios, «Email sin confirmar» enseña las pendientes, con «Dar por confirmado» y «Reenviar».', 'fc-core' ),
+				__( 'Nunca se borra una cuenta con contenido, pedidos, algún acceso o permiso para editar. Al apagar el módulo, las pendientes ya pueden entrar.', 'fc-core' ),
+				__( 'La web tiene que mandar bien los emails: pruébalo antes de encenderlo.', 'fc-core' ),
+			),
+			'art'         => array( 'email', 'yes-alt' ),
+			'file'        => $dir . 'email-verify/email-verify.php',
+			'category'    => 'seguridad',
+			'settings'    => 'confirmar-email',
+			'status'      => 'fcc_verify_status',
+		),
+		'signup-antibot'   => array(
+			'label'       => __( 'Antibots en los registros', 'fc-core' ),
+			'description' => __( 'Frena las altas automáticas: campo trampa, 5 cuentas por hora desde la misma IP y sin emails temporales.', 'fc-core' ),
+			'details'     => array(
+				__( 'Vale para el registro de WordPress y los de WooCommerce (Mi cuenta y al comprar).', 'fc-core' ),
+				__( 'El campo trampa no lo ven las personas ni los lectores de pantalla; si llega relleno, no se crea la cuenta.', 'fc-core' ),
+				__( 'Trae una lista de más de 12.000 dominios de email temporal y en la ficha se añaden otros.', 'fc-core' ),
+				__( 'El límite por IP se cambia con el filtro fcc_signup_limit (por ejemplo, para un evento con muchas altas desde la misma wifi).', 'fc-core' ),
+				__( 'No afecta a las cuentas que crea un administrador.', 'fc-core' ),
+			),
+			'art'         => array( 'shield', 'groups' ),
+			'file'        => $dir . 'signup-antibot/signup-antibot.php',
+			'category'    => 'seguridad',
+			'settings'    => 'antibots',
+			'status'      => 'fcc_signup_status',
+			'alert'       => 'fcc_signup_alert',
+		),
+		'strong-passwords' => array(
+			'label'       => __( 'Contraseñas seguras', 'fc-core' ),
+			'description' => __( 'No deja poner contraseñas débiles ni las que aparecen en filtraciones conocidas. Las que ya hay siguen valiendo hasta que se cambien.', 'fc-core' ),
+			'details'     => array(
+				__( 'Mínimo 12 caracteres para quien edita la web y 8 para el resto, sin el nombre de usuario ni el email dentro.', 'fc-core' ),
+				__( 'Las filtraciones se consultan en Pwned Passwords mandando solo 5 caracteres de su huella, nunca la contraseña. Si no responde, no bloquea.', 'fc-core' ),
+				__( 'Se comprueba en el perfil, al crear usuarios, al recuperar la contraseña y en WooCommerce (registro, compra clásica y datos de la cuenta). La compra por bloques aún no.', 'fc-core' ),
+			),
+			'art'         => array( 'login', 'admin-network' ),
+			'file'        => $dir . 'strong-passwords/strong-passwords.php',
+			'category'    => 'seguridad',
+		),
+		'security-alerts'  => array(
+			'label'       => __( 'Avisos de seguridad por email', 'fc-core' ),
+			'description' => __( 'Email cuando se crea un administrador, cuando un usuario pasa a serlo o cuando un administrador entra desde una IP nueva.', 'fc-core' ),
+			'details'     => array(
+				__( 'Van al email de administración de la web o a los que se pongan en la ficha.', 'fc-core' ),
+				__( 'El primer acceso de cada administrador con el módulo encendido no avisa: sirve para aprender su IP. Se recuerdan las 20 últimas.', 'fc-core' ),
+				__( 'Con conexiones móviles o sin IP fija habrá avisos de accesos normales.', 'fc-core' ),
+				__( 'No avisa de los accesos por la API REST o el MCP, pero sí de los administradores creados por ahí.', 'fc-core' ),
+			),
+			'art'         => array( 'email', 'warning' ),
+			'file'        => $dir . 'security-alerts/security-alerts.php',
+			'category'    => 'seguridad',
+			'settings'    => 'avisos-seguridad',
+			'status'      => 'fcc_alerts_status',
 		),
 		'activity-log'     => array(
 			'label'       => __( 'Registro de actividad', 'fc-core' ),
@@ -236,39 +270,39 @@ function fcc_modules() {
 				__( 'Cada línea dice el usuario, la IP y si llegó por la API (MCP, Modular), de forma automática o por WP-CLI.', 'fc-core' ),
 				__( 'Se guarda un año y se puede borrar entero con un botón. Solo lo ven los administradores.', 'fc-core' ),
 			),
+			'art'         => array( 'list', 'list-view' ),
 			'file'        => $dir . 'activity-log/activity-log.php',
-			'category'    => 'seguridad',
-			'group'       => 'registros',
+			'category'    => 'usuarios',
 			'status'      => 'fcc_activity_status',
 		),
 		// Escritorio.
 		'footer-credit'    => array(
 			'label'       => __( 'Mensaje de mantenimiento Formula Click en el pie', 'fc-core' ),
 			'description' => __( 'El pie del escritorio dice que la web la gestiona Formula Click, con enlace a la página de mantenimiento técnico.', 'fc-core' ),
+			'art'         => array( 'admin', 'editor-insertmore' ),
 			'file'        => $dir . 'admin-branding/admin-branding.php',
 			'category'    => 'escritorio',
-			'group'       => 'cliente',
 		),
 		'hide-wp-logo'     => array(
 			'label'       => __( 'Quitar el logo de WordPress de la barra', 'fc-core' ),
 			'description' => __( 'Quita el logo de WordPress y su menú (Acerca de, documentación, foros…) de la barra de administración.', 'fc-core' ),
+			'art'         => array( 'admin', 'wordpress' ),
 			'file'        => $dir . 'admin-branding/admin-branding.php',
 			'category'    => 'escritorio',
-			'group'       => 'cliente',
 		),
 		'hide-wp-news'     => array(
 			'label'       => __( 'Quitar las noticias de WordPress del escritorio', 'fc-core' ),
 			'description' => __( 'Quita la caja «Eventos y noticias de WordPress» de la portada del escritorio.', 'fc-core' ),
+			'art'         => array( 'admin', 'megaphone' ),
 			'file'        => $dir . 'admin-branding/admin-branding.php',
 			'category'    => 'escritorio',
-			'group'       => 'cliente',
 		),
 		'login-design'     => array(
 			'label'       => __( 'Pantalla de acceso con el diseño de Formula Click', 'fc-core' ),
 			'description' => __( 'La pantalla de acceso deja de parecer de WordPress: el formulario con el nombre de la web y, a un lado, un panel con textura y el aviso discreto de que Formula Click lleva el mantenimiento técnico.', 'fc-core' ),
+			'art'         => array( 'login', 'art' ),
 			'file'        => $dir . 'login-screen/login-screen.php',
-			'category'    => 'escritorio',
-			'group'       => 'acceso',
+			'category'    => 'acceso',
 			'details'     => array(
 				__( 'En el ordenador, la pantalla se parte en dos: a la derecha, el nombre de la web (con su icono si está encendido «Icono de la web en la pantalla de acceso»), el título «Accede a tu web» y el formulario; a la izquierda, un panel claro con textura y el nombre de la web en grande (con su icono si está encendido «Icono de la web en la pantalla de acceso») y, abajo, «Sitio web mantenido por» y el logo de Formula Click (enlazado a formulaclick.com). Cada mitad ocupa el 50 %.', 'fc-core' ),
 				__( 'En el móvil, el aviso de mantenimiento va al pie.', 'fc-core' ),
@@ -279,16 +313,16 @@ function fcc_modules() {
 		'login-logo'       => array(
 			'label'       => __( 'Icono de la web en la pantalla de acceso', 'fc-core' ),
 			'description' => __( 'En la pantalla de acceso sale el icono de la web (o su logo), enlazado a la web.', 'fc-core' ),
+			'art'         => array( 'login', 'format-image' ),
 			'file'        => $dir . 'login-screen/login-screen.php',
-			'category'    => 'escritorio',
-			'group'       => 'acceso',
+			'category'    => 'acceso',
 		),
 		'login-language'   => array(
 			'label'       => __( 'Quitar el selector de idioma de la pantalla de acceso', 'fc-core' ),
 			'description' => __( 'Quita el desplegable de idioma que sale debajo del formulario de wp-login.', 'fc-core' ),
+			'art'         => array( 'login', 'translation' ),
 			'file'        => $dir . 'login-screen/login-screen.php',
-			'category'    => 'escritorio',
-			'group'       => 'acceso',
+			'category'    => 'acceso',
 		),
 		'hide-updates'     => array(
 			'label'       => __( 'Actualizaciones solo para Formula Click', 'fc-core' ),
@@ -299,9 +333,9 @@ function fcc_modules() {
 				__( 'Tampoco pueden actualizar, instalar ni subir plugins o temas desde el escritorio.', 'fc-core' ),
 				__( 'No cambia nada en la API REST, cron ni conectores (MCP, Modular), que siguen actualizando.', 'fc-core' ),
 			),
+			'art'         => array( 'admin', 'update' ),
 			'file'        => $dir . 'hide-updates/hide-updates.php',
-			'category'    => 'escritorio',
-			'group'       => 'wordpress',
+			'category'    => 'wordpress',
 			'snippet'     => array( 'FC_HideUpdates_WPCode' ),
 		),
 		'duplicate'        => array(
@@ -312,9 +346,9 @@ function fcc_modules() {
 				__( 'Crea un borrador «(copia)» con el mismo contenido, extracto, página madre, orden, taxonomías y campos (ACF, Pencilino, Elementor…), y abre su edición.', 'fc-core' ),
 				__( 'Solo aparece a quien puede editar el original y crear contenido de ese tipo.', 'fc-core' ),
 			),
+			'art'         => array( 'list', 'admin-page' ),
 			'file'        => $dir . 'duplicate/duplicate.php',
-			'category'    => 'escritorio',
-			'group'       => 'edicion',
+			'category'    => 'contenido',
 			'snippet'     => array( 'fc_duplicate_post_link' ),
 		),
 		'classic-editor'   => array(
@@ -326,12 +360,29 @@ function fcc_modules() {
 				__( 'Solo cambia el editor de contenido: los widgets y el editor del sitio siguen igual.', 'fc-core' ),
 				__( 'Sustituye al plugin «Classic Editor»: si sigue activo, sale un aviso para desactivarlo.', 'fc-core' ),
 			),
+			'art'         => array( 'doc', 'edit' ),
 			'file'        => $dir . 'classic-editor/classic-editor.php',
-			'category'    => 'escritorio',
-			'group'       => 'edicion',
+			'category'    => 'contenido',
 			'settings'    => 'editor-clasico',
 			'status'      => 'fcc_classic_editor_status',
 			'alert'       => 'fcc_classic_editor_alert',
+		),
+		'post-order'       => array(
+			'label'       => __( 'Orden manual', 'fc-core' ),
+			'description' => __( 'Ordena arrastrando las filas los tipos de contenido y las taxonomías que elijas (servicios, equipo, categorías…). El orden se usa también en la web.', 'fc-core' ),
+			'details'     => array(
+				__( 'En su ficha se marcan los tipos de contenido y las taxonomías que se ordenan a mano.', 'fc-core' ),
+				__( 'En su listado del escritorio, las filas se arrastran y el orden se guarda solo. Con otra columna de orden o con una búsqueda no se puede arrastrar.', 'fc-core' ),
+				__( 'En la web se usa en los listados que no piden otro orden (archivos, bucles sin «orderby», listas de categorías), salvo que marques «Solo en el escritorio».', 'fc-core' ),
+				__( 'Los contenidos guardan el orden en el campo «Orden» de WordPress (menu_order); los términos, en el metadato fcc_order.', 'fc-core' ),
+				__( 'Sustituye a Simple Custom Post Order, Post Types Order y al orden de Adminino: si siguen activos, sale un aviso.', 'fc-core' ),
+			),
+			'art'         => array( 'list', 'sort' ),
+			'file'        => $dir . 'post-order/post-order.php',
+			'category'    => 'contenido',
+			'settings'    => 'orden',
+			'status'      => 'fcc_post_order_status',
+			'alert'       => 'fcc_post_order_alert',
 		),
 		'username-change'  => array(
 			'label'       => __( 'Cambiar el nombre de usuario', 'fc-core' ),
@@ -343,9 +394,9 @@ function fcc_modules() {
 				__( 'La contraseña no cambia. Si te lo cambias a ti, sigues dentro.', 'fc-core' ),
 				__( 'Con el registro de actividad encendido, queda apuntado quién lo cambió y de qué a qué.', 'fc-core' ),
 			),
+			'art'         => array( 'admin', 'admin-users' ),
 			'file'        => $dir . 'users/users.php',
-			'category'    => 'escritorio',
-			'group'       => 'usuarios',
+			'category'    => 'usuarios',
 		),
 		'last-login'       => array(
 			'label'       => __( 'Último acceso en la lista de usuarios', 'fc-core' ),
@@ -355,37 +406,66 @@ function fcc_modules() {
 				__( 'Al encenderlo, toma los accesos que ya haya en el registro de actividad; los anteriores no se conocen.', 'fc-core' ),
 				__( 'Pasando el ratón por encima se ve la fecha y hora exactas.', 'fc-core' ),
 			),
+			'art'         => array( 'list', 'clock' ),
 			'file'        => $dir . 'users/users.php',
-			'category'    => 'escritorio',
-			'group'       => 'usuarios',
+			'category'    => 'usuarios',
 		),
 		'hide-admin-bar'   => array(
 			'label'       => __( 'Quitar la barra de administración en la web', 'fc-core' ),
 			'description' => __( 'La barra negra de arriba solo sale en el escritorio, no al ver la web con la sesión iniciada.', 'fc-core' ),
+			'art'         => array( 'browser', 'hidden' ),
 			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
 			'category'    => 'escritorio',
-			'group'       => 'cliente',
+		),
+		'admin-menu'       => array(
+			'label'       => __( 'Menú del escritorio por rol', 'fc-core' ),
+			'description' => __( 'Elige, para cada rol, el orden, los nombres y qué se ve del menú lateral y de sus submenús. Puede bloquear también el acceso a lo oculto.', 'fc-core' ),
+			'details'     => array(
+				__( 'En su ficha se elige el rol y se arrastran los elementos para ordenarlos, se cambian sus nombres y se ocultan con el ojo. Cada elemento abre su submenú, que se ordena, renombra y oculta igual.', 'fc-core' ),
+				__( '«Para todos» se usa en los roles que no tienen menú propio. Un usuario con varios roles usa el primero que tenga menú propio.', 'fc-core' ),
+				__( 'Ocultar no quita permisos: solo deja de verse. Con «Bloquear también el acceso», entrar por la dirección a una pantalla oculta da «Sin acceso» (también crear o editar un tipo de contenido cuya lista está oculta).', 'fc-core' ),
+				__( 'A los administradores nunca se les bloquea nada y no se les puede ocultar FC Core, para poder deshacerlo siempre.', 'fc-core' ),
+				__( 'Los elementos que añada después un plugin salen en su sitio, detrás del que tenían delante.', 'fc-core' ),
+			),
+			'art'         => array( 'admin', 'menu-alt' ),
+			'file'        => $dir . 'admin-menu/admin-menu.php',
+			'category'    => 'escritorio',
+			'screen'      => 'fcc_admin_menu_screen',
+			'status'      => 'fcc_admin_menu_status',
+			'alert'       => 'fcc_admin_menu_alert',
+		),
+		'notices'          => array(
+			'label'       => __( 'Avisos agrupados', 'fc-core' ),
+			'description' => __( 'Los avisos de WordPress y de los plugins se recogen en una sola caja plegable «Avisos (N)» en lugar de salir uno debajo de otro.', 'fc-core' ),
+			'details'     => array(
+				__( 'La caja sale cerrada y recuerda si la abres o la cierras.', 'fc-core' ),
+				__( 'Se quedan fuera los errores y los mensajes de lo que acabas de hacer («Ajustes guardados», «Entrada actualizada»…).', 'fc-core' ),
+				__( 'Con un solo aviso no hay caja. Al descartar un aviso, el contador baja.', 'fc-core' ),
+			),
+			'art'         => array( 'admin', 'bell' ),
+			'file'        => $dir . 'notices/notices.php',
+			'category'    => 'escritorio',
 		),
 		'no-font-library'  => array(
 			'label'       => __( 'Quitar la librería de fuentes del editor', 'fc-core' ),
 			'description' => __( 'El editor de bloques no deja instalar fuentes: las fuentes las pone el tema.', 'fc-core' ),
+			'art'         => array( 'doc', 'editor-textcolor' ),
 			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
-			'category'    => 'escritorio',
-			'group'       => 'wordpress',
+			'category'    => 'contenido',
 		),
 		'no-bundled-themes' => array(
 			'label'       => __( 'No instalar los temas nuevos de WordPress al actualizar', 'fc-core' ),
 			'description' => __( 'Al actualizar WordPress no se añaden sus temas por defecto (Twenty…).', 'fc-core' ),
+			'art'         => array( 'admin', 'admin-appearance' ),
 			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
-			'category'    => 'escritorio',
-			'group'       => 'wordpress',
+			'category'    => 'wordpress',
 		),
 		'no-link-manager'  => array(
 			'label'       => __( 'Quitar el gestor de enlaces', 'fc-core' ),
 			'description' => __( 'Quita el menú «Enlaces» del escritorio, el gestor de enlaces antiguo de WordPress.', 'fc-core' ),
+			'art'         => array( 'admin', 'admin-links' ),
 			'file'        => $dir . 'wp-tweaks/wp-tweaks.php',
-			'category'    => 'escritorio',
-			'group'       => 'wordpress',
+			'category'    => 'wordpress',
 		),
 		// Contenido.
 		'maintenance'      => array(
@@ -397,6 +477,7 @@ function fcc_modules() {
 				__( 'No bloquea el escritorio, la API REST (MCP), AJAX ni cron.', 'fc-core' ),
 				__( 'El tema puede poner su propia página con fc-core/mantenimiento.php.', 'fc-core' ),
 			),
+			'art'         => array( 'maintenance', 'hammer' ),
 			'file'        => $dir . 'maintenance/maintenance.php',
 			'category'    => 'web',
 			'always'      => true,
@@ -410,6 +491,7 @@ function fcc_modules() {
 				__( 'Crea las páginas con el texto de la casa y pone los datos del titular al mostrarlas.', 'fc-core' ),
 				__( 'Shortcode [fcc_rgpd] para debajo de los formularios: responsable, finalidad, legitimación, destinatarios, derechos y enlace a la política de privacidad. La finalidad se cambia con [fcc_rgpd finalidad="…"].', 'fc-core' ),
 			),
+			'art'         => array( 'doc', 'media-document' ),
 			'file'        => $dir . 'legal/legal.php',
 			'category'    => 'web',
 			'settings'    => 'legal',
@@ -424,6 +506,7 @@ function fcc_modules() {
 				__( 'Rellena «Herramientas de terceros» y la tabla de cookies de la política de cookies de Páginas legales.', 'fc-core' ),
 				__( 'Toma la tipografía del tema y su color de marca (o el que se elija), funciona con caché de páginas y lo traduce TranslatePress. Para reabrirlo: un enlace a #fcc-cookies-consent (también en el menú) o el shortcode [fcc_cookies_link].', 'fc-core' ),
 			),
+			'art'         => array( 'cookie', 'privacy' ),
 			'file'        => $dir . 'cookies/cookies.php',
 			'category'    => 'web',
 			'settings'    => 'cookies',
@@ -439,6 +522,7 @@ function fcc_modules() {
 				__( 'No deja elegir «Página de entradas» en Ajustes > Lectura.', 'fc-core' ),
 				__( 'No toca robots.txt, llms.txt, sitemaps, la API REST ni el escritorio. Las entradas que ya existen no se borran.', 'fc-core' ),
 			),
+			'art'         => array( 'browser', 'welcome-write-blog' ),
 			'file'        => $dir . 'disable-blog/disable-blog.php',
 			'category'    => 'contenido',
 			'snippet'     => array( 'fc_is_protected_system_request' ),
@@ -451,6 +535,7 @@ function fcc_modules() {
 				__( 'Quita Comentarios del menú, de la barra y del escritorio, y Ajustes > Comentarios.', 'fc-core' ),
 				__( 'Quita el feed de comentarios.', 'fc-core' ),
 			),
+			'art'         => array( 'list', 'admin-comments' ),
 			'file'        => $dir . 'disable-comments/disable-comments.php',
 			'category'    => 'contenido',
 		),
@@ -464,6 +549,7 @@ function fcc_modules() {
 				__( 'Calidad de compresión 82. Si el servidor no sabe hacer WebP, se guardan como siempre.', 'fc-core' ),
 				__( 'Solo afecta a lo que se sube a partir de ahora.', 'fc-core' ),
 			),
+			'art'         => array( 'media', 'images-alt2' ),
 			'file'        => $dir . 'images/images.php',
 			'category'    => 'medios',
 			'snippet'     => array( 'fc_images_output_format' ),
@@ -476,6 +562,7 @@ function fcc_modules() {
 				__( 'Conserva el nombre original (mejor para el SEO de imágenes) y no añade marca de tiempo: si el nombre ya existe, WordPress añade -1, -2…', 'fc-core' ),
 				__( 'No cambia los títulos ni los archivos que ya están subidos.', 'fc-core' ),
 			),
+			'art'         => array( 'media', 'editor-spellcheck' ),
 			'file'        => $dir . 'clean-filenames/clean-filenames.php',
 			'category'    => 'medios',
 			'snippet'     => array( 'fc_upload_rename_prefilter' ),
@@ -483,6 +570,7 @@ function fcc_modules() {
 		'clean-filenames-context' => array(
 			'label'       => __( 'Nombre del contenido delante del archivo', 'fc-core' ),
 			'description' => __( 'Con «Nombres de archivo limpios», delante del nombre va dónde se ha subido: «post-mi-entrada-foto.jpg», la categoría si se sube desde su pantalla o el campo de ACF. Las páginas no lo ponen.', 'fc-core' ),
+			'art'         => array( 'media', 'tag' ),
 			'file'        => $dir . 'clean-filenames/clean-filenames.php',
 			'category'    => 'medios',
 			'snippet'     => array( 'fc_upload_rename_prefilter' ),
@@ -490,9 +578,26 @@ function fcc_modules() {
 		'image-sizes'      => array(
 			'label'       => __( 'Tamaños de imagen a la vista', 'fc-core' ),
 			'description' => __( 'Lista de tamaños registrados en el escritorio (solo administradores) y miniaturas generadas, con su peso, en la ficha de cada imagen.', 'fc-core' ),
+			'art'         => array( 'media', 'image-crop' ),
 			'file'        => $dir . 'image-sizes/image-sizes.php',
 			'category'    => 'medios',
 			'snippet'     => array( 'fc_wpcode_imagesizes_dashboard_widget_display' ),
+		),
+		'svg-uploads'      => array(
+			'label'       => __( 'Subidas SVG', 'fc-core' ),
+			'description' => __( 'Deja subir archivos SVG a los medios solo a los roles que elijas (de serie, administradores). Cada SVG se limpia de scripts al subirlo.', 'fc-core' ),
+			'details'     => array(
+				__( 'En su ficha se marcan los roles que pueden subir SVG. Los demás no pueden, aunque otro plugin los permita.', 'fc-core' ),
+				__( 'Al subirlo se quitan scripts, eventos (onclick…), enlaces javascript:, contenido incrustado y referencias a otras webs. Un archivo que no sea un SVG válido no se sube.', 'fc-core' ),
+				__( 'Los SVG se ven en la biblioteca de medios con su tamaño.', 'fc-core' ),
+				__( 'Sustituye a Safe SVG y SVG Support: si siguen activos, sale un aviso.', 'fc-core' ),
+			),
+			'art'         => array( 'media', 'media-code' ),
+			'file'        => $dir . 'svg-uploads/svg-uploads.php',
+			'category'    => 'medios',
+			'settings'    => 'svg',
+			'status'      => 'fcc_svg_status',
+			'alert'       => 'fcc_svg_alert',
 		),
 		// Emails.
 		'email-template'   => array(
@@ -505,6 +610,7 @@ function fcc_modules() {
 				__( 'Cada email lleva también su versión en texto, para que no se marque como spam.', 'fc-core' ),
 				__( 'En su ficha hay una vista previa y un botón para mandarte un email de prueba.', 'fc-core' ),
 			),
+			'art'         => array( 'email', 'email-alt' ),
 			'file'        => $dir . 'email-template/email-template.php',
 			'category'    => 'emails',
 			'settings'    => 'emails',
@@ -512,6 +618,7 @@ function fcc_modules() {
 		'decode-subject'   => array(
 			'label'       => __( 'Asunto de los emails sin caracteres raros', 'fc-core' ),
 			'description' => __( 'Quita del asunto de los emails que manda la web códigos como «&#8211;» o «&amp;», que salen en lugar de «–» o «&».', 'fc-core' ),
+			'art'         => array( 'email', 'editor-removeformatting' ),
 			'file'        => $dir . 'emails/emails.php',
 			'category'    => 'emails',
 		),
@@ -523,6 +630,7 @@ function fcc_modules() {
 				__( 'Estado: Enviado, Error (con el motivo) o Sin confirmar, si otro plugin se encarga del envío y no avisa.', 'fc-core' ),
 				__( 'Se guardan 30 días: el contenido puede llevar datos personales de los formularios. Se puede borrar entero con un botón. Solo lo ven los administradores.', 'fc-core' ),
 			),
+			'art'         => array( 'list', 'email' ),
 			'file'        => $dir . 'mail-log/mail-log.php',
 			'category'    => 'emails',
 			'status'      => 'fcc_mail_log_status',
@@ -538,6 +646,7 @@ function fcc_modules() {
 				__( 'Da un veredicto (servidor, WordPress, red o mixto) y prepara un texto para el ticket del hosting.', 'fc-core' ),
 				__( 'No crea archivos en el servidor.', 'fc-core' ),
 			),
+			'art'         => array( 'chart', 'performance' ),
 			'file'        => $dir . 'host-probe/host-probe.php',
 			'category'    => 'herramientas',
 			'screen'      => 'fcc_host_probe_render',
@@ -787,6 +896,52 @@ function fcc_factory_moved_notice() {
 	echo '<div class="notice notice-info"><p>' . esc_html__( 'Snapshots y Reset para importaciones ya no están en FC Core: ahora son el plugin FC Factory, solo para webs de desarrollo. Si esta web es de desarrollo, instala FC Factory: al activarlo recupera los snapshots y la receta del reset.', 'fc-core' ) . '</p></div>';
 }
 add_action( 'admin_notices', 'fcc_factory_moved_notice' );
+
+/**
+ * El módulo «Sesión de un año con Recuérdame» ya no existe. En las webs que lo tenían
+ * encendido se cierran, una sola vez, las sesiones que duran más que las de WordPress
+ * (14 días), y se quita de la lista de módulos.
+ */
+function fcc_login_session_removed() {
+	global $wpdb;
+
+	$saved = get_option( 'fcc_modules', null );
+
+	if ( ! is_array( $saved ) || ! in_array( 'login-session', $saved, true ) ) {
+		return;
+	}
+
+	update_option( 'fcc_modules', array_values( array_diff( $saved, array( 'login-session' ) ) ) );
+
+	$limit = time() + 15 * DAY_IN_SECONDS;
+	$ids   = $wpdb->get_col( "SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key = 'session_tokens'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- una sola vez.
+
+	foreach ( $ids as $id ) {
+		$sessions = get_user_meta( (int) $id, 'session_tokens', true );
+
+		if ( ! is_array( $sessions ) ) {
+			continue;
+		}
+
+		$keep = array_filter(
+			$sessions,
+			function ( $session ) use ( $limit ) {
+				return (int) ( is_array( $session ) && isset( $session['expiration'] ) ? $session['expiration'] : $session ) <= $limit;
+			}
+		);
+
+		if ( count( $keep ) === count( $sessions ) ) {
+			continue;
+		}
+
+		if ( $keep ) {
+			update_user_meta( (int) $id, 'session_tokens', $keep );
+		} else {
+			delete_user_meta( (int) $id, 'session_tokens' );
+		}
+	}
+}
+add_action( 'init', 'fcc_login_session_removed', 1 );
 
 /**
  * ¿Está encendido un módulo en los ajustes? (aunque no se cargue por un snippet).

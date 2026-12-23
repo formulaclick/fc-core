@@ -168,6 +168,7 @@ function fcc_activity_events() {
 				'user_role'     => __( 'Ha cambiado el rol de', 'fc-core' ),
 				'user_password' => __( 'Ha cambiado la contraseña de', 'fc-core' ),
 				'user_renamed'  => __( 'Ha cambiado el nombre de usuario', 'fc-core' ),
+				'user_verified' => __( 'Email confirmado de', 'fc-core' ),
 			),
 		),
 		'sistema'   => array(
@@ -947,28 +948,6 @@ function fcc_activity_feed( $rows ) {
 }
 
 /**
- * Panel «Última actividad» en FC Core > Inicio.
- */
-function fcc_activity_dashboard_panel() {
-	if ( ! current_user_can( fcc_section_capability( 'registro-actividad' ) ) ) {
-		return;
-	}
-
-	$rows = fcc_activity_latest( 8 );
-	?>
-	<div class="fcc-panel">
-		<h2><?php esc_html_e( 'Última actividad', 'fc-core' ); ?> <a href="<?php echo esc_url( fcc_logs_url( 'registro-actividad' ) ); ?>"><?php esc_html_e( 'Registro completo', 'fc-core' ); ?></a></h2>
-		<?php if ( $rows ) : ?>
-			<?php fcc_activity_feed( $rows ); ?>
-		<?php else : ?>
-			<p class="fcc-muted"><?php esc_html_e( 'Todavía no hay nada apuntado.', 'fc-core' ); ?></p>
-		<?php endif; ?>
-	</div>
-	<?php
-}
-add_action( 'fcc_dashboard_panels', 'fcc_activity_dashboard_panel', 10 );
-
-/**
  * Panel «Actividad de este módulo» en la ficha: cuándo se encendió o apagó y,
  * si sus ajustes se apuntan, cuándo cambiaron.
  *
@@ -1018,3 +997,17 @@ function fcc_activity_user_renamed( $user_id, $old, $login ) {
 	fcc_activity_add( 'user_renamed', 'user', $user_id, $old . ' → ' . $login );
 }
 add_action( 'fcc_username_changed', 'fcc_activity_user_renamed', 10, 3 );
+
+/**
+ * Email confirmado (módulo «Confirmar el email al registrarse»).
+ *
+ * @param int $user_id Usuario.
+ */
+function fcc_activity_user_verified( $user_id ) {
+	$user = get_userdata( $user_id );
+
+	if ( $user ) {
+		fcc_activity_add( 'user_verified', 'user', $user->ID, $user->user_login, is_user_logged_in() ? null : $user );
+	}
+}
+add_action( 'fcc_email_verified', 'fcc_activity_user_verified' );

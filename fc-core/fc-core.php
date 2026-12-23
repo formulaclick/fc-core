@@ -3,7 +3,7 @@
  * Plugin Name:       FC Core by Formula Click
  * Plugin URI:        https://github.com/formulaclick/fc-core
  * Description:       Mejoras para cualquier web WordPress, nueva o existente: seguridad, emails, escritorio, medios, modo mantenimiento, páginas legales y más, en módulos que se activan por web.
- * Version:           2.5.1
+ * Version:           2.6.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Formula Click
@@ -22,7 +22,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FC_CORE_VERSION', '2.5.1' );
+define( 'FC_CORE_VERSION', '2.6.0' );
 define( 'FC_CORE_FILE', __FILE__ );
 define( 'FC_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FC_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -36,6 +36,7 @@ require FC_CORE_DIR . 'includes/updater.php';
 require FC_CORE_DIR . 'includes/htaccess.php';
 require FC_CORE_DIR . 'includes/admin.php';
 require FC_CORE_DIR . 'includes/admin-home.php';
+require FC_CORE_DIR . 'includes/admin-art.php';
 require FC_CORE_DIR . 'includes/admin-modules.php';
 require FC_CORE_DIR . 'includes/admin-logs.php';
 
@@ -49,5 +50,9 @@ function fcc_deactivate() {
 	wp_clear_scheduled_hook( 'fcc_activity_prune' );
 	wp_clear_scheduled_hook( 'fcc_mail_log_prune' );
 	wp_clear_scheduled_hook( 'fcc_license_daily' );
+
+	if ( function_exists( 'fcc_verify_release_all' ) ) {
+		fcc_verify_release_all();
+	}
 }
 register_deactivation_hook( __FILE__, 'fcc_deactivate' );

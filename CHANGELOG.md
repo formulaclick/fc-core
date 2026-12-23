@@ -5,6 +5,10 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+## [2.5.1] - 2026-12-23
+
+- «Doble autenticación»: mejoras de seguridad en el segundo paso. Actualización recomendada.
+
 ## [2.5.0] - 2026-12-11
 
 - Módulo nuevo «Cookies» (Web): aviso de cookies propio para dejar GDPR Cookie Compliance. Se pega solo el ID de

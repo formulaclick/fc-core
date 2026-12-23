@@ -28,7 +28,6 @@ y el escritorio avisa para desactivarlo.
 | Acceso | Doble autenticación | Cada usuario elige en su perfil: app de autenticación (QR y 8 códigos de recuperación) o código por email. 5 fallos y vuelve a la contraseña. No afecta a REST, MCP ni contraseñas de aplicación. | No |
 | Acceso | Doble autenticación obligatoria para administradores | Con «Doble autenticación» encendida: el administrador que no la tiene va a su perfil hasta activarla, y no se la puede quitar él mismo. Emergencia: `FC_CORE_2FA_OPTIONAL` en wp-config. | No |
 | Acceso | Límite de intentos de acceso | 5 fallos en 15 min desde una IP: bloqueo de 15 min, que se dobla si insiste (máximo un día). IP real tras Cloudflare; otro proxy, con `FC_CORE_IP_HEADER`. No afecta a REST ni MCP. | Sí |
-| Acceso | Sesión de un año con «Recuérdame» | Con «Recuérdame» (marcado de serie) la sesión dura un año. Solo para webs en las que entra Formula Click. | No |
 | Acceso | Pantalla de acceso con el diseño de Formula Click | Pantalla partida: el formulario con el nombre de la web y un panel discreto «Sitio web mantenido por» Formula Click. Sin «WordPress» en la pestaña. | No |
 | Acceso | Icono de la web en la pantalla de acceso | Icono o logo de la web en el acceso, enlazado a la web. | Sí |
 | Acceso | Quitar el selector de idioma de la pantalla de acceso | Sin el desplegable de idioma en wp-login. | Sí |

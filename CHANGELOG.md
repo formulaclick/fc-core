@@ -5,6 +5,8 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+- Se quita el módulo «Sesión de un año con Recuérdame»: las sesiones vuelven a durar 14 días como mucho. En las webs que lo
+  tenían encendido, las sesiones largas abiertas se cierran solas al actualizar y hay que volver a entrar una vez.
 - Módulo nuevo «Confirmar el email al registrarse» (Seguridad): quien se crea una cuenta no entra hasta confirmar su
   email. Las cuentas sin confirmar se ven en Usuarios y se borran solas a los 7 días. No afecta a las que ya había, a las
   que crea un administrador ni a las compras de WooCommerce en curso.

@@ -129,18 +129,6 @@ function fcc_modules() {
 			'status'      => 'fcc_2fa_required_status',
 			'alert'       => 'fcc_2fa_required_alert',
 		),
-		'login-session'    => array(
-			'label'       => __( 'Sesión de un año con «Recuérdame»', 'fc-core' ),
-			'description' => __( 'Al entrar con «Recuérdame», la sesión dura un año en lugar de 14 días. Solo para webs en las que entra Formula Click, no el cliente.', 'fc-core' ),
-			'details'     => array(
-				__( 'La casilla «Recuérdame» sale marcada de serie en la pantalla de acceso; se puede desmarcar.', 'fc-core' ),
-				__( 'Sin «Recuérdame», la sesión termina al cerrar el navegador, como siempre.', 'fc-core' ),
-				__( 'Afecta a todos los usuarios de la web. Una sesión larga en un ordenador compartido es un riesgo: no lo enciendas si el cliente entra a la web.', 'fc-core' ),
-			),
-			'art'         => array( 'login', 'clock' ),
-			'file'        => $dir . 'login-session/login-session.php',
-			'category'    => 'acceso',
-		),
 		'login-limit'      => array(
 			'label'       => __( 'Límite de intentos de acceso', 'fc-core' ),
 			'description' => __( 'Tras 5 contraseñas fallidas en 15 minutos desde una IP, esa IP no puede entrar durante 15 minutos. Si insiste, cada bloqueo dura el doble, hasta un día.', 'fc-core' ),
@@ -908,6 +896,52 @@ function fcc_factory_moved_notice() {
 	echo '<div class="notice notice-info"><p>' . esc_html__( 'Snapshots y Reset para importaciones ya no están en FC Core: ahora son el plugin FC Factory, solo para webs de desarrollo. Si esta web es de desarrollo, instala FC Factory: al activarlo recupera los snapshots y la receta del reset.', 'fc-core' ) . '</p></div>';
 }
 add_action( 'admin_notices', 'fcc_factory_moved_notice' );
+
+/**
+ * El módulo «Sesión de un año con Recuérdame» ya no existe. En las webs que lo tenían
+ * encendido se cierran, una sola vez, las sesiones que duran más que las de WordPress
+ * (14 días), y se quita de la lista de módulos.
+ */
+function fcc_login_session_removed() {
+	global $wpdb;
+
+	$saved = get_option( 'fcc_modules', null );
+
+	if ( ! is_array( $saved ) || ! in_array( 'login-session', $saved, true ) ) {
+		return;
+	}
+
+	update_option( 'fcc_modules', array_values( array_diff( $saved, array( 'login-session' ) ) ) );
+
+	$limit = time() + 15 * DAY_IN_SECONDS;
+	$ids   = $wpdb->get_col( "SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key = 'session_tokens'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- una sola vez.
+
+	foreach ( $ids as $id ) {
+		$sessions = get_user_meta( (int) $id, 'session_tokens', true );
+
+		if ( ! is_array( $sessions ) ) {
+			continue;
+		}
+
+		$keep = array_filter(
+			$sessions,
+			function ( $session ) use ( $limit ) {
+				return (int) ( is_array( $session ) && isset( $session['expiration'] ) ? $session['expiration'] : $session ) <= $limit;
+			}
+		);
+
+		if ( count( $keep ) === count( $sessions ) ) {
+			continue;
+		}
+
+		if ( $keep ) {
+			update_user_meta( (int) $id, 'session_tokens', $keep );
+		} else {
+			delete_user_meta( (int) $id, 'session_tokens' );
+		}
+	}
+}
+add_action( 'init', 'fcc_login_session_removed', 1 );
 
 /**
  * ¿Está encendido un módulo en los ajustes? (aunque no se cargue por un snippet).

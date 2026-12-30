@@ -672,12 +672,11 @@ function fcc_2fa_profile_assets( $hook ) {
 }
 
 /**
- * Aviso a los administradores que no tienen la doble autenticación.
+ * Aviso a los administradores que no tienen la doble autenticación, solo en
+ * las pantallas de FC Core.
  */
 function fcc_2fa_admin_notice() {
-	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-
-	if ( ! current_user_can( 'manage_options' ) || '' !== fcc_2fa_method( get_current_user_id() ) || ( $screen && 'profile' === $screen->id ) ) {
+	if ( '' === fcc_admin_current_screen() || ! current_user_can( 'manage_options' ) || '' !== fcc_2fa_method( get_current_user_id() ) ) {
 		return;
 	}
 

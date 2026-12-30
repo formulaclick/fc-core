@@ -5,6 +5,9 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+- «Doble autenticación»: el aviso a los administradores que no la tienen activada sale solo en las pantallas de FC Core,
+  no en todo el escritorio.
+
 ## [2.6.0] - 2026-12-24
 
 - Se quita el módulo «Sesión de un año con Recuérdame»: las sesiones vuelven a durar 14 días como mucho. En las webs que lo

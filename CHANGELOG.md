@@ -5,6 +5,8 @@ sección es el de su release en GitHub.
 
 ## [Sin publicar]
 
+## [2.6.1] - 2026-12-30
+
 - «Doble autenticación»: el aviso a los administradores que no la tienen activada sale solo en las pantallas de FC Core,
   no en todo el escritorio.
 
